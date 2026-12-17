@@ -1,4 +1,4 @@
-import {defineConfig, mergeConfig} from 'vitest/config'
+import {mergeConfig, defineConfig} from 'vitest/config'
 import viteConfig from './vite.config'
 
 export default mergeConfig(
@@ -8,6 +8,8 @@ export default mergeConfig(
 			environment: 'happy-dom',
 			pool: 'threads',
 			isolate: false,
+			globals: false,
+			include: ['src/**/*.spec.ts'],
 		},
 	})
 )

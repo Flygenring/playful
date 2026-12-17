@@ -1,11 +1,19 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-
-const title = ref('Playful')
+import { RouterView } from 'vue-router'
 </script>
 
 <template>
 	<main>
-		<h1>{{ title }}</h1>
+		<RouterView />
 	</main>
 </template>
+
+<style scoped>
+main {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+</style>

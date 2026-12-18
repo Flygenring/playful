@@ -58,7 +58,7 @@ describe('Home Lobby Settings Trigger', () => {
 
 		const dialog = wrapper.find('[role="dialog"]')
 		expect(dialog.exists()).toBe(true)
-		expect(dialog.attributes('aria-label')).toBe(ENGLISH_BRITISH_DICTIONARY.generalSettings.title)
+		expect(dialog.attributes('aria-label')).toBe(ENGLISH_BRITISH_DICTIONARY.user.settings.title)
 	})
 
 	it('opens ParentalGate after holding the gear button for 5 seconds and unlocks SettingsModalParental', async() => {
@@ -70,7 +70,7 @@ describe('Home Lobby Settings Trigger', () => {
 
 		const gateDialog = wrapper.find('[role="dialog"]')
 		expect(gateDialog.exists()).toBe(true)
-		expect(gateDialog.attributes('aria-label')).toBe(ENGLISH_BRITISH_DICTIONARY.parentalGate.title)
+		expect(gateDialog.attributes('aria-label')).toBe(ENGLISH_BRITISH_DICTIONARY.parental.gate.title)
 
 		// Releasing the pointer after the gate opens should not open SettingsModalGeneral
 		await gearButton.trigger('pointerup', {isPrimary: true, pointerId: 1})
@@ -83,7 +83,7 @@ describe('Home Lobby Settings Trigger', () => {
 
 		const settingsDialog = wrapper.find('[role="dialog"]')
 		expect(settingsDialog.attributes('aria-label')).toBe(
-			ENGLISH_BRITISH_DICTIONARY.parentalSettings.title,
+			ENGLISH_BRITISH_DICTIONARY.parental.settings.title,
 		)
 	})
 

@@ -4,6 +4,7 @@ import {LOBBY_SWIPE_THRESHOLD_PIXELS, PARENTAL_HOLD_DURATION_MILLISECONDS} from 
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locales/en-GB'
 import {createAppRouter} from '@/router'
 import {ROUTE_NAMES} from '@/router/routes'
+import '@/views/Game.vue'
 import Home from './Home.vue'
 
 function solveRenderedPrompt(promptText: string): number {
@@ -160,6 +161,8 @@ describe('Home Lobby Settings Trigger', () => {
 		await firstTile.trigger('click')
 		await vi.advanceTimersByTimeAsync(500)
 		await flushPromises()
-		expect(wrapper.vm.$route.name).toBe(ROUTE_NAMES.game)
+		await vi.waitFor(() => {
+			expect(wrapper.vm.$route.name).toBe(ROUTE_NAMES.game)
+		})
 	})
 })

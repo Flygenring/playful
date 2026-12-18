@@ -2,6 +2,11 @@ import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { MAXIMUM_FRAME_DELTA_SECONDS, MILLISECONDS_PER_SECOND } from '@/constants/time'
 import type { GameLoopOptions } from '@/types/engine'
 
+/**
+ * Manages a `requestAnimationFrame` loop with clamped delta timing,
+ * automatic pausing when the document becomes hidden (`visibilitychange`),
+ * and optional Screen Wake Lock acquisition to prevent iPadOS from dimming during play.
+ */
 export function useGameLoop(options: GameLoopOptions) {
 	const isRunning = ref(false)
 	const isDocumentHidden = ref(typeof document !== 'undefined' ? document.hidden : false)

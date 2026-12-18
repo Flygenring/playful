@@ -2,6 +2,10 @@ import { onMounted, onUnmounted, reactive, ref, type Ref } from 'vue'
 import type { NormalizedPointerState, PointerInputHandlers } from '@/types/interaction'
 import { useSoundEffects } from './useSoundEffects'
 
+/**
+ * Tracks a single primary pointer within a target container, normalising coordinates to `[0, 1]`
+ * while ignoring secondary resting palm touches and unlocking the Web Audio engine from sleep at the first possible interaction.
+ */
 export function usePointerInput(
 	containerElement: Ref<HTMLElement | SVGSVGElement | null>,
 	handlers?: PointerInputHandlers,

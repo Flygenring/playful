@@ -8,6 +8,10 @@ import {
 import { createSeededRandom } from '@/engine/seededRandom'
 import type { BackdropSceneData } from '@/types/graphics'
 
+/**
+ * Generates a double-width quadratic-curve SVG hill path whose second half mirrors
+ * the first so horizontal parallax scrolling loops without visual seams.
+ */
 function buildHillRibbonPath(
 	randomGenerator: () => number,
 	baseHeightRatio: number,
@@ -40,6 +44,10 @@ function buildHillRibbonPath(
 	return commands.join(' ')
 }
 
+/**
+ * Deterministically generates cloud placements and three layered parallax hill paths
+ * from a numeric seed for crisp, infinitely replayable SVG backgrounds.
+ */
 export function useBackdropGenerator(seed: Ref<number>) {
 	const sceneData = computed<BackdropSceneData>(() => {
 		const randomGenerator = createSeededRandom(seed.value)

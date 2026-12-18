@@ -79,6 +79,9 @@ function persistSessionState(): void {
 
 watch(parentalSettings, persistSettings, { deep: true })
 
+/**
+ * Formats a duration in seconds as a zero-padded `MM:SS` string.
+ */
 export function formatDurationSeconds(totalSeconds: number): string {
 	const safeSeconds = Math.max(0, Math.ceil(totalSeconds))
 	const minutes = Math.floor(safeSeconds / SECONDS_PER_MINUTE)
@@ -86,6 +89,10 @@ export function formatDurationSeconds(totalSeconds: number): string {
 	return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
+/**
+ * Provides singleton reactive state for parental settings, active playtime countdowns,
+ * and cooldown break locks persisted locally in `localStorage`.
+ */
 export function useParentalSession() {
 	const hasTimeLimit = computed(() => parentalSettings.sessionLimitMinutes > 0)
 

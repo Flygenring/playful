@@ -2,8 +2,6 @@
 import {computed, onMounted, onUnmounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
 import ProceduralBackdrop from '@/components/ProceduralBackdrop.vue'
-import ParentalGate from '@/components/ParentalGate.vue'
-import ParentalSettingsModal from '@/components/ParentalSettingsModal.vue'
 import ScrollButton from '@/components/lobby/ScrollButton.vue'
 import GameTileCard, {type LobbyGameEntry, type TileIconShape} from '@/components/lobby/GameTileCard.vue'
 import TitleSign from '@/components/lobby/TitleSign.vue'
@@ -23,7 +21,6 @@ const {settings} = useParentalSession()
 const {playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
 const isParentalGateOpen = ref(false)
-const isSettingsModalOpen = ref(false)
 const currentPageIndex = ref(0)
 const scrollDirection = ref<'up' | 'down'>('down')
 const backdropScrollDistance = ref(0)
@@ -177,11 +174,6 @@ function openParentalGate(): void {
 	isParentalGateOpen.value = true
 }
 
-function handleParentalGateUnlocked(): void {
-	isParentalGateOpen.value = false
-	isSettingsModalOpen.value = true
-}
-
 function stepLobbyBackdrop(timestampMilliseconds: number): void {
 	if(!document.hidden && !settings.reducedMotion && lastTimestampMilliseconds !== null) {
 		const rawDeltaSeconds = (timestampMilliseconds - lastTimestampMilliseconds) / MILLISECONDS_PER_SECOND
@@ -281,18 +273,6 @@ onUnmounted(() => {
 				/>
 			</div>
 		</section>
-
-		<!-- Parental Gate & Settings Modals -->
-		<ParentalGate
-			v-if="isParentalGateOpen"
-			@unlocked="handleParentalGateUnlocked"
-			@cancelled="isParentalGateOpen = false"
-		/>
-
-		<ParentalSettingsModal
-			v-if="isSettingsModalOpen"
-			@closed="isSettingsModalOpen = false"
-		/>
 	</main>
 </template>
 

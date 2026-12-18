@@ -1,4 +1,6 @@
+import {nextTick} from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {STORAGE_KEY_PARENTAL_SETTINGS} from '@/constants/defaultSettings'
 import { SECONDS_PER_MINUTE } from '@/constants/time'
 import { formatDurationSeconds, useParentalSession } from './useParentalSession'
 
@@ -52,5 +54,36 @@ describe('useParentalSession', () => {
 	it('formats durations cleanly as MM:SS', () => {
 		expect(formatDurationSeconds(125)).toBe('02:05')
 		expect(formatDurationSeconds(0)).toBe('00:00')
+	})
+
+	it('does not count down or trigger cooldown when sessionLimitMinutes is unlimited (0)', () => {
+		const session = useParentalSession()
+		session.updateSessionLimitMinutes(0)
+
+		expect(session.hasTimeLimit.value).toBe(false)
+		session.advanceActivePlaytime(600)
+
+		expect(session.isCooldownActive.value).toBe(false)
+		expect(session.remainingPlaySeconds.value).toBe(0)
+	})
+
+	it('persists updated settings to localStorage and handles corrupted storage gracefully', async() => {
+		const session = useParentalSession()
+		session.settings.isMuted = true
+		session.settings.cooldownDurationMinutes = 15
+		await nextTick()
+
+		const storedRaw = localStorage.getItem(STORAGE_KEY_PARENTAL_SETTINGS)
+		expect(storedRaw).not.toBeNull()
+		expect(JSON.parse(storedRaw ?? '{}')).toMatchObject({
+			isMuted: true,
+			cooldownDurationMinutes: 15,
+		})
+
+		// Simulate malformed JSON in localStorage without throwing on subsequent updates
+		localStorage.setItem(STORAGE_KEY_PARENTAL_SETTINGS, '{corrupted-json')
+		expect(() => {
+			session.updateSessionLimitMinutes(10)
+		}).not.toThrow()
 	})
 })

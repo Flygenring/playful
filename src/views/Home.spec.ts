@@ -46,7 +46,7 @@ describe('Home Lobby Settings Trigger', () => {
 		return mountedWrapper
 	}
 
-	it('opens GeneralSettingsModal on a quick tap of the gear button', async() => {
+	it('opens SettingsModalGeneral on a quick tap of the gear button', async() => {
 		const wrapper = await mountLobbyView()
 		const gearButton = wrapper.find('button.gear-trigger-button')
 
@@ -59,7 +59,7 @@ describe('Home Lobby Settings Trigger', () => {
 		expect(dialog.attributes('aria-label')).toBe(ENGLISH_BRITISH_DICTIONARY.generalSettings.title)
 	})
 
-	it('opens ParentalGate after holding the gear button for 5 seconds and unlocks ParentalSettingsModal', async() => {
+	it('opens ParentalGate after holding the gear button for 5 seconds and unlocks SettingsModalParental', async() => {
 		const wrapper = await mountLobbyView()
 		const gearButton = wrapper.find('button.gear-trigger-button')
 
@@ -70,11 +70,11 @@ describe('Home Lobby Settings Trigger', () => {
 		expect(gateDialog.exists()).toBe(true)
 		expect(gateDialog.attributes('aria-label')).toBe(ENGLISH_BRITISH_DICTIONARY.parentalGate.title)
 
-		// Releasing the pointer after the gate opens should not open GeneralSettingsModal
+		// Releasing the pointer after the gate opens should not open SettingsModalGeneral
 		await gearButton.trigger('pointerup', {isPrimary: true, pointerId: 1})
 		expect(wrapper.findAll('[role="dialog"]')).toHaveLength(1)
 
-		// Solve the arithmetic challenge to unlock ParentalSettingsModal
+		// Solve the arithmetic challenge to unlock SettingsModalParental
 		const expectedAnswer = solveRenderedPrompt(wrapper.find('.arithmetic-prompt').text())
 		await wrapper.find('#parental-arithmetic-input').setValue(String(expectedAnswer))
 		await wrapper.find('form.arithmetic-section').trigger('submit')

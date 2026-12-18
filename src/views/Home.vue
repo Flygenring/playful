@@ -2,9 +2,9 @@
 import {computed, onMounted, onUnmounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
 import ProceduralBackdrop from '@/components/ProceduralBackdrop.vue'
-import GeneralSettingsModal from '@/components/GeneralSettingsModal.vue'
+import SettingsModalGeneral from '@/components/SettingsModalGeneral.vue'
 import ParentalGate from '@/components/ParentalGate.vue'
-import ParentalSettingsModal from '@/components/ParentalSettingsModal.vue'
+import SettingsModalParental from '@/components/SettingsModalParental.vue'
 import ScrollButton from '@/components/lobby/ScrollButton.vue'
 import GameTileCard from '@/components/lobby/GameTileCard.vue'
 import TitleSign from '@/components/lobby/TitleSign.vue'
@@ -335,7 +335,7 @@ onUnmounted(() => {
 		</section>
 
 		<!-- General Settings, Parental Gate & Parental Settings Modals -->
-		<GeneralSettingsModal
+		<SettingsModalGeneral
 			v-if="isGeneralSettingsOpen"
 			@closed="isGeneralSettingsOpen = false"
 		/>
@@ -346,7 +346,7 @@ onUnmounted(() => {
 			@cancelled="isParentalGateOpen = false"
 		/>
 
-		<ParentalSettingsModal
+		<SettingsModalParental
 			v-if="isSettingsModalOpen"
 			@closed="isSettingsModalOpen = false"
 		/>

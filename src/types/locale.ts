@@ -10,7 +10,14 @@ export interface LocaleDictionary {
 			selectGame: string
 			pageIndicator: string
 		}
+		game: {
+			aria: {
+				exit: string
+			}
+			exit: string
+		}
 	}
+
 	user: {
 		session: {}
 		settings: {

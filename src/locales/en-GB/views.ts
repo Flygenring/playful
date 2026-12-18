@@ -10,5 +10,11 @@ export const VIEWS: LocaleDictionary['views'] = {
 		selectGame: 'Choose a Game',
 		pageIndicator: 'Page {current} of {total}',
 	},
+	game: {
+		aria: {
+			exit: 'Back to games',
+		},
+		exit: 'Exit',
+	},
 }
 

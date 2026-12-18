@@ -1,8 +1,9 @@
-import {mount, type VueWrapper} from '@vue/test-utils'
+import {flushPromises, mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constants/interface'
+import {LOBBY_SWIPE_THRESHOLD_PIXELS, PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constants/interface'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locales/en-GB'
 import {createAppRouter} from '@/router'
+import {ROUTE_NAMES} from '@/router/routes'
 import Home from './Home.vue'
 
 function solveRenderedPrompt(promptText: string): number {
@@ -95,5 +96,70 @@ describe('Home Lobby Settings Trigger', () => {
 		await vi.advanceTimersByTimeAsync(PARENTAL_HOLD_DURATION_MILLISECONDS)
 
 		expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+	})
+
+	it('advances carousel pages on upward vertical swipe and suppresses accidental tile clicks', async() => {
+		const wrapper = await mountLobbyView()
+		const viewport = wrapper.find('.carousel-viewport')
+		const firstTile = wrapper.find('button.game-tile-card')
+
+		expect(firstTile.text()).toContain('Adventure 1')
+
+		// Swipe upward past the threshold
+		await viewport.trigger('pointerdown', {isPrimary: true, pointerId: 1, clientY: 300})
+		await viewport.trigger('pointermove', {
+			isPrimary: true,
+			pointerId: 1,
+			clientY: 300 - LOBBY_SWIPE_THRESHOLD_PIXELS - 20,
+		})
+		await viewport.trigger('pointerup', {
+			isPrimary: true,
+			pointerId: 1,
+			clientY: 300 - LOBBY_SWIPE_THRESHOLD_PIXELS - 20,
+		})
+
+		// Trailing click fired by browser after pointerup should be suppressed
+		await firstTile.trigger('click')
+		expect(wrapper.vm.$route.name).toBe(ROUTE_NAMES.home)
+
+		// Page 2 displays games 7–9
+		const pageTwoTiles = wrapper.findAll('button.game-tile-card')
+		expect(pageTwoTiles).toHaveLength(3)
+		expect(pageTwoTiles.at(0)?.text()).toContain('Adventure 7')
+	})
+
+	it('snaps back without changing pages for drags below threshold', async() => {
+		const wrapper = await mountLobbyView()
+		const viewport = wrapper.find('.carousel-viewport')
+
+		await viewport.trigger('pointerdown', {isPrimary: true, pointerId: 1, clientY: 300})
+		await viewport.trigger('pointermove', {
+			isPrimary: true,
+			pointerId: 1,
+			clientY: 300 - (LOBBY_SWIPE_THRESHOLD_PIXELS - 10),
+		})
+		await viewport.trigger('pointerup', {
+			isPrimary: true,
+			pointerId: 1,
+			clientY: 300 - (LOBBY_SWIPE_THRESHOLD_PIXELS - 10),
+		})
+
+		expect(wrapper.vm.$route.name).toBe(ROUTE_NAMES.home)
+	})
+
+	it('opens the selected game on a normal tap with minimal finger jitter', async() => {
+		const wrapper = await mountLobbyView()
+		const viewport = wrapper.find('.carousel-viewport')
+		const firstTile = wrapper.find('button.game-tile-card')
+
+		// Normal tap with minimal finger jitter opens the selected game
+		await viewport.trigger('pointerdown', {isPrimary: true, pointerId: 1, clientY: 300})
+		await viewport.trigger('pointermove', {isPrimary: true, pointerId: 1, clientY: 298})
+		await viewport.trigger('pointerup', {isPrimary: true, pointerId: 1, clientY: 298})
+
+		await firstTile.trigger('click')
+		await vi.advanceTimersByTimeAsync(500)
+		await flushPromises()
+		expect(wrapper.vm.$route.name).toBe(ROUTE_NAMES.game)
 	})
 })

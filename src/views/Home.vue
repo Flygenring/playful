@@ -24,7 +24,7 @@ import {
 	PARENTAL_HOLD_DURATION_MILLISECONDS,
 } from '@/constants/interface'
 import {MAXIMUM_FRAME_DELTA_SECONDS, MILLISECONDS_PER_SECOND} from '@/constants/time'
-import {ROUTE_NAME_GAME} from '@/router/routes'
+import {ROUTE_NAMES} from '@/router/routes'
 
 const router = useRouter()
 const {messages, formatText} = useLocale()
@@ -174,7 +174,7 @@ function launchGameFromLobby(game: LobbyGameEntry): void {
 		return
 	}
 	playSynthesizedTone('chime')
-	void router.push({name: ROUTE_NAME_GAME, params: {gameId: game.routeName}})
+	void router.push({name: ROUTE_NAMES.game, params: {gameId: game.routeName}})
 }
 
 function resetSettingsHoldTimer(): void {

@@ -17,7 +17,3 @@ export interface ArithmeticChallenge {
 	operator: '+' | '-'
 	expectedAnswer: number
 }
-
-export interface ParentalGateProps {
-	allowHoldBypass?: boolean
-}

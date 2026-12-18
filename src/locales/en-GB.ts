@@ -1,10 +1,10 @@
-import type { LocaleDictionary } from '@/types/locale'
+import type {LocaleDictionary} from '@/types/locale'
 
 export const ENGLISH_BRITISH_DICTIONARY: LocaleDictionary = {
 	appTitle: 'Playful',
 	selectGameHeading: 'Choose a Game',
 	lobby: {
-		settingsButtonAriaLabel: 'Grown-Up Settings',
+		settingsButtonAriaLabel: 'Settings',
 		previousPageAriaLabel: 'Previous games',
 		nextPageAriaLabel: 'More games',
 		pageIndicator: 'Page {current} of {total}',
@@ -14,14 +14,14 @@ export const ENGLISH_BRITISH_DICTIONARY: LocaleDictionary = {
 	parentalGate: {
 		buttonLabel: 'Grown-Ups',
 		title: 'For Grown-Ups',
-		instructionHold: 'Press and hold the button below for 5 seconds, or solve the sum.',
 		instructionArithmetic: 'Solve this sum to continue:',
-		holdButtonText: 'Press and Hold',
-		holdProgressLabel: 'Holding... {seconds}s left',
 		arithmeticLabel: 'What is {first} {operator} {second}?',
 		submitButton: 'Check Answer',
 		incorrectAnswerFeedback: 'Not quite — please try again.',
 		cancelButton: 'Back to Play',
+	},
+	generalSettings: {
+		title: 'Settings',
 	},
 	parentalSettings: {
 		title: 'Grown-Up Settings',

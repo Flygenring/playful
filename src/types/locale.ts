@@ -12,14 +12,14 @@ export interface LocaleDictionary {
 	parentalGate: {
 		buttonLabel: string
 		title: string
-		instructionHold: string
 		instructionArithmetic: string
-		holdButtonText: string
-		holdProgressLabel: string
 		arithmeticLabel: string
 		submitButton: string
 		incorrectAnswerFeedback: string
 		cancelButton: string
+	}
+	generalSettings: {
+		title: string
 	}
 	parentalSettings: {
 		title: string

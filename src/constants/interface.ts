@@ -4,7 +4,6 @@ import {MILLISECONDS_PER_SECOND} from './time'
  * Parental gate interaction and challenge thresholds.
  */
 export const PARENTAL_HOLD_DURATION_MILLISECONDS = 5 * MILLISECONDS_PER_SECOND
-export const PARENTAL_HOLD_TICK_MILLISECONDS = 50
 export const ARITHMETIC_MINIMUM_OPERAND = 4
 export const ARITHMETIC_MAXIMUM_OPERAND = 15
 

@@ -2,17 +2,26 @@
 import {computed, onMounted, onUnmounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
 import ProceduralBackdrop from '@/components/ProceduralBackdrop.vue'
+import GeneralSettingsModal from '@/components/GeneralSettingsModal.vue'
+import ParentalGate from '@/components/ParentalGate.vue'
+import ParentalSettingsModal from '@/components/ParentalSettingsModal.vue'
 import ScrollButton from '@/components/lobby/ScrollButton.vue'
 import GameTileCard from '@/components/lobby/GameTileCard.vue'
 import TitleSign from '@/components/lobby/TitleSign.vue'
-import type { LobbyGameEntry, TileIconShape } from '@/types/lobby'
+import type { LobbyGameEntry } from '@/types/lobby'
 import {useLocale} from '@/composables/useLocale'
 import {useParentalSession} from '@/composables/useParentalSession'
 import {useSoundEffects} from '@/composables/useSoundEffects'
 import {GAME_TILE_PALETTES} from '@/constants/colorTheme'
 import {
-	LOBBY_BACKDROP_SCROLL_SPEED, LOBBY_DEFAULT_SEED, LOBBY_TILES_PER_PAGE, LOBBY_TOTAL_PLACEHOLDER_GAMES,
-	LOBBY_SWIPE_THRESHOLD_PIXELS, LOBBY_SWIPE_EDGE_RESISTANCE, LOBBY_SWIPE_MAX_DRAG_PIXELS
+	LOBBY_BACKDROP_SCROLL_SPEED,
+	LOBBY_DEFAULT_SEED,
+	LOBBY_SWIPE_EDGE_RESISTANCE,
+	LOBBY_SWIPE_MAX_DRAG_PIXELS,
+	LOBBY_SWIPE_THRESHOLD_PIXELS,
+	LOBBY_TILES_PER_PAGE,
+	LOBBY_TOTAL_PLACEHOLDER_GAMES,
+	PARENTAL_HOLD_DURATION_MILLISECONDS,
 } from '@/constants/interface'
 import {MAXIMUM_FRAME_DELTA_SECONDS, MILLISECONDS_PER_SECOND} from '@/constants/time'
 import {ROUTE_NAME_GAME} from '@/router/routes'
@@ -22,7 +31,12 @@ const {messages, formatText} = useLocale()
 const {settings} = useParentalSession()
 const {playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
+const isGeneralSettingsOpen = ref(false)
 const isParentalGateOpen = ref(false)
+const isSettingsModalOpen = ref(false)
+const settingsHoldPointerId = ref<number | null>(null)
+let settingsHoldTimeoutIdentifier: number | null = null
+
 const currentPageIndex = ref(0)
 const scrollDirection = ref<'up' | 'down'>('down')
 const backdropScrollDistance = ref(0)
@@ -48,8 +62,9 @@ const activeDragOffsetPixels = computed<number>(() => {
 
 const swipeTrackStyle = computed<Record<string, string>>(() => ({
 	transform: activeDragOffsetPixels.value !== 0 ? `translate3d(0, ${activeDragOffsetPixels.value}px, 0)` : '',
-	transition: activeSwipePointerId.value !== null ? 'none'
-: 'transform 340ms cubic-bezier(0.22, 1.18, 0.36, 1)',
+	transition: activeSwipePointerId.value !== null
+		? 'none'
+		: 'transform 340ms cubic-bezier(0.22, 1.18, 0.36, 1)',
 }))
 
 let animationFrameId: number | null = null
@@ -162,9 +177,56 @@ function launchGameFromLobby(game: LobbyGameEntry): void {
 	void router.push({name: ROUTE_NAME_GAME, params: {gameId: game.routeName}})
 }
 
-function openParentalGate(): void {
+function resetSettingsHoldTimer(): void {
+	if(settingsHoldTimeoutIdentifier !== null) {
+		window.clearTimeout(settingsHoldTimeoutIdentifier)
+		settingsHoldTimeoutIdentifier = null
+	}
+	settingsHoldPointerId.value = null
+}
+
+function beginSettingsButtonInteraction(event: PointerEvent): void {
+	if(!event.isPrimary || settingsHoldPointerId.value !== null) {
+		return
+	}
 	void unlockAudioEngine()
-	isParentalGateOpen.value = true
+	settingsHoldPointerId.value = event.pointerId
+
+	if(event.currentTarget instanceof Element && 'setPointerCapture' in event.currentTarget) {
+		event.currentTarget.setPointerCapture(event.pointerId)
+	}
+
+	settingsHoldTimeoutIdentifier = window.setTimeout(() => {
+		resetSettingsHoldTimer()
+		playSynthesizedTone('chime')
+		isParentalGateOpen.value = true
+	}, PARENTAL_HOLD_DURATION_MILLISECONDS)
+}
+
+function completeSettingsButtonInteraction(event: PointerEvent): void {
+	if(event.pointerId !== settingsHoldPointerId.value) {
+		return
+	}
+	resetSettingsHoldTimer()
+	playSynthesizedTone('pop')
+	isGeneralSettingsOpen.value = true
+}
+
+function cancelSettingsButtonInteraction(event: PointerEvent): void {
+	if(event.pointerId === settingsHoldPointerId.value) {
+		resetSettingsHoldTimer()
+	}
+}
+
+function activateSettingsFromKeyboard(): void {
+	void unlockAudioEngine()
+	playSynthesizedTone('pop')
+	isGeneralSettingsOpen.value = true
+}
+
+function handleParentalGateUnlocked(): void {
+	isParentalGateOpen.value = false
+	isSettingsModalOpen.value = true
 }
 
 function stepLobbyBackdrop(timestampMilliseconds: number): void {
@@ -182,6 +244,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+	resetSettingsHoldTimer()
 	if(animationFrameId !== null) {
 		window.cancelAnimationFrame(animationFrameId)
 	}
@@ -192,7 +255,7 @@ onUnmounted(() => {
 	<main class="lobby-screen">
 		<ProceduralBackdrop :seed="LOBBY_DEFAULT_SEED" :scroll-distance="backdropScrollDistance"/>
 
-		<!-- Top Bar: Hanging Wooden Sign (Left) & Subtle Gear Button (Right) -->
+		<!-- Top Bar: Hanging Sign (Left) & Settings Gear Button (Right) -->
 		<header class="lobby-header">
 			<TitleSign :title="messages.appTitle"/>
 
@@ -200,7 +263,11 @@ onUnmounted(() => {
 				type="button"
 				class="gear-trigger-button"
 				:aria-label="messages.lobby.settingsButtonAriaLabel"
-				@click="openParentalGate"
+				@pointerdown="beginSettingsButtonInteraction"
+				@pointerup="completeSettingsButtonInteraction"
+				@pointercancel="cancelSettingsButtonInteraction"
+				@keydown.enter.prevent="activateSettingsFromKeyboard"
+				@keydown.space.prevent="activateSettingsFromKeyboard"
 			>
 				<svg class="gear-icon-svg" viewBox="0 0 48 48" aria-hidden="true">
 					<circle cx="24" cy="24" r="21" fill="rgba(255, 255, 255, 0.78)" stroke="#cbd5e1" stroke-width="2"/>
@@ -250,12 +317,12 @@ onUnmounted(() => {
 					role="status"
 					:aria-label="formatText(messages.lobby.pageIndicator, { current: currentPageIndex + 1, total: totalPages })"
 				>
-					<span
-						v-for="pageNumber in totalPages"
-						:key="pageNumber"
-						class="pagination-dot"
-						:class="{ 'is-active': pageNumber - 1 === currentPageIndex }"
-					/>
+				<span
+					v-for="pageNumber in totalPages"
+					:key="pageNumber"
+					class="pagination-dot"
+					:class="{ 'is-active': pageNumber - 1 === currentPageIndex }"
+				/>
 				</div>
 
 				<ScrollButton
@@ -266,6 +333,23 @@ onUnmounted(() => {
 				/>
 			</div>
 		</section>
+
+		<!-- General Settings, Parental Gate & Parental Settings Modals -->
+		<GeneralSettingsModal
+			v-if="isGeneralSettingsOpen"
+			@closed="isGeneralSettingsOpen = false"
+		/>
+
+		<ParentalGate
+			v-if="isParentalGateOpen"
+			@unlocked="handleParentalGateUnlocked"
+			@cancelled="isParentalGateOpen = false"
+		/>
+
+		<ParentalSettingsModal
+			v-if="isSettingsModalOpen"
+			@closed="isSettingsModalOpen = false"
+		/>
 	</main>
 </template>
 
@@ -301,6 +385,7 @@ onUnmounted(() => {
 	border: none;
 	background: transparent;
 	cursor: pointer;
+	touch-action: none;
 	opacity: 0.75;
 	transition: opacity 150ms ease, transform 150ms ease;
 }

@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest'
 import {mount} from '@vue/test-utils'
 import App from '@/App.vue'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locales/en-GB'
-import {ROUTE_NAME_HOME} from './routes'
+import {ROUTE_NAMES} from './routes'
 import router from './index'
 
 describe('App Routing & Navigation', () => {
@@ -26,6 +26,6 @@ describe('App Routing & Navigation', () => {
 		await router.push('/non-existent-subpath')
 		await router.isReady()
 
-		expect(router.currentRoute.value.name).toBe(ROUTE_NAME_HOME)
+		expect(router.currentRoute.value.name).toBe(ROUTE_NAMES.home)
 	})
 })

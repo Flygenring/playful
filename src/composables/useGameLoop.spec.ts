@@ -1,5 +1,5 @@
-import {defineComponent, ref} from 'vue'
-import {mount, type VueWrapper} from '@vue/test-utils'
+import {defineComponent, nextTick, ref} from 'vue'
+import {flushPromises, mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {MAXIMUM_FRAME_DELTA_SECONDS} from '@/constants/time'
 import {useGameLoop} from './useGameLoop'
@@ -115,5 +115,89 @@ describe('useGameLoop', () => {
 		flushNextAnimationFrame(600)
 		flushNextAnimationFrame(616)
 		expect(onFrameSpy).toHaveBeenCalledTimes(2)
+	})
+
+	it('pauses frame updates when isExternallyPaused becomes true and resumes cleanly when false', async() => {
+		const onFrame = vi.fn()
+		const isExternallyPaused = ref(false)
+
+		const TestHarness = defineComponent({
+			setup() {
+				const loop = useGameLoop({enableWakeLock: false, onFrame, isExternallyPaused})
+				loop.startLoop()
+				return {}
+			},
+			template: '<div />',
+		})
+
+		mountedWrapper = mount(TestHarness)
+		flushNextAnimationFrame(100)
+		flushNextAnimationFrame(120)
+		expect(onFrame).toHaveBeenCalledTimes(1)
+
+		isExternallyPaused.value = true
+		await nextTick()
+		flushNextAnimationFrame(200)
+		expect(onFrame).toHaveBeenCalledTimes(1)
+
+		isExternallyPaused.value = false
+		await nextTick()
+		flushNextAnimationFrame(300)
+		flushNextAnimationFrame(320)
+		expect(onFrame).toHaveBeenCalledTimes(2)
+	})
+
+	it('acquires Screen Wake Lock when supported and releases it on pause or unmount', async() => {
+		const releaseMock = vi.fn().mockResolvedValue(undefined)
+		const requestMock = vi.fn().mockResolvedValue({release: releaseMock})
+		Object.defineProperty(navigator, 'wakeLock', {
+			configurable: true,
+			value: {request: requestMock},
+		})
+
+		const isExternallyPaused = ref(false)
+		const TestHarness = defineComponent({
+			setup() {
+				const loop = useGameLoop({onFrame: vi.fn(), isExternallyPaused})
+				loop.startLoop()
+				return {}
+			},
+			template: '<div />',
+		})
+
+		const wrapper = mount(TestHarness)
+		await flushPromises()
+		expect(requestMock).toHaveBeenCalledWith('screen')
+
+		isExternallyPaused.value = true
+		await nextTick()
+		await flushPromises()
+		expect(releaseMock).toHaveBeenCalledTimes(1)
+
+		wrapper.unmount()
+	})
+
+	it('cancels animation frames and removes visibility listeners on component unmount', () => {
+		const onFrame = vi.fn()
+
+		const TestHarness = defineComponent({
+			setup() {
+				const loop = useGameLoop({enableWakeLock: false, onFrame})
+				loop.startLoop()
+				return {}
+			},
+			template: '<div />',
+		})
+
+		mountedWrapper = mount(TestHarness)
+		flushNextAnimationFrame(100)
+		flushNextAnimationFrame(120)
+		expect(onFrame).toHaveBeenCalledTimes(1)
+		expect(scheduledFrames.size).toBe(1)
+
+		mountedWrapper.unmount()
+		mountedWrapper = null
+		expect(scheduledFrames.size).toBe(0)
+		expect(window.cancelAnimationFrame).toHaveBeenCalledTimes(1)
 	})
 })

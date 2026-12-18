@@ -1,10 +1,10 @@
 import { createRouter, createWebHashHistory, createMemoryHistory } from 'vue-router'
-import { routes } from './routes'
+import { APP_ROUTES } from './routes'
 
 export function createAppRouter(isTest = false) {
 	return createRouter({
 		history: isTest ? createMemoryHistory() : createWebHashHistory(),
-		routes,
+		routes: APP_ROUTES,
 	})
 }
 

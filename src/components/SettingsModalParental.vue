@@ -36,13 +36,13 @@ function selectCooldownDuration(event: Event): void {
 </script>
 
 <template>
-	<div class="settings-overlay" role="dialog" aria-modal="true" :aria-label="messages.parentalSettings.title">
+	<div class="settings-overlay" role="dialog" aria-modal="true" :aria-label="messages.parental.settings.title">
 		<div class="settings-card">
 			<header class="settings-header">
-				<h2 class="settings-title">{{ messages.parentalSettings.title }}</h2>
+				<h2 class="settings-title">{{ messages.parental.settings.title }}</h2>
 				<p v-if="hasTimeLimit" class="session-status-badge">
 					{{
-						formatText(messages.sessionTimer.remainingLabel, {
+						formatText(messages.parental.session.play.remaining, {
 							formatted: formatDurationSeconds(remainingPlaySeconds),
 						})
 					}}
@@ -51,54 +51,54 @@ function selectCooldownDuration(event: Event): void {
 
 			<div class="settings-list">
 				<div class="setting-row">
-					<span class="setting-label">{{ messages.parentalSettings.soundEffectsLabel }}</span>
+					<span class="setting-label">{{ messages.parental.settings.soundEffects.label }}</span>
 					<button type="button" class="toggle-button" :aria-pressed="!settings.isMuted" @click="toggleMuteState">
-						{{ settings.isMuted ? messages.parentalSettings.soundEffectsMuted : messages.parentalSettings.soundEffectsOn }}
+						{{ settings.isMuted ? messages.parental.settings.soundEffects.muted : messages.parental.settings.soundEffects.on }}
 					</button>
 				</div>
 
 				<label class="setting-row">
 					<span class="setting-text-group">
-						<span class="setting-label">{{ messages.parentalSettings.reducedMotionLabel }}</span>
-						<span class="setting-description">{{ messages.parentalSettings.reducedMotionDescription }}</span>
+						<span class="setting-label">{{ messages.parental.settings.reducedMotion.label }}</span>
+						<span class="setting-description">{{ messages.parental.settings.reducedMotion.description }}</span>
 					</span>
 					<input v-model="settings.reducedMotion" type="checkbox" class="setting-checkbox" />
 				</label>
 
 				<label class="setting-row">
-					<span class="setting-label">{{ messages.parentalSettings.sessionLimitLabel }}</span>
+					<span class="setting-label">{{ messages.parental.settings.sessionLimit.label }}</span>
 					<select :value="settings.sessionLimitMinutes" class="setting-select" @change="selectSessionLimit">
 						<option v-for="minutes in SESSION_LIMIT_OPTIONS_MINUTES" :key="minutes" :value="minutes">
 							{{
 								minutes === 0
-									? messages.parentalSettings.unlimitedOption
-									: formatText(messages.parentalSettings.minutesSuffix, { minutes })
+									? messages.parental.settings.sessionLimit.unlimitedOption
+									: formatText(messages.parental.settings.sessionLimit.minutesSuffix, {minutes})
 							}}
 						</option>
 					</select>
 				</label>
 
 				<label class="setting-row">
-					<span class="setting-label">{{ messages.parentalSettings.cooldownDurationLabel }}</span>
+					<span class="setting-label">{{ messages.parental.settings.cooldown.duration }}</span>
 					<select :value="settings.cooldownDurationMinutes" class="setting-select" @change="selectCooldownDuration">
 						<option v-for="minutes in COOLDOWN_DURATION_OPTIONS_MINUTES" :key="minutes" :value="minutes">
-							{{ formatText(messages.parentalSettings.minutesSuffix, { minutes }) }}
+							{{ formatText(messages.parental.settings.sessionLimit.minutesSuffix, {minutes}) }}
 						</option>
 					</select>
 				</label>
 
 				<label class="setting-row">
-					<span class="setting-label">{{ messages.parentalSettings.requireArithmeticOverrideLabel }}</span>
+					<span class="setting-label">{{ messages.parental.settings.requireOverride }}</span>
 					<input v-model="settings.requireArithmeticForCooldownOverride" type="checkbox" class="setting-checkbox" />
 				</label>
 			</div>
 
 			<footer class="settings-footer">
 				<button v-if="hasTimeLimit" type="button" class="secondary-button" @click="resetPlaytimeSession">
-					{{ messages.parentalSettings.resetSessionButton }}
+					{{ messages.parental.settings.resetSession }}
 				</button>
 				<button type="button" class="primary-button" @click="emit('closed')">
-					{{ messages.parentalSettings.closeButton }}
+					{{ messages.parental.settings.close }}
 				</button>
 			</footer>
 		</div>

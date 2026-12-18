@@ -58,18 +58,18 @@ function closeGate(): void {
 </script>
 
 <template>
-	<div class="parental-gate-overlay" role="dialog" aria-modal="true" :aria-label="messages.parentalGate.title">
+	<div class="parental-gate-overlay" role="dialog" aria-modal="true" :aria-label="messages.parental.gate.title">
 		<div class="parental-gate-card">
-			<h2 class="parental-gate-title">{{ messages.parentalGate.title }}</h2>
+			<h2 class="parental-gate-title">{{ messages.parental.gate.title }}</h2>
 
 			<p class="parental-gate-instruction">
-				{{ messages.parentalGate.instructionArithmetic }}
+				{{ messages.parental.gate.arithmetic.instruction }}
 			</p>
 
 			<form class="arithmetic-section" @submit.prevent="submitArithmeticAnswer">
 				<label class="arithmetic-prompt" for="parental-arithmetic-input">
 					{{
-						formatText(messages.parentalGate.arithmeticLabel, {
+						formatText(messages.parental.gate.arithmetic.label, {
 							first: challenge.firstOperand,
 							operator: challenge.operator,
 							second: challenge.secondOperand,
@@ -88,17 +88,17 @@ function closeGate(): void {
 						required
 					/>
 					<button type="submit" class="submit-button">
-						{{ messages.parentalGate.submitButton }}
+						{{ messages.parental.gate.submit }}
 					</button>
 				</div>
 
 				<p v-if="showIncorrectFeedback" class="feedback-error" role="alert">
-					{{ messages.parentalGate.incorrectAnswerFeedback }}
+					{{ messages.parental.gate.arithmetic.incorrectAnswer }}
 				</p>
 			</form>
 
 			<button type="button" class="cancel-button" @click="closeGate">
-				{{ messages.parentalGate.cancelButton }}
+				{{ messages.parental.gate.cancel }}
 			</button>
 		</div>
 	</div>

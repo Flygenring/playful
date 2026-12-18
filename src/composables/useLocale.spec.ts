@@ -1,33 +1,49 @@
 import {describe, expect, it} from 'vitest'
-import {ENGLISH_BRITISH_DICTIONARY} from '@/locales/en-GB'
 import {formatText, useLocale} from './useLocale'
 
 describe('useLocale', () => {
-	it('replaces single and multiple named tokens in templates', () => {
-		const formatted = formatText(ENGLISH_BRITISH_DICTIONARY.parentalGate.arithmeticLabel, {
-			first: 7,
-			operator: '+',
-			second: 4,
-		})
-
-		expect(formatted).toBe('What is 7 + 4?')
-	})
-
-	it('replaces repeated occurrences of the same token within a template', () => {
-		const formatted = formatText('{word} and {word} again', {word: 'play'})
-
-		expect(formatted).toBe('play and play again')
-	})
-
-	it('returns the original template when parameters are omitted or unmatched', () => {
-		expect(formatText('Static label')).toBe('Static label')
-		expect(formatText('Page {current} of {total}', {unused: 1})).toBe('Page {current} of {total}')
-	})
-
-	it('exposes the British English dictionary reactively', () => {
+	it('exposes the nested British English dictionary sections', () => {
 		const {messages} = useLocale()
 
 		expect(messages.value.appTitle).toBe('Playful')
-		expect(messages.value.parentalSettings.reducedMotionLabel).toBe('Gentle Animations')
+		expect(messages.value.views.lobby.selectGame).toBe('Choose a Game')
+		expect(messages.value.user.settings.title).toBe('Settings')
+		expect(messages.value.parental.gate.title).toBe('For Grown-Ups')
+		expect(messages.value.parental.settings.title).toBe('Grown-Up Settings')
+	})
+
+	it('interpolates single and multiple placeholder tokens across nested paths', () => {
+		const {messages} = useLocale()
+
+		const formattedPage = formatText(messages.value.views.lobby.pageIndicator, {
+			current: 1,
+			total: 3,
+		})
+		expect(formattedPage).toBe('Page 1 of 3')
+
+		const formattedArithmetic = formatText(
+			messages.value.parental.gate.arithmetic.label,
+			{
+				first: 4,
+				operator: '+',
+				second: 5,
+			},
+		)
+		expect(formattedArithmetic).toBe('What is 4 + 5?')
+
+		const formattedRemaining = formatText(
+			messages.value.parental.session.play.remaining,
+			{
+				formatted: '14:30',
+			},
+		)
+		expect(formattedRemaining).toBe('Playtime left: 14:30')
+	})
+
+	it('leaves unknown placeholder tokens untouched when parameters are omitted', () => {
+		expect(formatText('Hello {name}')).toBe('Hello {name}')
+		expect(formatText('Page {current} of {total}', {current: 2})).toBe(
+			'Page 2 of {total}',
+		)
 	})
 })

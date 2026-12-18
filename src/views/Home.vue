@@ -76,7 +76,7 @@ const placeholderGames = computed<Array<LobbyGameEntry>>(() =>
 		return {
 			id: `placeholder-game-${index + 1}`,
 			routeName: `placeholder-game-${index + 1}`,
-			title: formatText(messages.value.lobby.placeholderGameTitle, {number: index + 1}),
+			title: `Adventure ${index + 1}`,
 			accentColor: stylePreset.accentColor,
 			borderColor: stylePreset.borderColor,
 			iconShape: stylePreset.iconShape,
@@ -262,7 +262,7 @@ onUnmounted(() => {
 			<button
 				type="button"
 				class="gear-trigger-button"
-				:aria-label="messages.lobby.settingsButtonAriaLabel"
+				:aria-label="messages.views.lobby.aria.settingsButton"
 				@pointerdown="beginSettingsButtonInteraction"
 				@pointerup="completeSettingsButtonInteraction"
 				@pointercancel="cancelSettingsButtonInteraction"
@@ -281,7 +281,7 @@ onUnmounted(() => {
 		</header>
 
 		<!-- Centre Carousel: 3x2 Game Tile Grid + Right-Side Vertical Scroll Controls -->
-		<section class="lobby-carousel" :aria-label="messages.selectGameHeading">
+		<section class="lobby-carousel" :aria-label="messages.views.lobby.selectGame">
 			<div
 				class="carousel-viewport"
 				@pointerdown="beginVerticalCarouselSwipe"
@@ -305,7 +305,7 @@ onUnmounted(() => {
 			</div>
 			<div class="vertical-scroll-controls">
 				<ScrollButton
-					:aria-label="messages.lobby.previousPageAriaLabel"
+					:aria-label="messages.views.lobby.aria.previousPage"
 					direction="up"
 					:disabled="!canScrollPrevious"
 					@activate="showPreviousGamesPage"
@@ -315,7 +315,7 @@ onUnmounted(() => {
 				<div
 					class="pagination-dots"
 					role="status"
-					:aria-label="formatText(messages.lobby.pageIndicator, { current: currentPageIndex + 1, total: totalPages })"
+					:aria-label="formatText(messages.views.lobby.pageIndicator, { current: currentPageIndex + 1, total: totalPages })"
 				>
 				<span
 					v-for="pageNumber in totalPages"
@@ -326,7 +326,7 @@ onUnmounted(() => {
 				</div>
 
 				<ScrollButton
-					:aria-label="messages.lobby.nextPageAriaLabel"
+					:aria-label="messages.views.lobby.aria.nextPage"
 					direction="down"
 					:disabled="!canScrollNext"
 					@activate="showNextGamesPage"

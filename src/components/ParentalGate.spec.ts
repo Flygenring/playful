@@ -39,7 +39,7 @@ describe('ParentalGate', () => {
 
 		expect(wrapper.emitted('unlocked')).toBeUndefined()
 		expect(wrapper.find('.feedback-error').text()).toBe(
-			ENGLISH_BRITISH_DICTIONARY.parentalGate.incorrectAnswerFeedback,
+			ENGLISH_BRITISH_DICTIONARY.parental.gate.arithmetic.incorrectAnswer,
 		)
 		expect((wrapper.find('#parental-arithmetic-input').element as HTMLInputElement).value).toBe('')
 	})

@@ -15,24 +15,24 @@ function toggleMuteState(): void {
 </script>
 
 <template>
-	<div class="settings-overlay" role="dialog" aria-modal="true" :aria-label="messages.generalSettings.title">
+	<div class="settings-overlay" role="dialog" aria-modal="true" :aria-label="messages.user.settings.title">
 		<div class="settings-card">
 			<header class="settings-header">
-				<h2 class="settings-title">{{ messages.generalSettings.title }}</h2>
+				<h2 class="settings-title">{{ messages.user.settings.title }}</h2>
 			</header>
 
 			<div class="settings-list">
 				<div class="setting-row">
-					<span class="setting-label">{{ messages.parentalSettings.soundEffectsLabel }}</span>
+					<span class="setting-label">{{ messages.parental.settings.soundEffects.label }}</span>
 					<button type="button" class="toggle-button" :aria-pressed="!settings.isMuted" @click="toggleMuteState">
-						{{ settings.isMuted ? messages.parentalSettings.soundEffectsMuted : messages.parentalSettings.soundEffectsOn }}
+						{{ settings.isMuted ? messages.parental.settings.soundEffects.muted : messages.parental.settings.soundEffects.on }}
 					</button>
 				</div>
 
 				<label class="setting-row">
 				<span class="setting-text-group">
-					<span class="setting-label">{{ messages.parentalSettings.reducedMotionLabel }}</span>
-					<span class="setting-description">{{ messages.parentalSettings.reducedMotionDescription }}</span>
+					<span class="setting-label">{{ messages.parental.settings.reducedMotion.label }}</span>
+					<span class="setting-description">{{ messages.parental.settings.reducedMotion.description }}</span>
 				</span>
 					<input v-model="settings.reducedMotion" type="checkbox" class="setting-checkbox" />
 				</label>
@@ -40,7 +40,7 @@ function toggleMuteState(): void {
 
 			<footer class="settings-footer">
 				<button type="button" class="primary-button" @click="emit('closed')">
-					{{ messages.parentalSettings.closeButton }}
+					{{ messages.parental.settings.close }}
 				</button>
 			</footer>
 		</div>

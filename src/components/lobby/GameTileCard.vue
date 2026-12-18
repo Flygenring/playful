@@ -1,14 +1,11 @@
 <script setup lang="ts">
-import { useLocale } from '@/composables/useLocale'
-import type { GameTileCardProps, LobbyGameEntry } from '@/types/lobby'
+import type {GameTileCardProps, LobbyGameEntry} from '@/types/lobby'
 
 const props = defineProps<GameTileCardProps>()
 
 const emit = defineEmits<{
 	selectGame: [game: LobbyGameEntry]
 }>()
-
-const { messages } = useLocale()
 
 function openSelectedGame(): void {
 	emit('selectGame', props.game)
@@ -28,7 +25,7 @@ function openSelectedGame(): void {
 	>
 		<div class="tile-artwork">
 			<svg class="tile-icon-svg" viewBox="0 0 120 120" aria-hidden="true">
-				<circle cx="60" cy="60" r="46" fill="#ffffff" opacity="0.92" />
+				<circle cx="60" cy="60" r="46" fill="#ffffff" opacity="0.92"/>
 
 				<!-- Distinct SVG Shape per Game -->
 				<polygon
@@ -47,9 +44,9 @@ function openSelectedGame(): void {
 						:stroke="game.borderColor"
 						stroke-width="4"
 					/>
-					<circle cx="60" cy="52" r="9" fill="#ffffff" :stroke="game.borderColor" stroke-width="3.5" />
-					<path d="M 46 72 L 34 86 L 48 82 Z" :fill="game.borderColor" />
-					<path d="M 74 72 L 86 86 L 72 82 Z" :fill="game.borderColor" />
+					<circle cx="60" cy="52" r="9" fill="#ffffff" :stroke="game.borderColor" stroke-width="3.5"/>
+					<path d="M 46 72 L 34 86 L 48 82 Z" :fill="game.borderColor"/>
+					<path d="M 74 72 L 86 86 L 72 82 Z" :fill="game.borderColor"/>
 				</g>
 
 				<path
@@ -71,14 +68,14 @@ function openSelectedGame(): void {
 				/>
 
 				<g v-else-if="game.iconShape === 'blocks'">
-					<rect x="34" y="56" width="24" height="24" rx="5" :fill="game.accentColor" :stroke="game.borderColor" stroke-width="4" />
-					<rect x="62" y="56" width="24" height="24" rx="5" :fill="game.accentColor" :stroke="game.borderColor" stroke-width="4" />
-					<rect x="48" y="30" width="24" height="24" rx="5" :fill="game.accentColor" :stroke="game.borderColor" stroke-width="4" />
+					<rect x="34" y="56" width="24" height="24" rx="5" :fill="game.accentColor" :stroke="game.borderColor" stroke-width="4"/>
+					<rect x="62" y="56" width="24" height="24" rx="5" :fill="game.accentColor" :stroke="game.borderColor" stroke-width="4"/>
+					<rect x="48" y="30" width="24" height="24" rx="5" :fill="game.accentColor" :stroke="game.borderColor" stroke-width="4"/>
 				</g>
 
 				<g v-else>
-					<circle cx="46" cy="76" r="11" :fill="game.accentColor" :stroke="game.borderColor" stroke-width="4" />
-					<circle cx="76" cy="70" r="11" :fill="game.accentColor" :stroke="game.borderColor" stroke-width="4" />
+					<circle cx="46" cy="76" r="11" :fill="game.accentColor" :stroke="game.borderColor" stroke-width="4"/>
+					<circle cx="76" cy="70" r="11" :fill="game.accentColor" :stroke="game.borderColor" stroke-width="4"/>
 					<path
 						d="M 55 76 V 36 L 85 30 V 70"
 						fill="none"
@@ -94,7 +91,7 @@ function openSelectedGame(): void {
 		<span class="tile-title">{{ game.title }}</span>
 
 		<span v-if="!game.routeName" class="coming-soon-pill">
-			{{ messages.lobby.comingSoonBadge }}
+			<span class="coming-soon-badge">Coming Soon</span>
 		</span>
 	</button>
 </template>

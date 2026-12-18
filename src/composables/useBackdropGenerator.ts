@@ -6,21 +6,7 @@ import {
 	BACKDROP_VIEWBOX_WIDTH,
 } from '@/constants/interface'
 import { createSeededRandom } from '@/engine/seededRandom'
-
-export interface CloudShape {
-	id: string
-	centerX: number
-	centerY: number
-	radius: number
-	speedMultiplier: number
-}
-
-export interface BackdropSceneData {
-	distantHillPath: string
-	midgroundHillPath: string
-	foregroundHillPath: string
-	clouds: Array<CloudShape>
-}
+import type { BackdropSceneData } from '@/types/graphics'
 
 function buildHillRibbonPath(
 	randomGenerator: () => number,

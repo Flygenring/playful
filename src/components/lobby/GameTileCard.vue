@@ -1,20 +1,6 @@
 <script setup lang="ts">
 import { useLocale } from '@/composables/useLocale'
-
-export type TileIconShape = 'star' | 'rocket' | 'leaf' | 'cloud' | 'blocks' | 'music'
-
-export interface LobbyGameEntry {
-	id: string
-	routeName: string | null
-	title: string
-	accentColor: string
-	borderColor: string
-	iconShape: TileIconShape
-}
-
-export interface GameTileCardProps {
-	game: LobbyGameEntry
-}
+import type { GameTileCardProps, LobbyGameEntry } from '@/types/lobby'
 
 const props = defineProps<GameTileCardProps>()
 
@@ -113,6 +99,7 @@ function openSelectedGame(): void {
 	</button>
 </template>
 
+<!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .game-tile-card {
 	position: relative;

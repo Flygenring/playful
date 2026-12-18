@@ -1,19 +1,6 @@
 import { onMounted, onUnmounted, reactive, ref, type Ref } from 'vue'
+import type { NormalizedPointerState, PointerInputHandlers } from '@/types/interaction'
 import { useSoundEffects } from './useSoundEffects'
-
-export interface NormalizedPointerState {
-	isActive: boolean
-	x: number
-	y: number
-	normalizedX: number
-	normalizedY: number
-}
-
-export interface PointerInputHandlers {
-	onPointerStart?: (state: NormalizedPointerState) => void
-	onPointerMove?: (state: NormalizedPointerState) => void
-	onPointerEnd?: (state: NormalizedPointerState) => void
-}
 
 export function usePointerInput(
 	containerElement: Ref<HTMLElement | SVGSVGElement | null>,

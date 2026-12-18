@@ -1,29 +1,4 @@
-export interface BackdropPalette {
-	skyTop: string
-	skyBottom: string
-	distantHill: string
-	midgroundHill: string
-	foregroundHill: string
-	cloudFill: string
-	accentStar: string
-}
-
-export interface InterfacePalette {
-	surfacePrimary: string
-	surfaceSecondary: string
-	textPrimary: string
-	textSecondary: string
-	accentPrimary: string
-	accentSuccess: string
-	accentWarning: string
-	overlayBackdrop: string
-}
-
-export interface ColorTheme {
-	id: string
-	backdrop: BackdropPalette
-	interface: InterfacePalette
-}
+import type { ColorTheme } from '@/types/graphics'
 
 export const CALM_PASTEL_THEME: ColorTheme = {
 	id: 'calm-pastel',

@@ -1,7 +1,5 @@
-<script setup lang="ts">export interface ScrollButtonProps {
-	direction: 'up' | 'down'
-	disabled?: boolean
-}
+<script setup lang="ts">
+import type { ScrollButtonProps } from '@/types/lobby'
 
 withDefaults(defineProps<ScrollButtonProps>(), {
 	disabled: false,
@@ -16,7 +14,7 @@ const emit = defineEmits<{
 <template>
 	<button
 		type="button"
-		class="cartoon-arrow-button"
+		class="scroll-button"
 		:class="[`direction-${direction}`, { 'is-disabled': disabled }]"
 		:disabled="disabled"
 		@click="emit('activate')"
@@ -29,7 +27,7 @@ const emit = defineEmits<{
 					fill="rgba(15, 23, 42, 0.26)"
 				/>
 
-				<!-- Main Cartoon Arrow Body -->
+				<!-- Main Scroll Arrow Body -->
 				<path
 					d="M 90 8 L 160 56 Q 168 62 160 70 L 130 70 L 130 80 Q 130 86 122 86 L 58 86 Q 50 86 50 80 L 50 70 L 20 70 Q 12 62 20 56 Z"
 					fill="#facc15"
@@ -59,7 +57,7 @@ const emit = defineEmits<{
 </template>
 
 <style scoped>
-.cartoon-arrow-button {
+.scroll-button {
 	flex-shrink: 0;
 	width: clamp(5.75rem, 13vw, 8.5rem);
 	height: clamp(3.25rem, 7.5vh, 4.75rem);
@@ -71,15 +69,15 @@ const emit = defineEmits<{
 	transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 160ms ease;
 }
 
-.cartoon-arrow-button:not(.is-disabled):hover {
+.scroll-button:not(.is-disabled):hover {
 	transform: scale(1.06);
 }
 
-.cartoon-arrow-button:not(.is-disabled):active {
+.scroll-button:not(.is-disabled):active {
 	transform: scale(0.92) translateY(3px);
 }
 
-.cartoon-arrow-button.is-disabled {
+.scroll-button.is-disabled {
 	opacity: 0.28;
 	cursor: default;
 }

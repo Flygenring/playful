@@ -1,11 +1,6 @@
-import { onMounted, onUnmounted, ref, watch, type Ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { MAXIMUM_FRAME_DELTA_SECONDS, MILLISECONDS_PER_SECOND } from '@/constants/time'
-
-export interface GameLoopOptions {
-	onFrame: (deltaSeconds: number, elapsedSeconds: number) => void
-	isExternallyPaused?: Ref<boolean>
-	enableWakeLock?: boolean
-}
+import type { GameLoopOptions } from '@/types/engine'
 
 export function useGameLoop(options: GameLoopOptions) {
 	const isRunning = ref(false)

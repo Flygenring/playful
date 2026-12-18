@@ -1,17 +1,8 @@
 import { computed, reactive, ref, watch } from 'vue'
-import {
-	DEFAULT_PARENTAL_SETTINGS,
-	STORAGE_KEY_PARENTAL_SETTINGS,
-	STORAGE_KEY_SESSION_STATE,
-	type ParentalSettings,
-} from '@/constants/defaultSettings'
+import {DEFAULT_PARENTAL_SETTINGS, STORAGE_KEY_PARENTAL_SETTINGS, STORAGE_KEY_SESSION_STATE,} from '@/constants/defaultSettings'
 import { SESSION_WARNING_THRESHOLD_SECONDS } from '@/constants/interface'
 import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_MINUTE } from '@/constants/time'
-
-interface PersistedSessionState {
-	remainingPlaySeconds: number
-	cooldownEndsAtTimestamp: number | null
-}
+import type { ParentalSettings, PersistedSessionState } from '@/types/parental'
 
 function loadSettingsFromStorage(): ParentalSettings {
 	try {

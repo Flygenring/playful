@@ -1,6 +1,5 @@
 import { useParentalSession } from './useParentalSession'
-
-export type SynthesizedTonePreset = 'pop' | 'chime' | 'gentle-bounce' | 'celebrate'
+import type { SynthesizedTonePreset } from '@/types/audio'
 
 const TONE_FREQUENCIES: Record<SynthesizedTonePreset, Array<number>> = {
 	pop: Array.of(520, 680),

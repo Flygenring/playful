@@ -2,13 +2,8 @@
 import { computed, toRef } from 'vue'
 import { useBackdropGenerator } from '@/composables/useBackdropGenerator'
 import { useParentalSession } from '@/composables/useParentalSession'
-import { CALM_PASTEL_THEME, type BackdropPalette } from '@/constants/colorTheme'
-
-export interface ProceduralBackdropProps {
-	seed?: number
-	scrollDistance?: number
-	palette?: BackdropPalette
-}
+import { CALM_PASTEL_THEME } from '@/constants/colorTheme'
+import type { ProceduralBackdropProps } from '@/types/graphics'
 
 const props = withDefaults(defineProps<ProceduralBackdropProps>(), {
 	seed: 42,

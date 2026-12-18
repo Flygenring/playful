@@ -1,10 +1,4 @@
-export interface ParentalSettings {
-	isMuted: boolean
-	reducedMotion: boolean
-	sessionLimitMinutes: number
-	cooldownDurationMinutes: number
-	requireArithmeticForCooldownOverride: boolean
-}
+import type { ParentalSettings } from '@/types/parental'
 
 export const STORAGE_KEY_PARENTAL_SETTINGS = 'playful.parentalSettings.v1'
 export const STORAGE_KEY_SESSION_STATE = 'playful.sessionState.v1'

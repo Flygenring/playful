@@ -1,5 +1,6 @@
 import { readonly, ref } from 'vue'
-import { ENGLISH_BRITISH_DICTIONARY, type LocaleDictionary } from '@/locales/en-GB'
+import { ENGLISH_BRITISH_DICTIONARY } from '@/locales/en-GB'
+import type { LocaleDictionary } from '@/types/locale'
 
 const activeDictionary = ref<LocaleDictionary>(ENGLISH_BRITISH_DICTIONARY)
 

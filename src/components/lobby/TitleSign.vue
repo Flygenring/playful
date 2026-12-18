@@ -1,15 +1,13 @@
 <script setup lang="ts">
-export interface WoodenTitleSignProps {
-	title: string
-}
+import type { TitleSignProps } from '@/types/lobby'
 
-defineProps<WoodenTitleSignProps>()
+defineProps<TitleSignProps>()
 </script>
 
 <template>
-	<div class="wooden-sign-wrapper">
+	<div class="title-sign-wrapper">
 		<svg
-			class="wooden-sign-svg"
+			class="title-sign-svg"
 			viewBox="0 0 340 130"
 			role="img"
 			:aria-label="title"
@@ -21,10 +19,10 @@ defineProps<WoodenTitleSignProps>()
 			<!-- Drop Shadow -->
 			<rect x="14" y="34" width="316" height="84" rx="18" fill="rgba(15, 23, 42, 0.22)" />
 
-			<!-- Main Wooden Plank -->
+			<!-- Main Sign Body -->
 			<rect x="10" y="28" width="316" height="84" rx="18" fill="#d97706" stroke="#78350f" stroke-width="5" />
 
-			<!-- Inner Wood Highlight -->
+			<!-- Inner Highlight -->
 			<rect x="18" y="36" width="300" height="68" rx="12" fill="#f59e0b" />
 
 			<!-- Subtle Wood Grain Lines -->
@@ -71,13 +69,13 @@ defineProps<WoodenTitleSignProps>()
 </template>
 
 <style scoped>
-.wooden-sign-wrapper {
+.title-sign-wrapper {
 	width: clamp(13rem, 26vw, 19.5rem);
 	user-select: none;
 	pointer-events: none;
 }
 
-.wooden-sign-svg {
+.title-sign-svg {
 	display: block;
 	width: 100%;
 	height: auto;

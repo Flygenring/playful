@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {ref} from 'vue'
 import {useLocale} from '@/composables/useLocale'
-import {ARITHMETIC_MAXIMUM_OPERAND, ARITHMETIC_MINIMUM_OPERAND} from '@/constants/interface'
-import type {ArithmeticChallenge} from '@/types/parental'
+import {PARENTAL_CHALLENGE_MAXIMUM_OPERAND, PARENTAL_CHALLENGE_MINIMUM_OPERAND} from '@/constants/interface'
+import type {ParentalChallenge} from '@/types/parental'
 
 const emit = defineEmits<{
 	unlocked: []
@@ -11,10 +11,10 @@ const emit = defineEmits<{
 
 const {messages, formatText} = useLocale()
 
-function generateArithmeticChallenge(): ArithmeticChallenge {
-	const span = ARITHMETIC_MAXIMUM_OPERAND - ARITHMETIC_MINIMUM_OPERAND + 1
-	const firstNumber = Math.floor(Math.random() * span) + ARITHMETIC_MINIMUM_OPERAND
-	const secondNumber = Math.floor(Math.random() * span) + ARITHMETIC_MINIMUM_OPERAND
+function generateParentalChallenge(): ParentalChallenge {
+	const span = PARENTAL_CHALLENGE_MAXIMUM_OPERAND - PARENTAL_CHALLENGE_MINIMUM_OPERAND + 1
+	const firstNumber = Math.floor(Math.random() * span) + PARENTAL_CHALLENGE_MINIMUM_OPERAND
+	const secondNumber = Math.floor(Math.random() * span) + PARENTAL_CHALLENGE_MINIMUM_OPERAND
 	const isAddition = Math.random() >= 0.5
 
 	if(isAddition) {
@@ -36,11 +36,11 @@ function generateArithmeticChallenge(): ArithmeticChallenge {
 	}
 }
 
-const challenge = ref<ArithmeticChallenge>(generateArithmeticChallenge())
+const challenge = ref<ParentalChallenge>(generateParentalChallenge())
 const userAnswerInput = ref<string | number>('')
 const showIncorrectFeedback = ref(false)
 
-function submitArithmeticAnswer(): void {
+function submitChallengeAnswer(): void {
 	const numericAnswer = Number.parseInt(String(userAnswerInput.value).trim(), 10)
 	if(numericAnswer === challenge.value.expectedAnswer) {
 		showIncorrectFeedback.value = false
@@ -49,12 +49,13 @@ function submitArithmeticAnswer(): void {
 	}
 	showIncorrectFeedback.value = true
 	userAnswerInput.value = ''
-	challenge.value = generateArithmeticChallenge()
+	challenge.value = generateParentalChallenge()
 }
 
 function closeGate(): void {
 	emit('cancelled')
 }
+
 </script>
 
 <template>
@@ -63,13 +64,13 @@ function closeGate(): void {
 			<h2 class="parental-gate-title">{{ messages.parental.gate.title }}</h2>
 
 			<p class="parental-gate-instruction">
-				{{ messages.parental.gate.arithmetic.instruction }}
+				{{ messages.parental.gate.challenge.instruction }}
 			</p>
 
-			<form class="arithmetic-section" @submit.prevent="submitArithmeticAnswer">
-				<label class="arithmetic-prompt" for="parental-arithmetic-input">
+			<form class="challenge-section" @submit.prevent="submitChallengeAnswer">
+				<label class="challenge-prompt" for="parental-challenge-input">
 					{{
-						formatText(messages.parental.gate.arithmetic.label, {
+						formatText(messages.parental.gate.challenge.prompt, {
 							first: challenge.firstOperand,
 							operator: challenge.operator,
 							second: challenge.secondOperand,
@@ -77,27 +78,27 @@ function closeGate(): void {
 					}}
 				</label>
 
-				<div class="arithmetic-controls">
+				<div class="challenge-controls">
 					<input
-						id="parental-arithmetic-input"
+						id="parental-challenge-input"
 						v-model="userAnswerInput"
 						type="number"
 						inputmode="numeric"
 						pattern="[0-9]*"
-						class="arithmetic-input"
+						class="challenge-input"
 						required
 					/>
-					<button type="submit" class="submit-button">
+					<button type="submit" class="submit-action">
 						{{ messages.parental.gate.submit }}
 					</button>
 				</div>
 
 				<p v-if="showIncorrectFeedback" class="feedback-error" role="alert">
-					{{ messages.parental.gate.arithmetic.incorrectAnswer }}
+					{{ messages.parental.gate.challenge.incorrectAnswer }}
 				</p>
 			</form>
 
-			<button type="button" class="cancel-button" @click="closeGate">
+			<button type="button" class="cancel-action" @click="closeGate">
 				{{ messages.parental.gate.cancel }}
 			</button>
 		</div>
@@ -109,6 +110,7 @@ function closeGate(): void {
 	position: fixed;
 	inset: 0;
 	z-index: 1000;
+	pointer-events: auto;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -142,23 +144,23 @@ function closeGate(): void {
 	text-align: center;
 }
 
-.arithmetic-section {
+.challenge-section {
 	display: flex;
 	flex-direction: column;
 	gap: 0.65rem;
 }
 
-.arithmetic-prompt {
+.challenge-prompt {
 	font-weight: 600;
 	font-size: 1.05rem;
 }
 
-.arithmetic-controls {
+.challenge-controls {
 	display: flex;
 	gap: 0.65rem;
 }
 
-.arithmetic-input {
+.challenge-input {
 	flex: 1;
 	min-width: 0;
 	min-height: 3rem;
@@ -170,8 +172,8 @@ function closeGate(): void {
 	-webkit-user-select: text;
 }
 
-.submit-button,
-.cancel-button {
+.submit-action,
+.cancel-action {
 	min-height: 3rem;
 	padding: 0 1.15rem;
 	border: none;
@@ -181,12 +183,12 @@ function closeGate(): void {
 	cursor: pointer;
 }
 
-.submit-button {
+.submit-action {
 	background: #0284c7;
 	color: #ffffff;
 }
 
-.cancel-button {
+.cancel-action {
 	background: #f1f5f9;
 	color: #334155;
 }

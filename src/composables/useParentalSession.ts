@@ -1,14 +1,14 @@
-import { computed, reactive, ref, watch } from 'vue'
+import {computed, reactive, ref, watch} from 'vue'
 import {DEFAULT_PARENTAL_SETTINGS, STORAGE_KEY_PARENTAL_SETTINGS, STORAGE_KEY_SESSION_STATE,} from '@/constants/defaultSettings'
-import { SESSION_WARNING_THRESHOLD_SECONDS } from '@/constants/interface'
-import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_MINUTE } from '@/constants/time'
-import type { ParentalSettings, PersistedSessionState } from '@/types/parental'
+import {SESSION_CAUTION_THRESHOLD_SECONDS, SESSION_WARNING_THRESHOLD_SECONDS} from '@/constants/interface'
+import {MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_MINUTE} from '@/constants/time'
+import type {ParentalSettings, PersistedSessionState} from '@/types/parental'
 
 function loadSettingsFromStorage(): ParentalSettings {
 	try {
 		const rawValue = localStorage.getItem(STORAGE_KEY_PARENTAL_SETTINGS)
-		if (!rawValue) {
-			return { ...DEFAULT_PARENTAL_SETTINGS }
+		if(!rawValue) {
+			return {...DEFAULT_PARENTAL_SETTINGS}
 		}
 		const parsed = JSON.parse(rawValue) as Partial<ParentalSettings>
 		return {
@@ -22,13 +22,13 @@ function loadSettingsFromStorage(): ParentalSettings {
 				typeof parsed.cooldownDurationMinutes === 'number'
 					? parsed.cooldownDurationMinutes
 					: DEFAULT_PARENTAL_SETTINGS.cooldownDurationMinutes,
-			requireArithmeticForCooldownOverride: Boolean(
-				parsed.requireArithmeticForCooldownOverride ??
-				DEFAULT_PARENTAL_SETTINGS.requireArithmeticForCooldownOverride,
+			requireChallengeForCooldownOverride: Boolean(
+				parsed.requireChallengeForCooldownOverride ??
+				DEFAULT_PARENTAL_SETTINGS.requireChallengeForCooldownOverride,
 			),
 		}
 	} catch {
-		return { ...DEFAULT_PARENTAL_SETTINGS }
+		return {...DEFAULT_PARENTAL_SETTINGS}
 	}
 }
 
@@ -40,14 +40,14 @@ const currentTimestamp = ref<number>(Date.now())
 function loadSessionStateFromStorage(): void {
 	try {
 		const rawValue = localStorage.getItem(STORAGE_KEY_SESSION_STATE)
-		if (!rawValue) {
+		if(!rawValue) {
 			return
 		}
 		const parsed = JSON.parse(rawValue) as Partial<PersistedSessionState>
-		if (typeof parsed.remainingPlaySeconds === 'number') {
+		if(typeof parsed.remainingPlaySeconds === 'number') {
 			remainingPlaySeconds.value = Math.max(0, parsed.remainingPlaySeconds)
 		}
-		if (typeof parsed.cooldownEndsAtTimestamp === 'number') {
+		if(typeof parsed.cooldownEndsAtTimestamp === 'number') {
 			cooldownEndsAtTimestamp.value = parsed.cooldownEndsAtTimestamp
 		}
 	} catch {
@@ -77,7 +77,7 @@ function persistSessionState(): void {
 	}
 }
 
-watch(parentalSettings, persistSettings, { deep: true })
+watch(parentalSettings, persistSettings, {deep: true})
 
 /**
  * Formats a duration in seconds as a zero-padded `MM:SS` string.
@@ -97,7 +97,7 @@ export function useParentalSession() {
 	const hasTimeLimit = computed(() => parentalSettings.sessionLimitMinutes > 0)
 
 	const cooldownRemainingSeconds = computed(() => {
-		if (cooldownEndsAtTimestamp.value === null) {
+		if(cooldownEndsAtTimestamp.value === null) {
 			return 0
 		}
 		const remainingMilliseconds = cooldownEndsAtTimestamp.value - currentTimestamp.value
@@ -105,6 +105,14 @@ export function useParentalSession() {
 	})
 
 	const isCooldownActive = computed(() => cooldownRemainingSeconds.value > 0)
+
+	const isCautionZone = computed(
+		() =>
+			hasTimeLimit.value &&
+			!isCooldownActive.value &&
+			remainingPlaySeconds.value > SESSION_WARNING_THRESHOLD_SECONDS &&
+			remainingPlaySeconds.value <= SESSION_CAUTION_THRESHOLD_SECONDS,
+	)
 
 	const isWarningZone = computed(
 		() =>
@@ -117,18 +125,18 @@ export function useParentalSession() {
 	function advanceActivePlaytime(deltaSeconds: number): void {
 		currentTimestamp.value = Date.now()
 
-		if (cooldownEndsAtTimestamp.value !== null && currentTimestamp.value >= cooldownEndsAtTimestamp.value) {
+		if(cooldownEndsAtTimestamp.value !== null && currentTimestamp.value >= cooldownEndsAtTimestamp.value) {
 			resetPlaytimeSession()
 			return
 		}
 
-		if (!hasTimeLimit.value || isCooldownActive.value) {
+		if(!hasTimeLimit.value || isCooldownActive.value) {
 			return
 		}
 
 		remainingPlaySeconds.value = Math.max(0, remainingPlaySeconds.value - deltaSeconds)
 
-		if (remainingPlaySeconds.value === 0) {
+		if(remainingPlaySeconds.value === 0) {
 			cooldownEndsAtTimestamp.value =
 				Date.now() + parentalSettings.cooldownDurationMinutes * MILLISECONDS_PER_MINUTE
 		}
@@ -138,7 +146,7 @@ export function useParentalSession() {
 
 	function refreshCooldownClock(): void {
 		currentTimestamp.value = Date.now()
-		if (cooldownEndsAtTimestamp.value !== null && currentTimestamp.value >= cooldownEndsAtTimestamp.value) {
+		if(cooldownEndsAtTimestamp.value !== null && currentTimestamp.value >= cooldownEndsAtTimestamp.value) {
 			resetPlaytimeSession()
 		}
 	}
@@ -161,6 +169,7 @@ export function useParentalSession() {
 		hasTimeLimit,
 		isCooldownActive,
 		isWarningZone,
+		isCautionZone,
 		advanceActivePlaytime,
 		refreshCooldownClock,
 		resetPlaytimeSession,

@@ -1,21 +1,36 @@
 <script setup lang="ts">
-import { useLocale } from '@/composables/useLocale'
-import { useParentalSession } from '@/composables/useParentalSession'
+import {onMounted, onUnmounted} from 'vue'
+import {useLocale} from '@/composables/useLocale'
+import {useParentalSession} from '@/composables/useParentalSession'
 
 const emit = defineEmits<{
 	closed: []
 }>()
 
-const { messages } = useLocale()
-const { settings } = useParentalSession()
+const {messages} = useLocale()
+const {settings} = useParentalSession()
 
 function toggleMuteState(): void {
 	settings.isMuted = !settings.isMuted
 }
+
+function dismissOnEscapeKey(event: KeyboardEvent): void {
+	if(event.key === 'Escape') {
+		emit('closed')
+	}
+}
+
+onMounted(() => {
+	window.addEventListener('keydown', dismissOnEscapeKey)
+})
+
+onUnmounted(() => {
+	window.removeEventListener('keydown', dismissOnEscapeKey)
+})
 </script>
 
 <template>
-	<div class="settings-overlay" role="dialog" aria-modal="true" :aria-label="messages.user.settings.title">
+	<div class="settings-overlay" role="dialog" aria-modal="true" :aria-label="messages.user.settings.title" @click.self="emit('closed')">
 		<div class="settings-card">
 			<header class="settings-header">
 				<h2 class="settings-title">{{ messages.user.settings.title }}</h2>
@@ -23,23 +38,23 @@ function toggleMuteState(): void {
 
 			<div class="settings-list">
 				<div class="setting-row">
-					<span class="setting-label">{{ messages.parental.settings.soundEffects.label }}</span>
-					<button type="button" class="toggle-button" :aria-pressed="!settings.isMuted" @click="toggleMuteState">
+					<span class="setting-title">{{ messages.parental.settings.soundEffects.title }}</span>
+					<button type="button" class="toggle-action" :aria-pressed="!settings.isMuted" @click="toggleMuteState">
 						{{ settings.isMuted ? messages.parental.settings.soundEffects.muted : messages.parental.settings.soundEffects.on }}
 					</button>
 				</div>
 
 				<label class="setting-row">
-				<span class="setting-text-group">
-					<span class="setting-label">{{ messages.parental.settings.reducedMotion.label }}</span>
-					<span class="setting-description">{{ messages.parental.settings.reducedMotion.description }}</span>
-				</span>
-					<input v-model="settings.reducedMotion" type="checkbox" class="setting-checkbox" />
+					<span class="setting-text-group">
+						<span class="setting-title">{{ messages.parental.settings.reducedMotion.title }}</span>
+						<span class="setting-description">{{ messages.parental.settings.reducedMotion.description }}</span>
+					</span>
+					<input v-model="settings.reducedMotion" type="checkbox" class="setting-checkbox"/>
 				</label>
 			</div>
 
 			<footer class="settings-footer">
-				<button type="button" class="primary-button" @click="emit('closed')">
+				<button type="button" class="primary-action" @click="emit('closed')">
 					{{ messages.parental.settings.close }}
 				</button>
 			</footer>
@@ -52,6 +67,7 @@ function toggleMuteState(): void {
 	position: fixed;
 	inset: 0;
 	z-index: 1000;
+	pointer-events: auto;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -103,7 +119,7 @@ function toggleMuteState(): void {
 	gap: 0.15rem;
 }
 
-.setting-label {
+.setting-title {
 	font-weight: 600;
 	font-size: 1rem;
 }
@@ -113,7 +129,7 @@ function toggleMuteState(): void {
 	color: #64748b;
 }
 
-.toggle-button {
+.toggle-action {
 	min-height: 2.75rem;
 	padding: 0 1rem;
 	border: 1.5px solid #cbd5e1;
@@ -134,7 +150,7 @@ function toggleMuteState(): void {
 	justify-content: flex-end;
 }
 
-.primary-button {
+.primary-action {
 	min-height: 3rem;
 	padding: 0 1.4rem;
 	border: none;

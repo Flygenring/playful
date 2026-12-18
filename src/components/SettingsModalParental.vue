@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {onMounted, onUnmounted} from 'vue'
 import { useLocale } from '@/composables/useLocale'
 import { useParentalSession } from '@/composables/useParentalSession'
 import {
@@ -33,10 +34,24 @@ function selectCooldownDuration(event: Event): void {
 	const target = event.target as HTMLSelectElement
 	settings.cooldownDurationMinutes = Number.parseInt(target.value, 10)
 }
+
+function dismissOnEscapeKey(event: KeyboardEvent): void {
+	if(event.key === 'Escape') {
+		emit('closed')
+	}
+}
+
+onMounted(() => {
+	window.addEventListener('keydown', dismissOnEscapeKey)
+})
+
+onUnmounted(() => {
+	window.removeEventListener('keydown', dismissOnEscapeKey)
+})
 </script>
 
 <template>
-	<div class="settings-overlay" role="dialog" aria-modal="true" :aria-label="messages.parental.settings.title">
+	<div class="settings-overlay" role="dialog" aria-modal="true" :aria-label="messages.parental.settings.title" @click.self="emit('closed')">
 		<div class="settings-card">
 			<header class="settings-header">
 				<h2 class="settings-title">{{ messages.parental.settings.title }}</h2>
@@ -51,22 +66,22 @@ function selectCooldownDuration(event: Event): void {
 
 			<div class="settings-list">
 				<div class="setting-row">
-					<span class="setting-label">{{ messages.parental.settings.soundEffects.label }}</span>
-					<button type="button" class="toggle-button" :aria-pressed="!settings.isMuted" @click="toggleMuteState">
+					<span class="setting-title">{{ messages.parental.settings.soundEffects.title }}</span>
+					<button type="button" class="toggle-action" :aria-pressed="!settings.isMuted" @click="toggleMuteState">
 						{{ settings.isMuted ? messages.parental.settings.soundEffects.muted : messages.parental.settings.soundEffects.on }}
 					</button>
 				</div>
 
 				<label class="setting-row">
 					<span class="setting-text-group">
-						<span class="setting-label">{{ messages.parental.settings.reducedMotion.label }}</span>
+						<span class="setting-title">{{ messages.parental.settings.reducedMotion.title }}</span>
 						<span class="setting-description">{{ messages.parental.settings.reducedMotion.description }}</span>
 					</span>
 					<input v-model="settings.reducedMotion" type="checkbox" class="setting-checkbox" />
 				</label>
 
 				<label class="setting-row">
-					<span class="setting-label">{{ messages.parental.settings.sessionLimit.label }}</span>
+					<span class="setting-title">{{ messages.parental.settings.sessionLimit.title }}</span>
 					<select :value="settings.sessionLimitMinutes" class="setting-select" @change="selectSessionLimit">
 						<option v-for="minutes in SESSION_LIMIT_OPTIONS_MINUTES" :key="minutes" :value="minutes">
 							{{
@@ -79,7 +94,7 @@ function selectCooldownDuration(event: Event): void {
 				</label>
 
 				<label class="setting-row">
-					<span class="setting-label">{{ messages.parental.settings.cooldown.duration }}</span>
+					<span class="setting-title">{{ messages.parental.settings.cooldown.duration }}</span>
 					<select :value="settings.cooldownDurationMinutes" class="setting-select" @change="selectCooldownDuration">
 						<option v-for="minutes in COOLDOWN_DURATION_OPTIONS_MINUTES" :key="minutes" :value="minutes">
 							{{ formatText(messages.parental.settings.sessionLimit.minutesSuffix, {minutes}) }}
@@ -88,16 +103,16 @@ function selectCooldownDuration(event: Event): void {
 				</label>
 
 				<label class="setting-row">
-					<span class="setting-label">{{ messages.parental.settings.requireOverride }}</span>
-					<input v-model="settings.requireArithmeticForCooldownOverride" type="checkbox" class="setting-checkbox" />
+					<span class="setting-title">{{ messages.parental.settings.requireOverride }}</span>
+					<input v-model="settings.requireChallengeForCooldownOverride" type="checkbox" class="setting-checkbox"/>
 				</label>
 			</div>
 
 			<footer class="settings-footer">
-				<button v-if="hasTimeLimit" type="button" class="secondary-button" @click="resetPlaytimeSession">
+				<button v-if="hasTimeLimit" type="button" class="secondary-action" @click="resetPlaytimeSession">
 					{{ messages.parental.settings.resetSession }}
 				</button>
-				<button type="button" class="primary-button" @click="emit('closed')">
+				<button type="button" class="primary-action" @click="emit('closed')">
 					{{ messages.parental.settings.close }}
 				</button>
 			</footer>
@@ -110,6 +125,7 @@ function selectCooldownDuration(event: Event): void {
 	position: fixed;
 	inset: 0;
 	z-index: 1000;
+	pointer-events: auto;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -174,7 +190,7 @@ function selectCooldownDuration(event: Event): void {
 	gap: 0.15rem;
 }
 
-.setting-label {
+.setting-title {
 	font-weight: 600;
 	font-size: 0.98rem;
 }
@@ -184,7 +200,7 @@ function selectCooldownDuration(event: Event): void {
 	color: #64748b;
 }
 
-.toggle-button,
+.toggle-action,
 .setting-select {
 	min-height: 2.5rem;
 	padding: 0 0.85rem;
@@ -206,8 +222,8 @@ function selectCooldownDuration(event: Event): void {
 	justify-content: flex-end;
 }
 
-.primary-button,
-.secondary-button {
+.primary-action,
+.secondary-action {
 	min-height: 3rem;
 	padding: 0 1.25rem;
 	border: none;
@@ -217,12 +233,12 @@ function selectCooldownDuration(event: Event): void {
 	cursor: pointer;
 }
 
-.primary-button {
+.primary-action {
 	background: #0284c7;
 	color: #ffffff;
 }
 
-.secondary-button {
+.secondary-action {
 	background: #f1f5f9;
 	color: #334155;
 }

@@ -25,7 +25,7 @@ let clockPollTimerIdentifier: number | null = null
 
 function requestEarlyUnlock(): void {
 	void unlockAudioEngine()
-	if(settings.requireArithmeticForCooldownOverride) {
+	if(settings.requireChallengeForCooldownOverride) {
 		playSynthesizedTone('pop')
 		isGateVisible.value = true
 		return

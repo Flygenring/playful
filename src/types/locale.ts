@@ -14,7 +14,6 @@ export interface LocaleDictionary {
 			aria: {
 				exit: string
 			}
-			exit: string
 		}
 	}
 
@@ -27,8 +26,8 @@ export interface LocaleDictionary {
 	parental: {
 		gate: {
 			title: string
-			arithmetic: {
-				label: string
+			challenge: {
+				prompt: string
 				instruction: string
 				incorrectAnswer: string
 			}
@@ -50,16 +49,16 @@ export interface LocaleDictionary {
 			title: string
 			requireOverride: string
 			soundEffects: {
-				label: string
+				title: string
 				on: string
 				muted: string
 			},
 			reducedMotion: {
-				label: string
+				title: string
 				description: string
 			}
 			sessionLimit: {
-				label: string
+				title: string
 				unlimitedOption: string
 				minutesSuffix: string
 			}

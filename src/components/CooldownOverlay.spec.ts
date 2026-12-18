@@ -8,7 +8,7 @@ import CooldownOverlay from './CooldownOverlay.vue'
 function solveRenderedPrompt(promptText: string): number {
 	const match = /What is (\d+) ([+-]) (\d+)\?/.exec(promptText)
 	if(!match) {
-		throw new Error(`Unexpected arithmetic prompt format: ${promptText}`)
+		throw new Error(`Unexpected challenge prompt format: ${promptText}`)
 	}
 
 	const firstOperand = Number.parseInt(match.at(1) ?? '0', 10)
@@ -27,7 +27,7 @@ describe('CooldownOverlay', () => {
 		localStorage.clear()
 		const session = useParentalSession()
 		session.settings.cooldownDurationMinutes = 5
-		session.settings.requireArithmeticForCooldownOverride = true
+		session.settings.requireChallengeForCooldownOverride = true
 		session.updateSessionLimitMinutes(1)
 		session.advanceActivePlaytime(SECONDS_PER_MINUTE)
 	})
@@ -52,25 +52,25 @@ describe('CooldownOverlay', () => {
 		expect(mountedWrapper.find('.cooldown-timer').text()).toContain('04:30')
 	})
 
-	it('requires solving the ParentalGate arithmetic challenge when requireArithmeticForCooldownOverride is true', async() => {
+	it('requires solving the ParentalGate challenge challenge when requireChallengeForCooldownOverride is true', async() => {
 		const session = useParentalSession()
 		mountedWrapper = mount(CooldownOverlay)
 
 		await mountedWrapper.find('.override-trigger').trigger('click')
 		expect(mountedWrapper.find('.parental-gate-overlay').exists()).toBe(true)
 
-		const expectedAnswer = solveRenderedPrompt(mountedWrapper.find('.arithmetic-prompt').text())
-		await mountedWrapper.find('#parental-arithmetic-input').setValue(String(expectedAnswer))
-		await mountedWrapper.find('form.arithmetic-section').trigger('submit')
+		const expectedAnswer = solveRenderedPrompt(mountedWrapper.find('.challenge-prompt').text())
+		await mountedWrapper.find('#parental-challenge-input').setValue(String(expectedAnswer))
+		await mountedWrapper.find('form.challenge-section').trigger('submit')
 
 		expect(session.isCooldownActive.value).toBe(false)
 		expect(session.remainingPlaySeconds.value).toBe(SECONDS_PER_MINUTE)
 		expect(mountedWrapper.emitted('unlocked')).toHaveLength(1)
 	})
 
-	it('unlocks immediately without arithmetic when requireArithmeticForCooldownOverride is false', async() => {
+	it('unlocks immediately without challenge when requireChallengeForCooldownOverride is false', async() => {
 		const session = useParentalSession()
-		session.settings.requireArithmeticForCooldownOverride = false
+		session.settings.requireChallengeForCooldownOverride = false
 		mountedWrapper = mount(CooldownOverlay)
 
 		await mountedWrapper.find('.override-trigger').trigger('click')

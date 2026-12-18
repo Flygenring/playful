@@ -1,6 +1,8 @@
 import {flushPromises, mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {useParentalSession} from '@/composables/useParentalSession'
+import {PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constants/interface'
+import {ENGLISH_BRITISH_DICTIONARY} from '@/locales/en-GB'
 import {createAppRouter} from '@/router'
 import {ROUTE_NAMES} from '@/router/routes'
 import {SECONDS_PER_MINUTE} from '@/constants/time'
@@ -12,6 +14,7 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 	let scheduledFrames = new Map<number, FrameRequestCallback>()
 
 	beforeEach(() => {
+		vi.useFakeTimers()
 		localStorage.clear()
 		nextFrameIdentifier = 1
 		scheduledFrames = new Map<number, FrameRequestCallback>()
@@ -35,6 +38,7 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 			mountedWrapper.unmount()
 			mountedWrapper = null
 		}
+		vi.useRealTimers()
 		vi.restoreAllMocks()
 		Object.defineProperty(document, 'hidden', {value: false, configurable: true})
 	})
@@ -55,7 +59,12 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 
 		mountedWrapper = mount(Game, {
 			props: {gameId: 'test-adventure'},
-			global: {plugins: [router]},
+			global: {
+				plugins: [router],
+				stubs: {
+					Teleport: true,
+				},
+			},
 		})
 		return {wrapper: mountedWrapper, router}
 	}
@@ -63,6 +72,9 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 	it('advances active playtime across frames, shows warning pill under 60s, and opens CooldownOverlay at zero', async() => {
 		const session = useParentalSession()
 		const {wrapper} = await mountGameStage()
+
+		// Starts in caution zone (120s <= 300s threshold)
+		expect(wrapper.find('.playtime-badge').classes()).toContain('is-caution')
 
 		// Establish baseline timestamp
 		advanceFrame(1000)
@@ -74,7 +86,9 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 		await flushPromises()
 
 		expect(session.remainingPlaySeconds.value).toBeCloseTo(40, 1)
-		expect(wrapper.find('.warning-pill').exists()).toBe(true)
+		const badge = wrapper.find('.playtime-badge')
+		expect(badge.classes()).toContain('is-urgent')
+		expect(badge.text()).toBe(`${Math.ceil(session.remainingPlaySeconds.value)}s`)
 		expect(wrapper.find('.cooldown-overlay').exists()).toBe(false)
 
 		// Exhaust remaining 40 seconds plus one extra tick to clear floating-point epsilon
@@ -114,5 +128,21 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 		await flushPromises()
 
 		expect(pushSpy).toHaveBeenCalledWith({name: ROUTE_NAMES.home})
+	})
+	it('allows opening General Settings and Parental Gate from the in-game header gear', async() => {
+		const {wrapper} = await mountGameStage()
+		const gearTrigger = wrapper.get('button.gear-trigger-action')
+
+		await gearTrigger.trigger('pointerdown', {isPrimary: true, pointerId: 2})
+		vi.advanceTimersByTime(150)
+		await gearTrigger.trigger('pointerup', {isPrimary: true, pointerId: 2})
+		expect(wrapper.text()).toContain(ENGLISH_BRITISH_DICTIONARY.user.settings.title)
+
+		await wrapper.get('.settings-card .primary-action').trigger('click')
+		expect(wrapper.text()).not.toContain(ENGLISH_BRITISH_DICTIONARY.user.settings.title)
+
+		await gearTrigger.trigger('pointerdown', {isPrimary: true, pointerId: 3})
+		await vi.advanceTimersByTimeAsync(PARENTAL_HOLD_DURATION_MILLISECONDS)
+		expect(wrapper.text()).toContain(ENGLISH_BRITISH_DICTIONARY.parental.gate.title)
 	})
 })

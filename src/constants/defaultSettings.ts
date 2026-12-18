@@ -11,5 +11,5 @@ export const DEFAULT_PARENTAL_SETTINGS: ParentalSettings = {
 	reducedMotion: false,
 	sessionLimitMinutes: 20,
 	cooldownDurationMinutes: 10,
-	requireArithmeticForCooldownOverride: true,
+	requireChallengeForCooldownOverride: true,
 }

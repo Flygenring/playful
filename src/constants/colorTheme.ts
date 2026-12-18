@@ -1,5 +1,5 @@
-import type { ColorTheme } from '@/types/graphics'
-import type { GameTileTheme } from '@/types/lobby'
+import type {ColorTheme} from '@/types/graphics'
+import type {GameTileTheme} from '@/types/lobby'
 
 /**
  * Default sensory-friendly pastel colour theme designed for calm visual contrast.
@@ -57,10 +57,41 @@ export const HIGH_CONTRAST_THEME: ColorTheme = {
  * Distinct colour and SVG icon shape pairings assigned cyclically to lobby game tiles.
  */
 export const GAME_TILE_PALETTES: ReadonlyArray<GameTileTheme> = Array.of(
-	{ accentColor: '#38bdf8', borderColor: '#0369a1', iconShape: 'rocket' },
-	{ accentColor: '#34d399', borderColor: '#047857', iconShape: 'leaf' },
-	{ accentColor: '#fbbf24', borderColor: '#b45309', iconShape: 'star' },
-	{ accentColor: '#f472b6', borderColor: '#be185d', iconShape: 'music' },
-	{ accentColor: '#a78bfa', borderColor: '#5b21b6', iconShape: 'cloud' },
-	{ accentColor: '#fb923c', borderColor: '#c2410c', iconShape: 'blocks' },
+	{accentColor: '#38bdf8', borderColor: '#0369a1', iconShape: 'rocket'},
+	{accentColor: '#34d399', borderColor: '#047857', iconShape: 'leaf'},
+	{accentColor: '#fbbf24', borderColor: '#b45309', iconShape: 'star'},
+	{accentColor: '#f472b6', borderColor: '#be185d', iconShape: 'music'},
+	{accentColor: '#a78bfa', borderColor: '#5b21b6', iconShape: 'cloud'},
+	{accentColor: '#fb923c', borderColor: '#c2410c', iconShape: 'blocks'},
 )
+
+/**
+ * Tactile HUD badge colour pairings for the active game stage header.
+ */
+export const GAME_HUD_PALETTE = {
+	exitFill: '#ef4444',
+	exitHighlight: '#fca5a5',
+	exitBorder: '#7f1d1d',
+	titleFill: '#059669',
+	titleHighlight: '#10b981',
+	titleBorder: '#022c22',
+	timerCalmFill: '#e0f2fe',
+	timerCalmBorder: '#0284c7',
+	timerCalmText: '#0369a1',
+	timerCautionFill: '#fef08a',
+	timerCautionBorder: '#ca8a04',
+	timerCautionText: '#854d0e',
+	timerUrgentFill: '#fee2e2',
+	timerUrgentBorder: '#dc2626',
+	timerUrgentText: '#991b1b',
+} as const
+
+/**
+ * Tactile cartoon gear colour pairings for the lobby settings trigger.
+ */
+export const LOBBY_GEAR_PALETTE = {
+	bodyFill: '#94a3b8',
+	bodyHighlight: '#e2e8f0',
+	bodyBorder: '#1e293b',
+	hubFill: '#f8fafc',
+} as const

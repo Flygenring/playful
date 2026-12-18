@@ -10,7 +10,7 @@ import Home from './Home.vue'
 function solveRenderedPrompt(promptText: string): number {
 	const match = /What is (\d+) ([+-]) (\d+)\?/.exec(promptText)
 	if(!match) {
-		throw new Error(`Unexpected arithmetic prompt format: ${promptText}`)
+		throw new Error(`Unexpected challenge prompt format: ${promptText}`)
 	}
 
 	const firstOperand = Number.parseInt(match.at(1) ?? '0', 10)
@@ -43,6 +43,9 @@ describe('Home Lobby Settings Trigger', () => {
 		mountedWrapper = mount(Home, {
 			global: {
 				plugins: [router],
+				stubs: {
+					Teleport: true,
+				},
 			},
 		})
 		return mountedWrapper
@@ -50,7 +53,7 @@ describe('Home Lobby Settings Trigger', () => {
 
 	it('opens SettingsModalGeneral on a quick tap of the gear button', async() => {
 		const wrapper = await mountLobbyView()
-		const gearButton = wrapper.find('button.gear-trigger-button')
+		const gearButton = wrapper.find('button.gear-trigger-action')
 
 		await gearButton.trigger('pointerdown', {isPrimary: true, pointerId: 1})
 		vi.advanceTimersByTime(PARENTAL_HOLD_DURATION_MILLISECONDS - 500)
@@ -63,7 +66,7 @@ describe('Home Lobby Settings Trigger', () => {
 
 	it('opens ParentalGate after holding the gear button for 5 seconds and unlocks SettingsModalParental', async() => {
 		const wrapper = await mountLobbyView()
-		const gearButton = wrapper.find('button.gear-trigger-button')
+		const gearButton = wrapper.find('button.gear-trigger-action')
 
 		await gearButton.trigger('pointerdown', {isPrimary: true, pointerId: 1})
 		await vi.advanceTimersByTimeAsync(PARENTAL_HOLD_DURATION_MILLISECONDS)
@@ -76,10 +79,10 @@ describe('Home Lobby Settings Trigger', () => {
 		await gearButton.trigger('pointerup', {isPrimary: true, pointerId: 1})
 		expect(wrapper.findAll('[role="dialog"]')).toHaveLength(1)
 
-		// Solve the arithmetic challenge to unlock SettingsModalParental
-		const expectedAnswer = solveRenderedPrompt(wrapper.find('.arithmetic-prompt').text())
-		await wrapper.find('#parental-arithmetic-input').setValue(String(expectedAnswer))
-		await wrapper.find('form.arithmetic-section').trigger('submit')
+		// Solve the challenge challenge to unlock SettingsModalParental
+		const expectedAnswer = solveRenderedPrompt(wrapper.find('.challenge-prompt').text())
+		await wrapper.find('#parental-challenge-input').setValue(String(expectedAnswer))
+		await wrapper.find('form.challenge-section').trigger('submit')
 
 		const settingsDialog = wrapper.find('[role="dialog"]')
 		expect(settingsDialog.attributes('aria-label')).toBe(
@@ -89,7 +92,7 @@ describe('Home Lobby Settings Trigger', () => {
 
 	it('cancels the parental hold timer if the pointer interaction is cancelled', async() => {
 		const wrapper = await mountLobbyView()
-		const gearButton = wrapper.find('button.gear-trigger-button')
+		const gearButton = wrapper.find('button.gear-trigger-action')
 
 		await gearButton.trigger('pointerdown', {isPrimary: true, pointerId: 1})
 		await vi.advanceTimersByTimeAsync(PARENTAL_HOLD_DURATION_MILLISECONDS / 2)

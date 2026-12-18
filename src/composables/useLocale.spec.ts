@@ -21,15 +21,15 @@ describe('useLocale', () => {
 		})
 		expect(formattedPage).toBe('Page 1 of 3')
 
-		const formattedArithmetic = formatText(
-			messages.value.parental.gate.arithmetic.label,
+		const formattedChallenge = formatText(
+			messages.value.parental.gate.challenge.prompt,
 			{
 				first: 4,
 				operator: '+',
 				second: 5,
 			},
 		)
-		expect(formattedArithmetic).toBe('What is 4 + 5?')
+		expect(formattedChallenge).toBe('What is 4 + 5?')
 
 		const formattedRemaining = formatText(
 			messages.value.parental.session.play.remaining,

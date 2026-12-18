@@ -4,12 +4,13 @@ import {MILLISECONDS_PER_SECOND} from './time'
  * Parental gate interaction and challenge thresholds.
  */
 export const PARENTAL_HOLD_DURATION_MILLISECONDS = 5 * MILLISECONDS_PER_SECOND
-export const ARITHMETIC_MINIMUM_OPERAND = 4
-export const ARITHMETIC_MAXIMUM_OPERAND = 15
+export const PARENTAL_CHALLENGE_MINIMUM_OPERAND = 4
+export const PARENTAL_CHALLENGE_MAXIMUM_OPERAND = 15
 
 /**
  * Session countdown warning threshold (in seconds).
  */
+export const SESSION_CAUTION_THRESHOLD_SECONDS = 300
 export const SESSION_WARNING_THRESHOLD_SECONDS = 60
 
 /**

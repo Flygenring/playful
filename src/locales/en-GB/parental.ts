@@ -3,8 +3,8 @@ import type {LocaleDictionary} from '@/types/locale'
 export const PARENTAL: LocaleDictionary['parental'] = {
 	gate: {
 		title: 'For Grown-Ups',
-		arithmetic: {
-			label: 'What is {first} {operator} {second}?',
+		challenge: {
+			prompt: 'What is {first} {operator} {second}?',
 			instruction: 'Solve this sum to continue:',
 			incorrectAnswer: 'Not quite — please try again.',
 		},
@@ -26,16 +26,16 @@ export const PARENTAL: LocaleDictionary['parental'] = {
 		title: 'Grown-Up Settings',
 		requireOverride: 'Require sum to unlock break early',
 		soundEffects: {
-			label: 'Sound Effects',
+			title: 'Sound Effects',
 			on: 'On',
 			muted: 'Muted',
 		},
 		reducedMotion: {
-			label: 'Gentle Animations',
+			title: 'Gentle Animations',
 			description: 'Slows down background movement and visual effects.',
 		},
 		sessionLimit: {
-			label: 'Playtime Limit',
+			title: 'Playtime Limit',
 			unlimitedOption: 'No Limit',
 			minutesSuffix: '{minutes} mins',
 		},

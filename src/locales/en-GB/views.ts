@@ -14,7 +14,6 @@ export const VIEWS: LocaleDictionary['views'] = {
 		aria: {
 			exit: 'Back to games',
 		},
-		exit: 'Exit',
 	},
 }
 

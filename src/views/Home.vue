@@ -9,6 +9,7 @@ import type { LobbyGameEntry, TileIconShape } from '@/types/lobby'
 import {useLocale} from '@/composables/useLocale'
 import {useParentalSession} from '@/composables/useParentalSession'
 import {useSoundEffects} from '@/composables/useSoundEffects'
+import {GAME_TILE_PALETTES} from '@/constants/colorTheme'
 import {
 	LOBBY_BACKDROP_SCROLL_SPEED, LOBBY_DEFAULT_SEED, LOBBY_TILES_PER_PAGE, LOBBY_TOTAL_PLACEHOLDER_GAMES,
 	LOBBY_SWIPE_THRESHOLD_PIXELS, LOBBY_SWIPE_EDGE_RESISTANCE, LOBBY_SWIPE_MAX_DRAG_PIXELS
@@ -54,18 +55,9 @@ const swipeTrackStyle = computed<Record<string, string>>(() => ({
 let animationFrameId: number | null = null
 let lastTimestampMilliseconds: number | null = null
 
-const TILE_PALETTES = Array.of(
-	{accentColor: '#38bdf8', borderColor: '#0369a1', iconShape: 'rocket' as TileIconShape},
-	{accentColor: '#34d399', borderColor: '#047857', iconShape: 'leaf' as TileIconShape},
-	{accentColor: '#fbbf24', borderColor: '#b45309', iconShape: 'star' as TileIconShape},
-	{accentColor: '#f472b6', borderColor: '#be185d', iconShape: 'music' as TileIconShape},
-	{accentColor: '#a78bfa', borderColor: '#5b21b6', iconShape: 'cloud' as TileIconShape},
-	{accentColor: '#fb923c', borderColor: '#c2410c', iconShape: 'blocks' as TileIconShape},
-)
-
 const placeholderGames = computed<Array<LobbyGameEntry>>(() =>
 	Array.from({length: LOBBY_TOTAL_PLACEHOLDER_GAMES}, (_, index) => {
-		const stylePreset = TILE_PALETTES.at(index % TILE_PALETTES.length) ?? TILE_PALETTES.at(0)!
+		const stylePreset = GAME_TILE_PALETTES.at(index % GAME_TILE_PALETTES.length) ?? GAME_TILE_PALETTES.at(0)!
 		return {
 			id: `placeholder-game-${index + 1}`,
 			routeName: `placeholder-game-${index + 1}`,

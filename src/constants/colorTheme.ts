@@ -1,4 +1,5 @@
 import type { ColorTheme } from '@/types/graphics'
+import type { GameTileTheme } from '@/types/lobby'
 
 export const CALM_PASTEL_THEME: ColorTheme = {
 	id: 'calm-pastel',
@@ -22,6 +23,15 @@ export const CALM_PASTEL_THEME: ColorTheme = {
 		overlayBackdrop: 'rgba(15, 23, 42, 0.72)',
 	},
 }
+
+export const GAME_TILE_PALETTES: ReadonlyArray<GameTileTheme> = Array.of(
+	{ accentColor: '#38bdf8', borderColor: '#0369a1', iconShape: 'rocket' },
+	{ accentColor: '#34d399', borderColor: '#047857', iconShape: 'leaf' },
+	{ accentColor: '#fbbf24', borderColor: '#b45309', iconShape: 'star' },
+	{ accentColor: '#f472b6', borderColor: '#be185d', iconShape: 'music' },
+	{ accentColor: '#a78bfa', borderColor: '#5b21b6', iconShape: 'cloud' },
+	{ accentColor: '#fb923c', borderColor: '#c2410c', iconShape: 'blocks' },
+)
 
 export const HIGH_CONTRAST_THEME: ColorTheme = {
 	id: 'high-contrast',

@@ -10,6 +10,16 @@ const TONE_FREQUENCIES: Record<SynthesizedTonePreset, Array<number>> = {
 
 const TONE_STEP_SECONDS = 0.09
 const TONE_GAIN_PEAK = 0.18
+const RISING_POP_BASE_HERTZ = 260
+const RISING_POP_STEP_HERTZ = 5.5
+const RISING_POP_COMBO_CAP = 100
+const RISING_POP_PITCH_MULTIPLIER = 1.45
+const RISING_POP_GAIN = 0.14
+const RISING_POP_DURATION_SECONDS = 0.065
+const COUNTDOWN_READY_HERTZ = 440
+const COUNTDOWN_GO_HERTZ = 880
+const COUNTDOWN_GAIN = 0.18
+
 
 let sharedAudioContext: AudioContext | null = null
 const decodedBuffers = new Map<string, AudioBuffer>()
@@ -110,10 +120,69 @@ export function useSoundEffects() {
 		})
 	}
 
+	function playRisingPop(comboCount: number): void {
+		if(settings.isMuted) {
+			return
+		}
+		const context = obtainAudioContext()
+		if(!context) {
+			return
+		}
+		void unlockAudioEngine()
+
+		const now = context.currentTime
+		const clampedCombo = Math.min(Math.max(0, comboCount), RISING_POP_COMBO_CAP)
+		const baseFrequency = RISING_POP_BASE_HERTZ + clampedCombo * RISING_POP_STEP_HERTZ
+		const oscillator = context.createOscillator()
+		const gainNode = context.createGain()
+
+		oscillator.type = 'sine'
+		oscillator.frequency.setValueAtTime(baseFrequency, now)
+		oscillator.frequency.exponentialRampToValueAtTime(baseFrequency * RISING_POP_PITCH_MULTIPLIER, now + 0.055)
+
+		gainNode.gain.setValueAtTime(RISING_POP_GAIN, now)
+		gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.06)
+
+		oscillator.connect(gainNode)
+		gainNode.connect(context.destination)
+		oscillator.start(now)
+		oscillator.stop(now + RISING_POP_DURATION_SECONDS)
+	}
+
+	function playCountdownTone(isGo: boolean): void {
+		if(settings.isMuted) {
+			return
+		}
+		const context = obtainAudioContext()
+		if(!context) {
+			return
+		}
+		void unlockAudioEngine()
+
+		const now = context.currentTime
+		const duration = isGo ? 0.25 : 0.12
+		const oscillator = context.createOscillator()
+		const gainNode = context.createGain()
+
+		oscillator.type = 'triangle'
+		oscillator.frequency.setValueAtTime(isGo ? COUNTDOWN_GO_HERTZ : COUNTDOWN_READY_HERTZ, now)
+
+		gainNode.gain.setValueAtTime(COUNTDOWN_GAIN, now)
+		gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration)
+
+		oscillator.connect(gainNode)
+		gainNode.connect(context.destination)
+		oscillator.start(now)
+		oscillator.stop(now + duration + 0.01)
+	}
+
+
 	return {
 		unlockAudioEngine,
 		preloadAudioBuffer,
 		playBufferedSound,
 		playSynthesizedTone,
+		playRisingPop,
+		playCountdownTone,
 	}
 }

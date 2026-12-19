@@ -20,6 +20,53 @@ export interface LocaleDictionary {
 	}
 
 	games: {
+		speedTap: string
+		speedTapContent: {
+			bestScore: string
+			roundOptionsTitle: string
+			openOptionsAria: string
+			closeOptionsAria: string
+			resetDefaults: string
+			done: string
+			durationTitle: string
+			durationDescription: string
+			unlimitedOption: string
+			secondsSuffix: string
+			countdownTitle: string
+			countdownDescription: string
+			progressRingTitle: string
+			progressRingDescription: string
+			screenWideTitle: string
+			screenWideDescription: string
+			rhythmGraphTitle: string
+			rhythmGraphDescription: string
+			scoringTiersTitle: string
+			scoringTiersDescription: string
+			confettiTitle: string
+			confettiDescription: string
+			taglinePrimary: string
+			taglineSecondary: string
+			defaultTargetLine: string
+			startAction: string
+			countdownPrompt: string
+			tapAction: string
+			finishRound: string
+			screenWideHint: string
+			newRecordBadge: string
+			superFastBadge: string
+			tryAgainAction: string
+			averageSpeedLabel: string
+			peakBurstLabel: string
+			tapsPerSecondUnit: string
+			sparklineAria: string
+			recordShatteredTitle: string
+			recordShatteredDetail: string
+			ranks: {
+				rocket: {title: string; detail: string}
+				sparkler: {title: string; detail: string}
+				cloud: {title: string; detail: string}
+			}
+		}
 	}
 
 	user: {

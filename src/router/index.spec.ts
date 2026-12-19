@@ -19,7 +19,8 @@ describe('App Routing & Navigation', () => {
 		expect(wrapper.text()).toContain(ENGLISH_BRITISH_DICTIONARY.appTitle)
 
 		const tiles = wrapper.findAll('button.game-tile-card')
-		expect(tiles.length).toBe(6)
+		expect(tiles.length).toBe(1)
+		expect(tiles.at(0)?.text()).toContain('Speed Tap')
 	})
 
 	it('redirects unknown routes back to home', async() => {

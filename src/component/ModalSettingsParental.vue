@@ -116,6 +116,10 @@ function formatCooldownOption(minutes: number): string {
 </template>
 
 <style scoped>
+.settings-overlay {
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
 .settings-header {
 	display: flex;
 	flex-direction: column;

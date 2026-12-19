@@ -109,6 +109,10 @@ function closeGate(): void {
 </template>
 
 <style scoped>
+.parental-gate-overlay {
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
 .parental-gate-title {
 	margin: 0;
 	font-size: 1.375rem;

@@ -9,12 +9,12 @@ export const APP_ROUTES: Array<RouteRecordRaw> = Array.of(
 	{
 		path: '/',
 		name: ROUTE_NAMES.home,
-		component: () => import('@/views/Home.vue'),
+		component: () => import('@/view/Home.vue'),
 	},
 	{
 		path: '/game/:gameId',
 		name: ROUTE_NAMES.game,
-		component: () => import('@/views/Game.vue'),
+		component: () => import('@/view/Game.vue'),
 		props: true,
 	},
 	{

@@ -1,8 +1,8 @@
 import {beforeEach, describe, expect, it} from 'vitest'
 import {mount} from '@vue/test-utils'
 import App from '@/App.vue'
-import {useParentalSession} from '@/composables/useParentalSession'
-import {ENGLISH_BRITISH_DICTIONARY} from '@/locales/en-GB'
+import {useParentalSession} from '@/composable/useParentalSession'
+import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import {ROUTE_NAMES} from './routes'
 import router from './index'
 

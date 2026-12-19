@@ -52,7 +52,7 @@ describe('ParentalGate', () => {
 	it('emits cancelled when the back button is clicked', async() => {
 		const wrapper = mount(ParentalGate)
 
-		await wrapper.find('button.cancel-action').trigger('click')
+		await wrapper.find('button.action-trigger.variant-secondary').trigger('click')
 
 		expect(wrapper.emitted('cancelled')).toHaveLength(1)
 	})

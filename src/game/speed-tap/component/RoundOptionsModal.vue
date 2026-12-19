@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import ModalBase from '@/component/ModalBase.vue'
+import ActionTrigger from '@/component/control/ActionTrigger.vue'
+import PillSwitch from '@/component/control/PillSwitch.vue'
+import Toggle from '@/component/control/Toggle.vue'
 import {useSpeedTapSettings} from '@/game/speed-tap/composable/useSpeedTapSettings'
 import {ROUND_DURATION_CHOICES_SECONDS} from '@/game/speed-tap/constant/round'
 import {useSpeedTapLocale} from '../locale'
@@ -11,8 +14,10 @@ const emit = defineEmits<{
 const {copy, formatText} = useSpeedTapLocale()
 const {preferences, resetPreferences} = useSpeedTapSettings()
 
-function selectDuration(seconds: number): void {
-	preferences.durationSeconds = seconds
+function formatDurationOption(seconds: number): string {
+	return seconds > 0
+		? formatText(copy.value.play.secondsSuffix, {seconds})
+		: copy.value.play.unlimitedOption
 }
 </script>
 
@@ -36,95 +41,52 @@ function selectDuration(seconds: number): void {
 		</header>
 
 		<div class="options-list">
-			<div class="option-block">
-				<div class="option-copy">
-					<span class="option-heading">{{ copy.settings.duration.title }}</span>
-					<span class="option-detail">
-						{{ copy.settings.duration.description }}
-					</span>
-				</div>
-				<div class="duration-pills" role="radiogroup">
-					<button
-						v-for="choice in ROUND_DURATION_CHOICES_SECONDS"
-						:key="choice"
-						type="button"
-						role="radio"
-						class="duration-pill"
-						:aria-checked="preferences.durationSeconds === choice"
-						:class="{'is-selected': preferences.durationSeconds === choice}"
-						@click="selectDuration(choice)"
-					>
-						{{
-							choice > 0
-								? formatText(copy.play.secondsSuffix, {seconds: choice})
-								: copy.play.unlimitedOption
-						}}
-					</button>
-				</div>
-			</div>
+			<PillSwitch
+				v-model="preferences.durationSeconds"
+				:title="copy.settings.duration.title"
+				:description="copy.settings.duration.description"
+				:options="ROUND_DURATION_CHOICES_SECONDS"
+				:format-option="formatDurationOption"
+			/>
 
-			<label class="option-row">
-				<span class="option-copy">
-					<span class="option-heading">{{ copy.settings.countdown.title }}</span>
-					<span class="option-detail">
-						{{ copy.settings.countdown.description }}
-					</span>
-				</span>
-				<input v-model="preferences.showCountdown" type="checkbox" class="option-checkbox"/>
-			</label>
+			<Toggle
+				v-model="preferences.showCountdown"
+				:title="copy.settings.countdown.title"
+				:description="copy.settings.countdown.description"
+			/>
 
-			<label class="option-row">
-				<span class="option-copy">
-					<span class="option-heading">
-						{{ copy.settings.progress.title }}
-					</span>
-					<span class="option-detail">
-						{{ copy.settings.progress.description }}
-					</span>
-				</span>
-				<input v-model="preferences.showProgressRing" type="checkbox" class="option-checkbox"/>
-			</label>
+			<Toggle
+				v-model="preferences.showProgress"
+				:title="copy.settings.progress.title"
+				:description="copy.settings.progress.description"
+			/>
 
-			<label class="option-row">
-				<span class="option-copy">
-					<span class="option-heading">{{ copy.settings.tapTarget.title }}</span>
-					<span class="option-detail">
-						{{ copy.settings.tapTarget.description }}
-					</span>
-				</span>
-				<input v-model="preferences.allowScreenWideTap" type="checkbox" class="option-checkbox"/>
-			</label>
+			<Toggle
+				v-model="preferences.allowScreenWideTap"
+				:title="copy.settings.tapTarget.title"
+				:description="copy.settings.tapTarget.description"
+			/>
 
-			<label class="option-row">
-				<span class="option-copy">
-					<span class="option-heading">
-						{{ copy.settings.scoringTiers.title }}
-					</span>
-					<span class="option-detail">
-						{{ copy.settings.scoringTiers.description }}
-					</span>
-				</span>
-				<input v-model="preferences.showMilestoneRanks" type="checkbox" class="option-checkbox"/>
-			</label>
+			<Toggle
+				v-model="preferences.showRanks"
+				:title="copy.settings.scoringTiers.title"
+				:description="copy.settings.scoringTiers.description"
+			/>
 
-			<label class="option-row">
-				<span class="option-copy">
-					<span class="option-heading">{{ copy.settings.confetti.title }}</span>
-					<span class="option-detail">
-						{{ copy.settings.confetti.description }}
-					</span>
-				</span>
-				<input v-model="preferences.showConfetti" type="checkbox" class="option-checkbox"/>
-			</label>
+			<Toggle
+				v-model="preferences.showConfetti"
+				:title="copy.settings.confetti.title"
+				:description="copy.settings.confetti.description"
+			/>
 		</div>
 
 		<footer class="options-footer">
-			<button type="button" class="reset-action" @click="resetPreferences">
+			<ActionTrigger variant="ghost" @activate="resetPreferences">
 				{{ copy.settings.resetDefaults }}
-			</button>
-			<button type="button" class="confirm-action" @click="emit('closed')">
+			</ActionTrigger>
+			<ActionTrigger @activate="emit('closed')">
 				{{ copy.play.done }}
-			</button>
+			</ActionTrigger>
 		</footer>
 	</ModalBase>
 </template>
@@ -140,7 +102,7 @@ function selectDuration(seconds: number): void {
 
 .options-title {
 	margin: 0;
-	font-size: 1.2rem;
+	font-size: 1.25rem;
 	font-weight: 800;
 	color: #0369a1;
 }
@@ -160,70 +122,7 @@ function selectDuration(seconds: number): void {
 	overflow-y: auto;
 	display: flex;
 	flex-direction: column;
-	gap: 0.75rem;
-}
-
-.option-block,
-.option-row {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
 	gap: 0.85rem;
-	padding: 0.65rem 0.85rem;
-	border-radius: 0.85rem;
-	background: #f8fafc;
-}
-
-.option-block {
-	flex-direction: column;
-	align-items: stretch;
-}
-
-.option-copy {
-	display: flex;
-	flex-direction: column;
-	gap: 0.15rem;
-}
-
-.option-heading {
-	font-size: 0.95rem;
-	font-weight: 700;
-}
-
-.option-detail {
-	font-size: 0.8rem;
-	color: #64748b;
-}
-
-.duration-pills {
-	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 0.35rem;
-	padding: 0.25rem;
-	border-radius: 999px;
-	background: #e2e8f0;
-}
-
-.duration-pill {
-	padding: 0.45rem 0.5rem;
-	border: none;
-	border-radius: 999px;
-	background: transparent;
-	color: #475569;
-	font-size: 0.82rem;
-	font-weight: 800;
-	cursor: pointer;
-}
-
-.duration-pill.is-selected {
-	background: #0284c7;
-	color: #ffffff;
-}
-
-.option-checkbox {
-	flex-shrink: 0;
-	width: 1.4rem;
-	height: 1.4rem;
 }
 
 .options-footer {
@@ -232,25 +131,5 @@ function selectDuration(seconds: number): void {
 	justify-content: space-between;
 	padding-top: 0.75rem;
 	border-top: 1px solid #e2e8f0;
-}
-
-.reset-action {
-	border: none;
-	background: transparent;
-	color: #64748b;
-	font-size: 0.9rem;
-	font-weight: 700;
-	cursor: pointer;
-}
-
-.confirm-action {
-	padding: 0.65rem 1.5rem;
-	border: none;
-	border-radius: 999px;
-	background: #0284c7;
-	color: #ffffff;
-	font-size: 0.95rem;
-	font-weight: 800;
-	cursor: pointer;
 }
 </style>

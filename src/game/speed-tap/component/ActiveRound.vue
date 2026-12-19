@@ -19,7 +19,7 @@ const emit = defineEmits<{
 	targetPressStart: [event: PointerEvent]
 	targetPressEnd: [event: PointerEvent]
 	finishRound: []
-}>()½
+}>()
 
 const {copy} = useSpeedTapLocale()
 const tapTargetReference = ref<InstanceType<typeof TapTarget> | null>(null)

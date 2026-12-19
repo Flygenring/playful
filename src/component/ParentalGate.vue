@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {ref} from 'vue'
+import ModalBase from '@/component/ModalBase.vue'
 import {useLocale} from '@/composable/useLocale'
 import {PARENTAL_CHALLENGE_MAXIMUM_OPERAND, PARENTAL_CHALLENGE_MINIMUM_OPERAND} from '@/constant/interface'
 import type {ParentalChallenge} from '@/type/parental'
@@ -55,82 +56,58 @@ function submitChallengeAnswer(): void {
 function closeGate(): void {
 	emit('cancelled')
 }
-
 </script>
 
 <template>
-	<div class="parental-gate-overlay" role="dialog" aria-modal="true" :aria-label="messages.parental.gate.title">
-		<div class="parental-gate-card">
-			<h2 class="parental-gate-title">{{ messages.parental.gate.title }}</h2>
+	<ModalBase
+		class="parental-gate-overlay"
+		:aria-label="messages.parental.gate.title"
+		@closed="closeGate"
+	>
+		<h2 class="parental-gate-title">{{ messages.parental.gate.title }}</h2>
 
-			<p class="parental-gate-instruction">
-				{{ messages.parental.gate.challenge.instruction }}
+		<p class="parental-gate-instruction">
+			{{ messages.parental.gate.challenge.instruction }}
+		</p>
+
+		<form class="challenge-section" @submit.prevent="submitChallengeAnswer">
+			<label class="challenge-prompt" for="parental-challenge-input">
+				{{
+					formatText(messages.parental.gate.challenge.prompt, {
+						first: challenge.firstOperand,
+						operator: challenge.operator,
+						second: challenge.secondOperand,
+					})
+				}}
+			</label>
+
+			<div class="challenge-controls">
+				<input
+					id="parental-challenge-input"
+					v-model="userAnswerInput"
+					type="number"
+					inputmode="numeric"
+					pattern="[0-9]*"
+					class="challenge-input"
+					required
+				/>
+				<button type="submit" class="submit-action">
+					{{ messages.parental.gate.submit }}
+				</button>
+			</div>
+
+			<p v-if="showIncorrectFeedback" class="feedback-error" role="alert">
+				{{ messages.parental.gate.challenge.incorrectAnswer }}
 			</p>
+		</form>
 
-			<form class="challenge-section" @submit.prevent="submitChallengeAnswer">
-				<label class="challenge-prompt" for="parental-challenge-input">
-					{{
-						formatText(messages.parental.gate.challenge.prompt, {
-							first: challenge.firstOperand,
-							operator: challenge.operator,
-							second: challenge.secondOperand,
-						})
-					}}
-				</label>
-
-				<div class="challenge-controls">
-					<input
-						id="parental-challenge-input"
-						v-model="userAnswerInput"
-						type="number"
-						inputmode="numeric"
-						pattern="[0-9]*"
-						class="challenge-input"
-						required
-					/>
-					<button type="submit" class="submit-action">
-						{{ messages.parental.gate.submit }}
-					</button>
-				</div>
-
-				<p v-if="showIncorrectFeedback" class="feedback-error" role="alert">
-					{{ messages.parental.gate.challenge.incorrectAnswer }}
-				</p>
-			</form>
-
-			<button type="button" class="cancel-action" @click="closeGate">
-				{{ messages.parental.gate.cancel }}
-			</button>
-		</div>
-	</div>
+		<button type="button" class="cancel-action" @click="closeGate">
+			{{ messages.parental.gate.cancel }}
+		</button>
+	</ModalBase>
 </template>
 
 <style scoped>
-.parental-gate-overlay {
-	position: fixed;
-	inset: 0;
-	z-index: 1000;
-	pointer-events: auto;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 1.5rem;
-	background: rgba(15, 23, 42, 0.78);
-}
-
-.parental-gate-card {
-	width: 100%;
-	max-width: 26rem;
-	padding: 1.75rem;
-	border-radius: 1.25rem;
-	background: #ffffff;
-	color: #0f172a;
-	display: flex;
-	flex-direction: column;
-	gap: 1.25rem;
-	box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-}
-
 .parental-gate-title {
 	margin: 0;
 	font-size: 1.375rem;

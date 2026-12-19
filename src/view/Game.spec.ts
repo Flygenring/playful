@@ -139,7 +139,7 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 		await gearTrigger.trigger('pointerup', {isPrimary: true, pointerId: 2})
 		expect(wrapper.text()).toContain(ENGLISH_BRITISH_DICTIONARY.user.settings.title)
 
-		await wrapper.get('.settings-card .primary-action').trigger('click')
+		await wrapper.get('.modal-card .primary-action').trigger('click')
 		expect(wrapper.text()).not.toContain(ENGLISH_BRITISH_DICTIONARY.user.settings.title)
 
 		await gearTrigger.trigger('pointerdown', {isPrimary: true, pointerId: 3})

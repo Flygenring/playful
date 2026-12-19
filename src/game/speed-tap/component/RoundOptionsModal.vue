@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {onMounted, onUnmounted} from 'vue'
+import ModalBase from '@/component/ModalBase.vue'
 import {useSpeedTapSettings} from '@/game/speed-tap/composable/useSpeedTapSettings'
 import {ROUND_DURATION_CHOICES_SECONDS} from '@/game/speed-tap/constant/round'
 import {useSpeedTapLocale} from '../locale'
@@ -14,168 +14,127 @@ const {preferences, resetPreferences} = useSpeedTapSettings()
 function selectDuration(seconds: number): void {
 	preferences.durationSeconds = seconds
 }
-
-function dismissOnEscape(event: KeyboardEvent): void {
-	if(event.key === 'Escape') {
-		emit('closed')
-	}
-}
-
-onMounted(() => {
-	window.addEventListener('keydown', dismissOnEscape)
-})
-
-onUnmounted(() => {
-	window.removeEventListener('keydown', dismissOnEscape)
-})
 </script>
 
 <template>
-	<div
+	<ModalBase
 		class="options-overlay"
-		role="dialog"
-		aria-modal="true"
+		:z-index="950"
 		:aria-label="copy.settings.roundOptionsTitle"
-		@click.self="emit('closed')"
+		@closed="emit('closed')"
 	>
-		<div class="options-card">
-			<header class="options-header">
-				<h2 class="options-title">{{ copy.settings.roundOptionsTitle }}</h2>
-				<button
-					type="button"
-					class="dismiss-action"
-					:aria-label="copy.settings.closeOptionsAria"
-					@click="emit('closed')"
-				>
-					✕
-				</button>
-			</header>
+		<header class="options-header">
+			<h2 class="options-title">{{ copy.settings.roundOptionsTitle }}</h2>
+			<button
+				type="button"
+				class="dismiss-action"
+				:aria-label="copy.settings.closeOptionsAria"
+				@click="emit('closed')"
+			>
+				✕
+			</button>
+		</header>
 
-			<div class="options-list">
-				<div class="option-block">
-					<div class="option-copy">
-						<span class="option-heading">{{ copy.settings.duration.title }}</span>
-						<span class="option-detail">
-							{{ copy.settings.duration.description }}
-						</span>
-					</div>
-					<div class="duration-pills" role="radiogroup">
-						<button
-							v-for="choice in ROUND_DURATION_CHOICES_SECONDS"
-							:key="choice"
-							type="button"
-							role="radio"
-							class="duration-pill"
-							:aria-checked="preferences.durationSeconds === choice"
-							:class="{'is-selected': preferences.durationSeconds === choice}"
-							@click="selectDuration(choice)"
-						>
-							{{
-								choice > 0
-									? formatText(copy.play.secondsSuffix, {seconds: choice})
-									: copy.play.unlimitedOption
-							}}
-						</button>
-					</div>
+		<div class="options-list">
+			<div class="option-block">
+				<div class="option-copy">
+					<span class="option-heading">{{ copy.settings.duration.title }}</span>
+					<span class="option-detail">
+						{{ copy.settings.duration.description }}
+					</span>
 				</div>
-
-				<label class="option-row">
-					<span class="option-copy">
-						<span class="option-heading">{{ copy.settings.countdown.title }}</span>
-						<span class="option-detail">
-							{{ copy.settings.countdown.description }}
-						</span>
-					</span>
-					<input v-model="preferences.showCountdown" type="checkbox" class="option-checkbox"/>
-				</label>
-
-				<label class="option-row">
-					<span class="option-copy">
-						<span class="option-heading">
-							{{ copy.settings.progress.title }}
-						</span>
-						<span class="option-detail">
-							{{ copy.settings.progress.description }}
-						</span>
-					</span>
-					<input v-model="preferences.showProgressRing" type="checkbox" class="option-checkbox"/>
-				</label>
-
-				<label class="option-row">
-					<span class="option-copy">
-						<span class="option-heading">{{ copy.settings.tapTarget.title }}</span>
-						<span class="option-detail">
-							{{ copy.settings.tapTarget.description }}
-						</span>
-					</span>
-					<input v-model="preferences.allowScreenWideTap" type="checkbox" class="option-checkbox"/>
-				</label>
-
-				<label class="option-row">
-					<span class="option-copy">
-						<span class="option-heading">
-							{{ copy.settings.scoringTiers.title }}
-						</span>
-						<span class="option-detail">
-							{{ copy.settings.scoringTiers.description }}
-						</span>
-					</span>
-					<input v-model="preferences.showMilestoneRanks" type="checkbox" class="option-checkbox"/>
-				</label>
-
-				<label class="option-row">
-					<span class="option-copy">
-						<span class="option-heading">{{ copy.settings.confetti.title }}</span>
-						<span class="option-detail">
-							{{ copy.settings.confetti.description }}
-						</span>
-					</span>
-					<input v-model="preferences.showConfetti" type="checkbox" class="option-checkbox"/>
-				</label>
+				<div class="duration-pills" role="radiogroup">
+					<button
+						v-for="choice in ROUND_DURATION_CHOICES_SECONDS"
+						:key="choice"
+						type="button"
+						role="radio"
+						class="duration-pill"
+						:aria-checked="preferences.durationSeconds === choice"
+						:class="{'is-selected': preferences.durationSeconds === choice}"
+						@click="selectDuration(choice)"
+					>
+						{{
+							choice > 0
+								? formatText(copy.play.secondsSuffix, {seconds: choice})
+								: copy.play.unlimitedOption
+						}}
+					</button>
+				</div>
 			</div>
 
-			<footer class="options-footer">
-				<button type="button" class="reset-action" @click="resetPreferences">
-					{{ copy.settings.resetDefaults }}
-				</button>
-				<button type="button" class="confirm-action" @click="emit('closed')">
-					{{ copy.play.done }}
-				</button>
-			</footer>
+			<label class="option-row">
+				<span class="option-copy">
+					<span class="option-heading">{{ copy.settings.countdown.title }}</span>
+					<span class="option-detail">
+						{{ copy.settings.countdown.description }}
+					</span>
+				</span>
+				<input v-model="preferences.showCountdown" type="checkbox" class="option-checkbox"/>
+			</label>
+
+			<label class="option-row">
+				<span class="option-copy">
+					<span class="option-heading">
+						{{ copy.settings.progress.title }}
+					</span>
+					<span class="option-detail">
+						{{ copy.settings.progress.description }}
+					</span>
+				</span>
+				<input v-model="preferences.showProgressRing" type="checkbox" class="option-checkbox"/>
+			</label>
+
+			<label class="option-row">
+				<span class="option-copy">
+					<span class="option-heading">{{ copy.settings.tapTarget.title }}</span>
+					<span class="option-detail">
+						{{ copy.settings.tapTarget.description }}
+					</span>
+				</span>
+				<input v-model="preferences.allowScreenWideTap" type="checkbox" class="option-checkbox"/>
+			</label>
+
+			<label class="option-row">
+				<span class="option-copy">
+					<span class="option-heading">
+						{{ copy.settings.scoringTiers.title }}
+					</span>
+					<span class="option-detail">
+						{{ copy.settings.scoringTiers.description }}
+					</span>
+				</span>
+				<input v-model="preferences.showMilestoneRanks" type="checkbox" class="option-checkbox"/>
+			</label>
+
+			<label class="option-row">
+				<span class="option-copy">
+					<span class="option-heading">{{ copy.settings.confetti.title }}</span>
+					<span class="option-detail">
+						{{ copy.settings.confetti.description }}
+					</span>
+				</span>
+				<input v-model="preferences.showConfetti" type="checkbox" class="option-checkbox"/>
+			</label>
 		</div>
-	</div>
+
+		<footer class="options-footer">
+			<button type="button" class="reset-action" @click="resetPreferences">
+				{{ copy.settings.resetDefaults }}
+			</button>
+			<button type="button" class="confirm-action" @click="emit('closed')">
+				{{ copy.play.done }}
+			</button>
+		</footer>
+	</ModalBase>
 </template>
 
 <style scoped>
-.options-overlay {
-	position: fixed;
-	inset: 0;
-	z-index: 950;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 1.25rem;
-	background: rgba(15, 23, 42, 0.76);
-}
-
-.options-card {
-	width: 100%;
-	max-width: 28rem;
-	max-height: 84dvh;
-	border-radius: 1.5rem;
-	background: #ffffff;
-	color: #0f172a;
-	display: flex;
-	flex-direction: column;
-	overflow: hidden;
-	box-shadow: 0 22px 44px rgba(15, 23, 42, 0.32);
-}
-
 .options-header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 1rem 1.25rem;
+	padding-bottom: 0.75rem;
 	border-bottom: 1px solid #e2e8f0;
 }
 
@@ -198,7 +157,6 @@ onUnmounted(() => {
 }
 
 .options-list {
-	padding: 0.9rem 1.25rem;
 	overflow-y: auto;
 	display: flex;
 	flex-direction: column;
@@ -272,9 +230,8 @@ onUnmounted(() => {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 0.9rem 1.25rem;
+	padding-top: 0.75rem;
 	border-top: 1px solid #e2e8f0;
-	background: #f8fafc;
 }
 
 .reset-action {

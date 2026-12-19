@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {onMounted, onUnmounted, ref} from 'vue'
+import ModalBase from '@/component/ModalBase.vue'
 import ParentalGate from '@/component/ParentalGate.vue'
 import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
@@ -60,13 +61,13 @@ onUnmounted(() => {
 </script>
 
 <template>
-	<div
+	<ModalBase
 		class="cooldown-overlay"
-		role="dialog"
-		aria-modal="true"
+		:dismissible="false"
+		:z-index="900"
 		:aria-label="messages.parental.session.cooldown.title"
 	>
-		<div class="cooldown-card">
+		<div class="cooldown-body">
 			<svg class="moon-illustration" viewBox="0 0 120 120" aria-hidden="true">
 				<circle cx="60" cy="60" r="52" fill="#e0f2fe"/>
 				<path
@@ -101,34 +102,20 @@ onUnmounted(() => {
 			@unlocked="completeEarlyUnlock"
 			@cancelled="dismissGate"
 		/>
-	</div>
+	</ModalBase>
 </template>
 
 <style scoped>
 .cooldown-overlay {
-	position: fixed;
-	inset: 0;
-	z-index: 900;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 1.5rem;
 	background: rgba(15, 23, 42, 0.84);
 }
 
-.cooldown-card {
-	width: 100%;
-	max-width: 28rem;
-	padding: 2rem 1.75rem;
-	border-radius: 1.5rem;
-	background: #ffffff;
-	color: #0f172a;
+.cooldown-body {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	gap: 1rem;
 	text-align: center;
-	box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
 }
 
 .moon-illustration {

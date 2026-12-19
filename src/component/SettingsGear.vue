@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {onUnmounted, ref} from 'vue'
 import ParentalGate from '@/component/ParentalGate.vue'
-import SettingsModalGeneral from '@/component/SettingsModalGeneral.vue'
-import SettingsModalParental from '@/component/SettingsModalParental.vue'
+import ModalSettingsGeneral from '@/component/ModalSettingsGeneral.vue'
+import ModalSettingsParental from '@/component/ModalSettingsParental.vue'
 import {useLocale} from '@/composable/useLocale'
 import {useSoundEffects} from '@/composable/useSoundEffects'
 import {LOBBY_GEAR_PALETTE} from '@/constant/colorTheme'
@@ -149,7 +149,7 @@ onUnmounted(() => {
 		</button>
 
 		<Teleport to="body">
-			<SettingsModalGeneral
+			<ModalSettingsGeneral
 				v-if="isGeneralSettingsOpen"
 				@closed="isGeneralSettingsOpen = false"
 			/>
@@ -160,7 +160,7 @@ onUnmounted(() => {
 				@cancelled="isParentalGateOpen = false"
 			/>
 
-			<SettingsModalParental
+			<ModalSettingsParental
 				v-if="isParentalSettingsOpen"
 				@closed="isParentalSettingsOpen = false"
 			/>

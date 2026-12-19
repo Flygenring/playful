@@ -3,10 +3,10 @@ import {beforeEach, describe, expect, it} from 'vitest'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {DEFAULT_PARENTAL_SETTINGS} from '@/constant/defaultSettings'
 import {SECONDS_PER_MINUTE} from '@/constant/time'
-import SettingsModalGeneral from './SettingsModalGeneral.vue'
-import SettingsModalParental from './SettingsModalParental.vue'
+import ModalSettingsGeneral from './ModalSettingsGeneral.vue'
+import ModalSettingsParental from './ModalSettingsParental.vue'
 
-describe('SettingsModalGeneral & SettingsModalParental', () => {
+describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 	beforeEach(() => {
 		localStorage.clear()
 		const session = useParentalSession()
@@ -16,9 +16,9 @@ describe('SettingsModalGeneral & SettingsModalParental', () => {
 		session.updateSessionLimitMinutes(15)
 	})
 
-	it('toggles sound mute and gentle animations in SettingsModalGeneral', async() => {
+	it('toggles sound mute and gentle animations in ModalSettingsGeneral', async() => {
 		const session = useParentalSession()
-		const wrapper = mount(SettingsModalGeneral)
+		const wrapper = mount(ModalSettingsGeneral)
 
 		const muteButton = wrapper.find('button.toggle-action')
 		expect(session.settings.isMuted).toBe(false)
@@ -39,7 +39,7 @@ describe('SettingsModalGeneral & SettingsModalParental', () => {
 		session.advanceActivePlaytime(120)
 		expect(session.remainingPlaySeconds.value).toBe(15 * SECONDS_PER_MINUTE - 120)
 
-		const wrapper = mount(SettingsModalParental)
+		const wrapper = mount(ModalSettingsParental)
 		expect(wrapper.find('.session-status-badge').exists()).toBe(true)
 
 		// Restart playtime timer restores full 15 minutes
@@ -56,15 +56,15 @@ describe('SettingsModalGeneral & SettingsModalParental', () => {
 	})
 
 	it('closes when tapping the backdrop outside the card but stays open when tapping inside', async() => {
-		const generalWrapper = mount(SettingsModalGeneral)
-		await generalWrapper.find('.settings-card').trigger('click')
+		const generalWrapper = mount(ModalSettingsGeneral)
+		await generalWrapper.find('.modal-card').trigger('click')
 		expect(generalWrapper.emitted('closed')).toBeUndefined()
 
 		await generalWrapper.find('.settings-overlay').trigger('click')
 		expect(generalWrapper.emitted('closed')).toHaveLength(1)
 
-		const parentalWrapper = mount(SettingsModalParental)
-		await parentalWrapper.find('.settings-card').trigger('click')
+		const parentalWrapper = mount(ModalSettingsParental)
+		await parentalWrapper.find('.modal-card').trigger('click')
 		expect(parentalWrapper.emitted('closed')).toBeUndefined()
 
 		await parentalWrapper.find('.settings-overlay').trigger('click')
@@ -72,19 +72,19 @@ describe('SettingsModalGeneral & SettingsModalParental', () => {
 	})
 
 	it('closes when pressing the Escape key', async() => {
-		const generalWrapper = mount(SettingsModalGeneral)
+		const generalWrapper = mount(ModalSettingsGeneral)
 		window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
 		expect(generalWrapper.emitted('closed')).toHaveLength(1)
 		generalWrapper.unmount()
 
-		const parentalWrapper = mount(SettingsModalParental)
+		const parentalWrapper = mount(ModalSettingsParental)
 		window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
 		expect(parentalWrapper.emitted('closed')).toHaveLength(1)
 		parentalWrapper.unmount()
 	})
 })
 
-describe('SettingsModalParental language selector', () => {
+describe('ModalSettingsParental language selector', () => {
 	beforeEach(() => {
 		localStorage.clear()
 		const {settings} = useParentalSession()
@@ -92,7 +92,7 @@ describe('SettingsModalParental language selector', () => {
 	})
 
 	it('switches active locale to da-DK and updates parental modal copy immediately', async() => {
-		const wrapper = mount(SettingsModalParental)
+		const wrapper = mount(ModalSettingsParental)
 		const {settings} = useParentalSession()
 
 		expect(wrapper.text()).toContain('Grown-Up Settings')

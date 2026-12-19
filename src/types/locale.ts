@@ -9,12 +9,17 @@ export interface LocaleDictionary {
 			}
 			selectGame: string
 			pageIndicator: string
+			placeholderTitle: string
 		}
 		game: {
 			aria: {
 				exit: string
 			}
+			missing: string
 		}
+	}
+
+	games: {
 	}
 
 	user: {

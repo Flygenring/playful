@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import {ENGLISH_BRITISH_DICTIONARY} from './index'
+import {GAMES} from './games'
 import {PARENTAL} from './parental'
 import {USER} from './user'
 import {VIEWS} from './views'
@@ -32,6 +33,7 @@ function collectDictionaryLeaves(
 describe('ENGLISH_BRITISH_DICTIONARY modular exports', () => {
 	it('aggregates all domain modules accurately into the root dictionary', () => {
 		expect(ENGLISH_BRITISH_DICTIONARY.appTitle).toBe('Playful')
+		expect(ENGLISH_BRITISH_DICTIONARY.games).toBe(GAMES)
 		expect(ENGLISH_BRITISH_DICTIONARY.views).toBe(VIEWS)
 		expect(ENGLISH_BRITISH_DICTIONARY.user).toBe(USER)
 		expect(ENGLISH_BRITISH_DICTIONARY.parental).toBe(PARENTAL)

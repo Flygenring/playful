@@ -1,97 +1,19 @@
 <script setup lang="ts">
-import {computed, onMounted} from 'vue'
-import {useRouter} from 'vue-router'
-import CooldownOverlay from '@/components/CooldownOverlay.vue'
-import SettingsGear from '@/components/SettingsGear.vue'
-import {useGameLoop} from '@/composables/useGameLoop'
+import {computed, defineAsyncComponent} from 'vue'
+import GameHud from '@/components/GameHud.vue'
 import {useLocale} from '@/composables/useLocale'
-import {useParentalSession} from '@/composables/useParentalSession'
-import {useSoundEffects} from '@/composables/useSoundEffects'
-import {GAME_HUD_PALETTE} from '@/constants/colorTheme'
-import {ROUTE_NAMES} from '@/router/routes'
+import {findRegisteredGame} from '@/games/registry'
 
-defineProps<{
+const props = defineProps<{
 	gameId: string
 }>()
 
-const router = useRouter()
-const {messages, formatText} = useLocale()
-const {
-	remainingPlaySeconds,
-	hasTimeLimit,
-	isCooldownActive,
-	isCautionZone,
-	isWarningZone,
-	advanceActivePlaytime,
-	refreshCooldownClock,
-	formatDurationSeconds,
-} = useParentalSession()
-const {playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
+const {messages} = useLocale()
 
-const {startLoop} = useGameLoop({
-	isExternallyPaused: isCooldownActive,
-	onFrame: (deltaSeconds) => {
-		advanceActivePlaytime(deltaSeconds)
-	},
-})
-
-const timerUrgencyState = computed<'calm' | 'caution' | 'urgent'>(() => {
-	if(isWarningZone.value) {
-		return 'urgent'
-	}
-	if(isCautionZone.value) {
-		return 'caution'
-	}
-	return 'calm'
-})
-
-const formattedPlaytimeDisplay = computed<string>(() => {
-	if(!hasTimeLimit.value) {
-		return '∞'
-	}
-	if(isWarningZone.value) {
-		return `${Math.max(0, Math.ceil(remainingPlaySeconds.value))}s`
-	}
-	return formatDurationSeconds(remainingPlaySeconds.value)
-})
-
-const timerAccessibleLabel = computed<string>(() => {
-	if(!hasTimeLimit.value) {
-		return messages.value.parental.settings.sessionLimit.unlimitedOption
-	}
-	return formatText(messages.value.parental.session.play.remaining, {
-		formatted: formattedPlaytimeDisplay.value,
-	})
-})
-
-const hudStyleVariables = {
-	'--hud-exit-fill': GAME_HUD_PALETTE.exitFill,
-	'--hud-exit-highlight': GAME_HUD_PALETTE.exitHighlight,
-	'--hud-exit-border': GAME_HUD_PALETTE.exitBorder,
-	'--hud-title-fill': GAME_HUD_PALETTE.titleFill,
-	'--hud-title-highlight': GAME_HUD_PALETTE.titleHighlight,
-	'--hud-title-border': GAME_HUD_PALETTE.titleBorder,
-	'--hud-timer-calm-fill': GAME_HUD_PALETTE.timerCalmFill,
-	'--hud-timer-calm-border': GAME_HUD_PALETTE.timerCalmBorder,
-	'--hud-timer-calm-text': GAME_HUD_PALETTE.timerCalmText,
-	'--hud-timer-caution-fill': GAME_HUD_PALETTE.timerCautionFill,
-	'--hud-timer-caution-border': GAME_HUD_PALETTE.timerCautionBorder,
-	'--hud-timer-caution-text': GAME_HUD_PALETTE.timerCautionText,
-	'--hud-timer-urgent-fill': GAME_HUD_PALETTE.timerUrgentFill,
-	'--hud-timer-urgent-border': GAME_HUD_PALETTE.timerUrgentBorder,
-	'--hud-timer-urgent-text': GAME_HUD_PALETTE.timerUrgentText,
-}
-
-function returnToLobby(): void {
-	void unlockAudioEngine()
-	playSynthesizedTone('pop')
-	void router.push({name: ROUTE_NAMES.home})
-}
-
-onMounted(() => {
-	refreshCooldownClock()
-	startLoop()
-})
+const activeGame = computed(() => findRegisteredGame(props.gameId))
+const activeGameComponent = computed(() =>
+	activeGame.value ? defineAsyncComponent(activeGame.value.component) : null,
+)
 </script>
 
 <template>

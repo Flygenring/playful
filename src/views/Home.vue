@@ -10,7 +10,7 @@ import type {LobbyGameEntry} from '@/types/lobby'
 import {useLocale} from '@/composables/useLocale'
 import {useParentalSession} from '@/composables/useParentalSession'
 import {useSoundEffects} from '@/composables/useSoundEffects'
-import {GAME_TILE_PALETTES} from '@/constants/colorTheme'
+import {useGameRegistry} from '@/games/registry'
 import {
 	LOBBY_BACKDROP_SCROLL_SPEED,
 	LOBBY_DEFAULT_SEED,
@@ -18,7 +18,6 @@ import {
 	LOBBY_SWIPE_MAX_DRAG_PIXELS,
 	LOBBY_SWIPE_THRESHOLD_PIXELS,
 	LOBBY_TILES_PER_PAGE,
-	LOBBY_TOTAL_PLACEHOLDER_GAMES,
 } from '@/constants/interface'
 import {MAXIMUM_FRAME_DELTA_SECONDS, MILLISECONDS_PER_SECOND} from '@/constants/time'
 import {ROUTE_NAMES} from '@/router/routes'
@@ -27,6 +26,7 @@ const router = useRouter()
 const {messages, formatText} = useLocale()
 const {settings} = useParentalSession()
 const {playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
+const {lobbyGames} = useGameRegistry()
 
 const currentPageIndex = ref(0)
 const scrollDirection = ref<'up' | 'down'>('down')
@@ -61,25 +61,11 @@ const swipeTrackStyle = computed<Record<string, string>>(() => ({
 let animationFrameId: number | null = null
 let lastTimestampMilliseconds: number | null = null
 
-const placeholderGames = computed<Array<LobbyGameEntry>>(() =>
-	Array.from({length: LOBBY_TOTAL_PLACEHOLDER_GAMES}, (_, index) => {
-		const stylePreset = GAME_TILE_PALETTES.at(index % GAME_TILE_PALETTES.length) ?? GAME_TILE_PALETTES.at(0)!
-		return {
-			id: `placeholder-game-${index + 1}`,
-			routeName: `placeholder-game-${index + 1}`,
-			title: `Adventure ${index + 1}`,
-			accentColor: stylePreset.accentColor,
-			borderColor: stylePreset.borderColor,
-			iconShape: stylePreset.iconShape,
-		}
-	}),
-)
-
-const totalPages = computed(() => Math.max(1, Math.ceil(placeholderGames.value.length / LOBBY_TILES_PER_PAGE)))
+const totalPages = computed(() => Math.max(1, Math.ceil(lobbyGames.value.length / LOBBY_TILES_PER_PAGE)))
 
 const visibleGames = computed(() => {
 	const startIndex = currentPageIndex.value * LOBBY_TILES_PER_PAGE
-	return placeholderGames.value.slice(startIndex, startIndex + LOBBY_TILES_PER_PAGE)
+	return lobbyGames.value.slice(startIndex, startIndex + LOBBY_TILES_PER_PAGE)
 })
 
 const canScrollPrevious = computed(() => currentPageIndex.value > 0)

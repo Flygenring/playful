@@ -1,11 +1,10 @@
 import type {Component} from 'vue'
-import type {TileIconShape} from './lobby'
 
 export interface RegisteredGame {
 	id: string
 	accentColor: string
 	borderColor: string
-	iconShape: TileIconShape
+	imageUrl?: string
 	component: () => Promise<{default: Component}>
 }
 

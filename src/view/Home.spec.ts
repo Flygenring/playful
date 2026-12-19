@@ -114,7 +114,6 @@ describe('Home Lobby Settings Trigger', () => {
 				id: `extra-game-${index + 1}`,
 				accentColor: '#38bdf8',
 				borderColor: '#0369a1',
-				iconShape: 'star',
 				component: async() => ({default: StubGame}),
 			})
 		}

@@ -1,5 +1,4 @@
 import type {ColorTheme} from '@/type/graphics'
-import type {GameTileTheme} from '@/type/lobby'
 
 /**
  * Default sensory-friendly pastel colour theme designed for calm visual contrast.
@@ -52,18 +51,6 @@ export const HIGH_CONTRAST_THEME: ColorTheme = {
 		overlayBackdrop: 'rgba(0, 0, 0, 0.85)',
 	},
 }
-
-/**
- * Distinct colour and SVG icon shape pairings assigned cyclically to lobby game tiles.
- */
-export const GAME_TILE_PALETTES: ReadonlyArray<GameTileTheme> = Array.of(
-	{accentColor: '#38bdf8', borderColor: '#0369a1', iconShape: 'rocket'},
-	{accentColor: '#34d399', borderColor: '#047857', iconShape: 'leaf'},
-	{accentColor: '#fbbf24', borderColor: '#b45309', iconShape: 'star'},
-	{accentColor: '#f472b6', borderColor: '#be185d', iconShape: 'music'},
-	{accentColor: '#a78bfa', borderColor: '#5b21b6', iconShape: 'cloud'},
-	{accentColor: '#fb923c', borderColor: '#c2410c', iconShape: 'blocks'},
-)
 
 /**
  * Tactile HUD badge colour pairings for the active game stage header.

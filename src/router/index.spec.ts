@@ -25,7 +25,7 @@ describe('App Routing & Navigation', () => {
 
 		const tiles = wrapper.findAll('button.game-tile-card')
 		expect(tiles.length).toBe(1)
-		expect(tiles.at(0)?.text()).toContain('Speed Tap')
+		expect(tiles.at(0)?.attributes('aria-label')).toContain('Speed Tap')
 	})
 
 	it('redirects unknown routes back to home', async() => {

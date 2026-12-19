@@ -7,6 +7,11 @@ import type {LobbyGameEntry} from '@/type/lobby'
 registerGameLocale(SPEED_TAP_GAME_ID, SPEED_TAP_LOCALES)
 
 /**
+ * Import the game tile images
+ */
+import speedTapTileImage from '@/assets/game/speed-tap.jpg'
+
+/**
  * Add active mini-games here. Each entry automatically appears in the lobby
  * and resolves dynamically inside `Game.vue`.
  */
@@ -14,7 +19,7 @@ export const REGISTERED_GAMES: ReadonlyArray<RegisteredGame> = Array.of<Register
 	id: SPEED_TAP_GAME_ID,
 	accentColor: '#38bdf8',
 	borderColor: '#0369a1',
-	iconShape: 'star',
+	imageUrl: speedTapTileImage,
 	component: () => import('@/game/speed-tap/SpeedTap.vue'),
 })
 
@@ -32,7 +37,7 @@ export function useGameRegistry() {
 			title: resolveGameTitle(game.id),
 			accentColor: game.accentColor,
 			borderColor: game.borderColor,
-			iconShape: game.iconShape,
+			imageUrl: game.imageUrl,
 		}))
 	})
 

@@ -1,6 +1,8 @@
+import {defineComponent} from 'vue'
 import {flushPromises, mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {LOBBY_SWIPE_THRESHOLD_PIXELS, PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constants/interface'
+import {LOBBY_SWIPE_THRESHOLD_PIXELS, LOBBY_TILES_PER_PAGE, PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constants/interface'
+import {REGISTERED_GAMES} from '@/games/registry'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locales/en-GB'
 import {createAppRouter} from '@/router'
 import {ROUTE_NAMES} from '@/router/routes'
@@ -102,34 +104,47 @@ describe('Home Lobby Settings Trigger', () => {
 		expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
 	})
 
-	it('advances carousel pages on upward vertical swipe and suppresses accidental tile clicks', async() => {
-		const wrapper = await mountLobbyView()
-		const viewport = wrapper.find('.carousel-viewport')
-		const firstTile = wrapper.find('button.game-tile-card')
+	it('advances carousel pages on upward vertical swipe when more than one page of games exists', async() => {
+		const mutableRegistry = REGISTERED_GAMES as Array<(typeof REGISTERED_GAMES)[number]>
+		const StubGame = defineComponent({template: '<div />'})
+		const addedCount = LOBBY_TILES_PER_PAGE
 
-		expect(firstTile.text()).toContain('Adventure 1')
+		for(let index = 0; index < addedCount; index += 1) {
+			mutableRegistry.push({
+				id: `extra-game-${index + 1}`,
+				titleKey: 'speedTap',
+				accentColor: '#38bdf8',
+				borderColor: '#0369a1',
+				iconShape: 'star',
+				component: async() => ({default: StubGame}),
+			})
+		}
 
-		// Swipe upward past the threshold
-		await viewport.trigger('pointerdown', {isPrimary: true, pointerId: 1, clientY: 300})
-		await viewport.trigger('pointermove', {
-			isPrimary: true,
-			pointerId: 1,
-			clientY: 300 - LOBBY_SWIPE_THRESHOLD_PIXELS - 20,
-		})
-		await viewport.trigger('pointerup', {
-			isPrimary: true,
-			pointerId: 1,
-			clientY: 300 - LOBBY_SWIPE_THRESHOLD_PIXELS - 20,
-		})
+		try {
+			const wrapper = await mountLobbyView()
+			const viewport = wrapper.find('.carousel-viewport')
+			const firstTile = wrapper.find('button.game-tile-card')
 
-		// Trailing click fired by browser after pointerup should be suppressed
-		await firstTile.trigger('click')
-		expect(wrapper.vm.$route.name).toBe(ROUTE_NAMES.home)
+			expect(wrapper.find('.vertical-scroll-controls').exists()).toBe(true)
 
-		// Page 2 displays games 7–9
-		const pageTwoTiles = wrapper.findAll('button.game-tile-card')
-		expect(pageTwoTiles).toHaveLength(3)
-		expect(pageTwoTiles.at(0)?.text()).toContain('Adventure 7')
+			await viewport.trigger('pointerdown', {isPrimary: true, pointerId: 1, clientY: 300})
+			await viewport.trigger('pointermove', {
+				isPrimary: true,
+				pointerId: 1,
+				clientY: 300 - LOBBY_SWIPE_THRESHOLD_PIXELS - 20,
+			})
+			await viewport.trigger('pointerup', {
+				isPrimary: true,
+				pointerId: 1,
+				clientY: 300 - LOBBY_SWIPE_THRESHOLD_PIXELS - 20,
+			})
+
+			await firstTile.trigger('click')
+			expect(wrapper.vm.$route.name).toBe(ROUTE_NAMES.home)
+			expect(wrapper.findAll('button.game-tile-card')).toHaveLength(1)
+		} finally {
+			mutableRegistry.splice(mutableRegistry.length - addedCount, addedCount)
+		}
 	})
 
 	it('snaps back without changing pages for drags below threshold', async() => {

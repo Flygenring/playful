@@ -210,7 +210,7 @@ onUnmounted(() => {
 					</Transition>
 				</div>
 			</div>
-			<div class="vertical-scroll-controls">
+			<div v-if="totalPages > 1" class="vertical-scroll-controls">
 				<ScrollButton
 					:aria-label="messages.views.lobby.aria.previousPage"
 					direction="up"

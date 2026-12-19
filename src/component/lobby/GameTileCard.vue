@@ -16,7 +16,6 @@ function openSelectedGame(): void {
 	<button
 		type="button"
 		class="game-tile-card"
-		:class="{ 'is-placeholder': !game.routeName }"
 		:style="{
 			'--tile-accent': game.accentColor,
 			'--tile-border': game.borderColor,
@@ -89,10 +88,6 @@ function openSelectedGame(): void {
 		</div>
 
 		<span class="tile-title">{{ game.title }}</span>
-
-		<span v-if="!game.routeName" class="coming-soon-pill">
-			<span class="coming-soon-badge">Coming Soon</span>
-		</span>
 	</button>
 </template>
 
@@ -121,10 +116,6 @@ function openSelectedGame(): void {
 	transform: scale(0.95) translateY(3px);
 }
 
-.game-tile-card.is-placeholder {
-	opacity: 0.92;
-}
-
 .tile-artwork {
 	width: clamp(4.25rem, 9vh, 6.25rem);
 	height: clamp(4.25rem, 9vh, 6.25rem);
@@ -141,14 +132,5 @@ function openSelectedGame(): void {
 	font-weight: 800;
 	text-align: center;
 	text-shadow: 0 2px 0 rgba(15, 23, 42, 0.35);
-}
-
-.coming-soon-pill {
-	padding: 0.2rem 0.65rem;
-	border-radius: 999px;
-	background: rgba(15, 23, 42, 0.28);
-	font-size: 0.78rem;
-	font-weight: 700;
-	letter-spacing: 0.03em;
 }
 </style>

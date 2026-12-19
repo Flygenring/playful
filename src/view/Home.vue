@@ -3,7 +3,7 @@ import {computed, onMounted, onUnmounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
 import ProceduralBackdrop from '@/component/ProceduralBackdrop.vue'
 import SettingsGear from '@/component/SettingsGear.vue'
-import ScrollButton from '@/component/lobby/ScrollButton.vue'
+import ScrollArrow from '@/component/lobby/ScrollArrow.vue'
 import GameTileCard from '@/component/lobby/GameTileCard.vue'
 import TitleSign from '@/component/lobby/TitleSign.vue'
 import type {LobbyGameEntry} from '@/type/lobby'
@@ -146,10 +146,6 @@ function suppressAccidentalTileClickAfterSwipe(event: MouseEvent): void {
 
 function launchGameFromLobby(game: LobbyGameEntry): void {
 	void unlockAudioEngine()
-	if(!game.routeName) {
-		playSynthesizedTone('gentle-bounce')
-		return
-	}
 	playSynthesizedTone('chime')
 	void router.push({name: ROUTE_NAMES.game, params: {gameId: game.routeName}})
 }
@@ -211,7 +207,7 @@ onUnmounted(() => {
 				</div>
 			</div>
 			<div v-if="totalPages > 1" class="vertical-scroll-controls">
-				<ScrollButton
+				<ScrollArrow
 					:aria-label="messages.views.lobby.aria.previousPage"
 					direction="up"
 					:disabled="!canScrollPrevious"
@@ -232,7 +228,7 @@ onUnmounted(() => {
 				/>
 				</div>
 
-				<ScrollButton
+				<ScrollArrow
 					:aria-label="messages.views.lobby.aria.nextPage"
 					direction="down"
 					:disabled="!canScrollNext"

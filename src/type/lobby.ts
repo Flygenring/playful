@@ -8,7 +8,7 @@ export interface GameTileTheme {
 
 export interface LobbyGameEntry {
 	id: string
-	routeName: string | null
+	routeName: string
 	title: string
 	accentColor: string
 	borderColor: string
@@ -19,7 +19,7 @@ export interface GameTileCardProps {
 	game: LobbyGameEntry
 }
 
-export interface ScrollButtonProps {
+export interface ScrollArrowProps {
 	direction: 'up' | 'down'
 	disabled?: boolean
 }

@@ -25,7 +25,6 @@ export const BACKDROP_CLOUD_COUNT = 5
  * Lobby pagination and ambient backdrop scroll speeds.
  */
 export const LOBBY_TILES_PER_PAGE = 6
-export const LOBBY_TOTAL_PLACEHOLDER_GAMES = 9
 export const LOBBY_BACKDROP_SCROLL_SPEED = 18
 export const LOBBY_DEFAULT_SEED = 104
 export const LOBBY_SWIPE_THRESHOLD_PIXELS = 44

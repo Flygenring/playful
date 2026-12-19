@@ -5,7 +5,7 @@ import {PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constant/interface'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import SettingsGear from './SettingsGear.vue'
 
-describe('SettingsGearTrigger', () => {
+describe('SettingsGear', () => {
 	beforeEach(() => {
 		vi.useFakeTimers()
 		localStorage.clear()

@@ -6,7 +6,7 @@ defineProps<{
 	score: number
 	isSuperFastPace: boolean
 	isNewRecord: boolean
-	showMilestoneRanks: boolean
+	showRanks: boolean
 	rank: MilestoneRank
 	roundDurationSeconds: number
 }>()
@@ -29,7 +29,7 @@ const {copy} = useSpeedTapLocale()
 
 		<div class="final-score">{{ score }}</div>
 
-		<div v-if="showMilestoneRanks && !isSuperFastPace" class="rank-banner">
+		<div v-if="showRanks && !isSuperFastPace" class="rank-banner">
 			<div class="rank-heading">{{ rank.title }}</div>
 			<div class="rank-detail">{{ rank.detail }}</div>
 		</div>

@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import ModalBase from '@/component/ModalBase.vue'
+import ActionTrigger from '@/component/control/ActionTrigger.vue'
+import Select from '@/component/control/Select.vue'
+import Toggle from '@/component/control/Toggle.vue'
 import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {
@@ -27,19 +30,18 @@ function toggleMuteState(): void {
 	settings.isMuted = !settings.isMuted
 }
 
-function selectLocale(event: Event): void {
-	const target = event.target as HTMLSelectElement
-	settings.locale = target.value as SupportedLocale
+function formatLocaleOption(localeCode: SupportedLocale): string {
+	return messages.value.parental.settings.language.options[localeCode]
 }
 
-function selectSessionLimit(event: Event): void {
-	const target = event.target as HTMLSelectElement
-	updateSessionLimitMinutes(Number.parseInt(target.value, 10))
+function formatSessionLimitOption(minutes: number): string {
+	return minutes === 0
+		? messages.value.parental.settings.sessionLimit.unlimitedOption
+		: formatText(messages.value.parental.settings.sessionLimit.minutesSuffix, {minutes})
 }
 
-function selectCooldownDuration(event: Event): void {
-	const target = event.target as HTMLSelectElement
-	settings.cooldownDurationMinutes = Number.parseInt(target.value, 10)
+function formatCooldownOption(minutes: number): string {
+	return formatText(messages.value.parental.settings.sessionLimit.minutesSuffix, {minutes})
 }
 </script>
 
@@ -61,65 +63,54 @@ function selectCooldownDuration(event: Event): void {
 		</header>
 
 		<div class="settings-list">
-			<label class="setting-row">
-				<span class="setting-title">{{ messages.parental.settings.language.title }}</span>
-				<select :value="settings.locale" class="setting-select" @change="selectLocale">
-					<option v-for="localeCode in SUPPORTED_LOCALES" :key="localeCode" :value="localeCode">
-						{{ messages.parental.settings.language.options[localeCode] }}
-					</option>
-				</select>
-			</label>
+			<Select
+				v-model="settings.locale"
+				:title="messages.parental.settings.language.title"
+				:options="SUPPORTED_LOCALES"
+				:format-option="formatLocaleOption"
+			/>
 
 			<div class="setting-row">
 				<span class="setting-title">{{ messages.parental.settings.soundEffects.title }}</span>
-				<button type="button" class="toggle-action" :aria-pressed="!settings.isMuted" @click="toggleMuteState">
+				<ActionTrigger variant="outline" :aria-pressed="!settings.isMuted" @activate="toggleMuteState">
 					{{ settings.isMuted ? messages.parental.settings.soundEffects.muted : messages.parental.settings.soundEffects.on }}
-				</button>
+				</ActionTrigger>
 			</div>
 
-			<label class="setting-row">
-				<span class="setting-text-group">
-					<span class="setting-title">{{ messages.parental.settings.reducedMotion.title }}</span>
-					<span class="setting-description">{{ messages.parental.settings.reducedMotion.description }}</span>
-				</span>
-				<input v-model="settings.reducedMotion" type="checkbox" class="setting-checkbox"/>
-			</label>
+			<Toggle
+				v-model="settings.reducedMotion"
+				:title="messages.parental.settings.reducedMotion.title"
+				:description="messages.parental.settings.reducedMotion.description"
+			/>
 
-			<label class="setting-row">
-				<span class="setting-title">{{ messages.parental.settings.sessionLimit.title }}</span>
-				<select :value="settings.sessionLimitMinutes" class="setting-select" @change="selectSessionLimit">
-					<option v-for="minutes in SESSION_LIMIT_OPTIONS_MINUTES" :key="minutes" :value="minutes">
-						{{
-							minutes === 0
-								? messages.parental.settings.sessionLimit.unlimitedOption
-								: formatText(messages.parental.settings.sessionLimit.minutesSuffix, {minutes})
-						}}
-					</option>
-				</select>
-			</label>
+			<Select
+				:model-value="settings.sessionLimitMinutes"
+				:title="messages.parental.settings.sessionLimit.title"
+				:options="SESSION_LIMIT_OPTIONS_MINUTES"
+				:format-option="formatSessionLimitOption"
+				@update:model-value="updateSessionLimitMinutes"
+			/>
 
-			<label class="setting-row">
-				<span class="setting-title">{{ messages.parental.settings.cooldown.duration }}</span>
-				<select :value="settings.cooldownDurationMinutes" class="setting-select" @change="selectCooldownDuration">
-					<option v-for="minutes in COOLDOWN_DURATION_OPTIONS_MINUTES" :key="minutes" :value="minutes">
-						{{ formatText(messages.parental.settings.sessionLimit.minutesSuffix, {minutes}) }}
-					</option>
-				</select>
-			</label>
+			<Select
+				v-model="settings.cooldownDurationMinutes"
+				:title="messages.parental.settings.cooldown.duration"
+				:options="COOLDOWN_DURATION_OPTIONS_MINUTES"
+				:format-option="formatCooldownOption"
+			/>
 
-			<label class="setting-row">
-				<span class="setting-title">{{ messages.parental.settings.requireOverride }}</span>
-				<input v-model="settings.requireChallengeForCooldownOverride" type="checkbox" class="setting-checkbox"/>
-			</label>
+			<Toggle
+				v-model="settings.requireChallengeForCooldownOverride"
+				:title="messages.parental.settings.requireOverride"
+			/>
 		</div>
 
 		<footer class="settings-footer">
-			<button v-if="hasTimeLimit" type="button" class="secondary-action" @click="resetPlaytimeSession">
+			<ActionTrigger v-if="hasTimeLimit" variant="secondary" @activate="resetPlaytimeSession">
 				{{ messages.parental.settings.resetSession }}
-			</button>
-			<button type="button" class="primary-action" @click="emit('closed')">
+			</ActionTrigger>
+			<ActionTrigger @activate="emit('closed')">
 				{{ messages.parental.settings.close }}
-			</button>
+			</ActionTrigger>
 		</footer>
 	</ModalBase>
 </template>
@@ -150,7 +141,7 @@ function selectCooldownDuration(event: Event): void {
 .settings-list {
 	display: flex;
 	flex-direction: column;
-	gap: 0.9rem;
+	gap: 0.85rem;
 	overflow-y: auto;
 }
 
@@ -159,67 +150,19 @@ function selectCooldownDuration(event: Event): void {
 	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
-	padding: 0.65rem 0.85rem;
-	border-radius: 0.75rem;
+	padding: 0.7rem 0.9rem;
+	border-radius: 0.85rem;
 	background: #f8fafc;
 }
 
-.setting-text-group {
-	display: flex;
-	flex-direction: column;
-	gap: 0.15rem;
-}
-
 .setting-title {
-	font-weight: 600;
-	font-size: 0.98rem;
-}
-
-.setting-description {
-	font-size: 0.82rem;
-	color: #64748b;
-}
-
-.toggle-action,
-.setting-select {
-	min-height: 2.5rem;
-	padding: 0 0.85rem;
-	border: 1.5px solid #cbd5e1;
-	border-radius: 0.65rem;
-	background: #ffffff;
-	font-size: 0.95rem;
-	font-weight: 600;
-}
-
-.setting-checkbox {
-	width: 1.35rem;
-	height: 1.35rem;
+	font-weight: 700;
+	font-size: 0.96rem;
 }
 
 .settings-footer {
 	display: flex;
 	gap: 0.75rem;
 	justify-content: flex-end;
-}
-
-.primary-action,
-.secondary-action {
-	min-height: 3rem;
-	padding: 0 1.25rem;
-	border: none;
-	border-radius: 0.75rem;
-	font-size: 1rem;
-	font-weight: 600;
-	cursor: pointer;
-}
-
-.primary-action {
-	background: #0284c7;
-	color: #ffffff;
-}
-
-.secondary-action {
-	background: #f1f5f9;
-	color: #334155;
 }
 </style>

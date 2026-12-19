@@ -22,8 +22,8 @@ export const STEADY_TIER_MINIMUM_SCORE = 31
 export const DEFAULT_SPEED_TAP_PREFERENCES: SpeedTapPreferences = {
 	durationSeconds: DEFAULT_ROUND_DURATION_SECONDS,
 	showCountdown: true,
-	showProgressRing: true,
+	showProgress: true,
 	allowScreenWideTap: false,
-	showMilestoneRanks: true,
+	showRanks: true,
 	showConfetti: true,
 }

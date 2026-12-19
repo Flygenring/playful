@@ -18,14 +18,14 @@ function loadStoredPreferences(): SpeedTapPreferences {
 					? parsed.durationSeconds
 					: DEFAULT_SPEED_TAP_PREFERENCES.durationSeconds,
 			showCountdown: Boolean(parsed.showCountdown ?? DEFAULT_SPEED_TAP_PREFERENCES.showCountdown),
-			showProgressRing: Boolean(
-				parsed.showProgressRing ?? DEFAULT_SPEED_TAP_PREFERENCES.showProgressRing,
+			showProgress: Boolean(
+				parsed.showProgress ?? DEFAULT_SPEED_TAP_PREFERENCES.showProgress,
 			),
 			allowScreenWideTap: Boolean(
 				parsed.allowScreenWideTap ?? DEFAULT_SPEED_TAP_PREFERENCES.allowScreenWideTap,
 			),
-			showMilestoneRanks: Boolean(
-				parsed.showMilestoneRanks ?? DEFAULT_SPEED_TAP_PREFERENCES.showMilestoneRanks,
+			showRanks: Boolean(
+				parsed.showRanks ?? DEFAULT_SPEED_TAP_PREFERENCES.showRanks,
 			),
 			showConfetti: Boolean(parsed.showConfetti ?? DEFAULT_SPEED_TAP_PREFERENCES.showConfetti),
 		}

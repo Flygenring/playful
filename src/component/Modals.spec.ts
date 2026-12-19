@@ -3,8 +3,42 @@ import {beforeEach, describe, expect, it} from 'vitest'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {DEFAULT_PARENTAL_SETTINGS} from '@/constant/defaultSettings'
 import {SECONDS_PER_MINUTE} from '@/constant/time'
+import ModalBase from './ModalBase.vue'
 import ModalSettingsGeneral from './ModalSettingsGeneral.vue'
 import ModalSettingsParental from './ModalSettingsParental.vue'
+
+describe('ModalBase', () => {
+	it('dismisses ModalBase on backdrop tap or Escape key when dismissible is enabled', async() => {
+		const wrapper = mount(ModalBase, {
+			props: {ariaLabel: 'Sample Dialog'},
+			slots: {default: '<p>Modal content</p>'},
+		})
+
+		await wrapper.find('.modal-card').trigger('click')
+		expect(wrapper.emitted('closed')).toBeUndefined()
+
+		await wrapper.find('.modal-overlay').trigger('click')
+		expect(wrapper.emitted('closed')).toHaveLength(1)
+
+		window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
+		expect(wrapper.emitted('closed')).toHaveLength(2)
+	})
+
+	it('blocks backdrop tap and Escape key dismissal when dismissible is false', async() => {
+		const wrapper = mount(ModalBase, {
+			props: {
+				ariaLabel: 'Locked Dialog',
+				dismissible: false,
+			},
+			slots: {default: '<p>Locked content</p>'},
+		})
+
+		await wrapper.find('.modal-overlay').trigger('click')
+		window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
+
+		expect(wrapper.emitted('closed')).toBeUndefined()
+	})
+})
 
 describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 	beforeEach(() => {
@@ -20,7 +54,7 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 		const session = useParentalSession()
 		const wrapper = mount(ModalSettingsGeneral)
 
-		const muteButton = wrapper.find('button.toggle-action')
+		const muteButton = wrapper.find('button.action-trigger.variant-outline')
 		expect(session.settings.isMuted).toBe(false)
 
 		await muteButton.trigger('click')
@@ -30,7 +64,7 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 		await motionCheckbox.setValue(true)
 		expect(session.settings.reducedMotion).toBe(true)
 
-		await wrapper.find('button.primary-action').trigger('click')
+		await wrapper.find('button.action-trigger.variant-primary').trigger('click')
 		expect(wrapper.emitted('closed')).toHaveLength(1)
 	})
 
@@ -43,7 +77,7 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 		expect(wrapper.find('.session-status-badge').exists()).toBe(true)
 
 		// Restart playtime timer restores full 15 minutes
-		await wrapper.find('button.secondary-action').trigger('click')
+		await wrapper.find('button.action-trigger.variant-secondary').trigger('click')
 		expect(session.remainingPlaySeconds.value).toBe(15 * SECONDS_PER_MINUTE)
 
 		// Selecting 0 ("No Limit") disables time limit and hides the status badge

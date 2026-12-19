@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import ModalBase from '@/component/ModalBase.vue'
+import ActionTrigger from '@/component/control/ActionTrigger.vue'
+import Toggle from '@/component/control/Toggle.vue'
 import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
 
@@ -28,24 +30,22 @@ function toggleMuteState(): void {
 		<div class="settings-list">
 			<div class="setting-row">
 				<span class="setting-title">{{ messages.parental.settings.soundEffects.title }}</span>
-				<button type="button" class="toggle-action" :aria-pressed="!settings.isMuted" @click="toggleMuteState">
+				<ActionTrigger variant="outline" :aria-pressed="!settings.isMuted" @activate="toggleMuteState">
 					{{ settings.isMuted ? messages.parental.settings.soundEffects.muted : messages.parental.settings.soundEffects.on }}
-				</button>
+				</ActionTrigger>
 			</div>
 
-			<label class="setting-row">
-				<span class="setting-text-group">
-					<span class="setting-title">{{ messages.parental.settings.reducedMotion.title }}</span>
-					<span class="setting-description">{{ messages.parental.settings.reducedMotion.description }}</span>
-				</span>
-				<input v-model="settings.reducedMotion" type="checkbox" class="setting-checkbox"/>
-			</label>
+			<Toggle
+				v-model="settings.reducedMotion"
+				:title="messages.parental.settings.reducedMotion.title"
+				:description="messages.parental.settings.reducedMotion.description"
+			/>
 		</div>
 
 		<footer class="settings-footer">
-			<button type="button" class="primary-action" @click="emit('closed')">
+			<ActionTrigger @activate="emit('closed')">
 				{{ messages.parental.settings.close }}
-			</button>
+			</ActionTrigger>
 		</footer>
 	</ModalBase>
 </template>
@@ -63,7 +63,7 @@ function toggleMuteState(): void {
 .settings-list {
 	display: flex;
 	flex-direction: column;
-	gap: 0.9rem;
+	gap: 0.85rem;
 	overflow-y: auto;
 }
 
@@ -72,41 +72,14 @@ function toggleMuteState(): void {
 	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
-	padding: 0.75rem 0.9rem;
-	border-radius: 0.75rem;
+	padding: 0.7rem 0.9rem;
+	border-radius: 0.85rem;
 	background: #f8fafc;
 }
 
-.setting-text-group {
-	display: flex;
-	flex-direction: column;
-	gap: 0.15rem;
-}
-
 .setting-title {
-	font-weight: 600;
-	font-size: 1rem;
-}
-
-.setting-description {
-	font-size: 0.84rem;
-	color: #64748b;
-}
-
-.toggle-action {
-	min-height: 2.75rem;
-	padding: 0 1rem;
-	border: 1.5px solid #cbd5e1;
-	border-radius: 0.65rem;
-	background: #ffffff;
-	font-size: 0.95rem;
-	font-weight: 600;
-	cursor: pointer;
-}
-
-.setting-checkbox {
-	width: 1.45rem;
-	height: 1.45rem;
+	font-weight: 700;
+	font-size: 0.96rem;
 }
 
 .settings-footer {

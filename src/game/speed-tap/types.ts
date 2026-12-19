@@ -3,9 +3,9 @@ export type RoundPhase = 'start' | 'countdown' | 'playing' | 'finished'
 export interface SpeedTapPreferences {
 	durationSeconds: number
 	showCountdown: boolean
-	showProgressRing: boolean
+	showProgress: boolean
 	allowScreenWideTap: boolean
-	showMilestoneRanks: boolean
+	showRanks: boolean
 	showConfetti: boolean
 }
 

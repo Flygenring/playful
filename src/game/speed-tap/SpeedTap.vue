@@ -174,7 +174,7 @@ function closeRoundOptions(): void {
 					:progress="session.timerProgress.value"
 					:round-duration-seconds="session.actualRoundSeconds.value"
 					:score="session.score.value"
-					:show-progress-ring="preferences.showProgressRing"
+					:show-progress="preferences.showProgress"
 					@target-press-start="registerTargetPointerDown"
 					@target-press-end="releaseActivePointer"
 					@finish-round="completeCurrentRound"
@@ -187,7 +187,7 @@ function closeRoundOptions(): void {
 					:rank="session.milestoneRank.value"
 					:round-duration-seconds="session.actualRoundSeconds.value"
 					:score="session.score.value"
-					:show-milestone-ranks="preferences.showMilestoneRanks"
+					:show-ranks="preferences.showRanks"
 					@play-again="beginNewRound"
 				/>
 			</div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {ref} from 'vue'
 import ModalBase from '@/component/ModalBase.vue'
+import ActionTrigger from '@/component/control/ActionTrigger.vue'
 import {useLocale} from '@/composable/useLocale'
 import {PARENTAL_CHALLENGE_MAXIMUM_OPERAND, PARENTAL_CHALLENGE_MINIMUM_OPERAND} from '@/constant/interface'
 import type {ParentalChallenge} from '@/type/parental'
@@ -91,9 +92,9 @@ function closeGate(): void {
 					class="challenge-input"
 					required
 				/>
-				<button type="submit" class="submit-action">
+				<ActionTrigger type="submit">
 					{{ messages.parental.gate.submit }}
-				</button>
+				</ActionTrigger>
 			</div>
 
 			<p v-if="showIncorrectFeedback" class="feedback-error" role="alert">
@@ -101,9 +102,9 @@ function closeGate(): void {
 			</p>
 		</form>
 
-		<button type="button" class="cancel-action" @click="closeGate">
+		<ActionTrigger variant="secondary" @activate="closeGate">
 			{{ messages.parental.gate.cancel }}
-		</button>
+		</ActionTrigger>
 	</ModalBase>
 </template>
 
@@ -128,7 +129,7 @@ function closeGate(): void {
 }
 
 .challenge-prompt {
-	font-weight: 600;
+	font-weight: 700;
 	font-size: 1.05rem;
 }
 
@@ -140,34 +141,13 @@ function closeGate(): void {
 .challenge-input {
 	flex: 1;
 	min-width: 0;
-	min-height: 3rem;
+	min-height: 2.75rem;
 	padding: 0 0.875rem;
-	border: 2px solid #cbd5e1;
+	border: 1.5px solid #cbd5e1;
 	border-radius: 0.75rem;
 	font-size: 1.15rem;
 	user-select: text;
 	-webkit-user-select: text;
-}
-
-.submit-action,
-.cancel-action {
-	min-height: 3rem;
-	padding: 0 1.15rem;
-	border: none;
-	border-radius: 0.75rem;
-	font-size: 1rem;
-	font-weight: 600;
-	cursor: pointer;
-}
-
-.submit-action {
-	background: #0284c7;
-	color: #ffffff;
-}
-
-.cancel-action {
-	background: #f1f5f9;
-	color: #334155;
 }
 
 .feedback-error {

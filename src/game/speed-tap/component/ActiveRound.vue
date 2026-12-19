@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {ref} from 'vue'
 import {useSpeedTapLocale} from '../locale'
-import ProgressRing from './ProgressRing.vue'
+import Progress from './Progress.vue'
 import TapTarget from './TapTarget.vue'
 
 defineProps<{
@@ -9,7 +9,7 @@ defineProps<{
 	score: number
 	progress: number
 	isUnlimited: boolean
-	showProgressRing: boolean
+	showProgress: boolean
 	allowScreenWideTap: boolean
 	activePointerCount: number
 	roundDurationSeconds: number
@@ -44,7 +44,7 @@ defineExpose({
 		<div class="round-score">{{ score }}</div>
 
 		<div class="target-arena">
-			<ProgressRing v-if="showProgressRing && !isUnlimited" :progress="progress"/>
+			<Progress v-if="showProgress && !isUnlimited" :progress="progress"/>
 			<TapTarget
 				ref="tapTargetReference"
 				:is-pressed="activePointerCount > 0"

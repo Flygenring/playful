@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import {useSpeedTapLocale} from '../locale'
 import type {MilestoneRank} from '../types'
-import RhythmSparkline from './RhythmSparkline.vue'
 
 defineProps<{
 	score: number
 	isSuperFastPace: boolean
 	isNewRecord: boolean
 	showMilestoneRanks: boolean
-	showRhythmGraph: boolean
 	rank: MilestoneRank
-	tapBuckets: ReadonlyArray<number>
 	roundDurationSeconds: number
 }>()
 
@@ -37,12 +34,6 @@ const {copy} = useSpeedTapLocale()
 			<div class="rank-detail">{{ rank.detail }}</div>
 		</div>
 
-		<RhythmSparkline
-			v-if="showRhythmGraph"
-			:buckets="tapBuckets"
-			:playtime-seconds="roundDurationSeconds"
-			:total-score="score"
-		/>
 		<button type="button" class="replay-action" @click="emit('playAgain')">
 			{{ copy.play.tryAgainAction }}
 

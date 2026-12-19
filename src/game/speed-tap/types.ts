@@ -5,7 +5,6 @@ export interface SpeedTapPreferences {
 	showCountdown: boolean
 	showProgressRing: boolean
 	allowScreenWideTap: boolean
-	showRhythmGraph: boolean
 	showMilestoneRanks: boolean
 	showConfetti: boolean
 }

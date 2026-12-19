@@ -23,10 +23,6 @@ export const SPEED_TAP_DANISH: SpeedTapLocale = {
 			title: 'Tryk på hele skærmen',
 			description: 'Tæl tryk overalt i spilleområdet, ikke kun i cirklen',
 		},
-		rhythmGraph: {
-			title: 'Tryk pr. sekund og rytmegraf',
-			description: 'Vis gennemsnitsfart, hurtigste spurt og rytmelinje',
-		},
 		scoringTiers: {
 			title: 'Milepælsrækker',
 			description: 'Vis sjove fart-titler på resultatskærmen',
@@ -66,10 +62,6 @@ export const SPEED_TAP_DANISH: SpeedTapLocale = {
 		newRecordBadge: 'Ny rekord!',
 		superFastBadge: 'Orhh, der var fart på!',
 		tryAgainAction: 'Prøv igen',
-		averageSpeedLabel: 'GENNEMSNITSFART',
-		peakBurstLabel: 'HURTIGSTE SPURT',
-		tapsPerSecondUnit: 'tryk/s',
-		sparklineAria: 'Trykrytme over {duration}',
 		recordShatteredTitle: 'DU FIK VILDT MANGE!',
 		recordShatteredDetail: 'Du er den allerbedste.',
 	},

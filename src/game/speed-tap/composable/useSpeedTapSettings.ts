@@ -24,9 +24,6 @@ function loadStoredPreferences(): SpeedTapPreferences {
 			allowScreenWideTap: Boolean(
 				parsed.allowScreenWideTap ?? DEFAULT_SPEED_TAP_PREFERENCES.allowScreenWideTap,
 			),
-			showRhythmGraph: Boolean(
-				parsed.showRhythmGraph ?? DEFAULT_SPEED_TAP_PREFERENCES.showRhythmGraph,
-			),
 			showMilestoneRanks: Boolean(
 				parsed.showMilestoneRanks ?? DEFAULT_SPEED_TAP_PREFERENCES.showMilestoneRanks,
 			),

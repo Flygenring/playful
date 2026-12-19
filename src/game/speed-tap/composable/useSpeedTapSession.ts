@@ -7,7 +7,6 @@ import {
 	COUNTDOWN_STEP_SECONDS,
 	EXPRESS_TIER_MINIMUM_SCORE,
 	MINIMUM_RECORDED_ROUND_SECONDS,
-	SPARKLINE_BUCKET_SECONDS,
 	STAR_TARGET_SCORE,
 	STEADY_TIER_MINIMUM_SCORE,
 	STORAGE_KEY_SPEED_TAP_HIGH_SCORE_PREFIX,
@@ -42,7 +41,6 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 	const countdownValue = ref(COUNTDOWN_START_VALUE)
 	const countdownStepElapsed = ref(0)
 	const isNewRecord = ref(false)
-	const tapBuckets = ref<Array<number>>(Array.of(0))
 
 	function loadHighScore(): void {
 		try {
@@ -104,14 +102,6 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 		return copy.value.ranks.cloud
 	})
 
-	function createInitialBuckets(): Array<number> {
-		if(isUnlimited.value) {
-			return Array.of(0)
-		}
-		const bucketCount = Math.max(2, Math.ceil(roundDurationSeconds.value / SPARKLINE_BUCKET_SECONDS))
-		return Array.from({length: bucketCount}, () => 0)
-	}
-
 	const {startLoop, stopLoop} = useGameLoop({
 		isExternallyPaused: isCooldownActive,
 		onFrame: (deltaSeconds) => {
@@ -135,18 +125,12 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 			}
 
 			elapsedSeconds.value += deltaSeconds
-			if(isUnlimited.value) {
-				const currentBucketIndex = Math.floor(elapsedSeconds.value / SPARKLINE_BUCKET_SECONDS)
-				while(tapBuckets.value.length <= currentBucketIndex) {
-					tapBuckets.value.push(0)
-				}
-			} else {
-				remainingSeconds.value = Math.max(0, roundDurationSeconds.value - elapsedSeconds.value)
-				if(remainingSeconds.value <= 0) {
-					finishRound()
-				}
+
+			remainingSeconds.value = Math.max(0, roundDurationSeconds.value - elapsedSeconds.value)
+			if(remainingSeconds.value <= 0) {
+				finishRound()
 			}
-		},
+		}
 	})
 
 	function beginActivePlay(): void {
@@ -162,7 +146,6 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 		elapsedSeconds.value = 0
 		countdownStepElapsed.value = 0
 		isNewRecord.value = false
-		tapBuckets.value = createInitialBuckets()
 
 		if(preferences.showCountdown) {
 			countdownValue.value = COUNTDOWN_START_VALUE
@@ -186,19 +169,6 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 			return
 		}
 		score.value += 1
-
-		const bucketIndex = Math.floor(Math.max(0, elapsedSeconds.value) / SPARKLINE_BUCKET_SECONDS)
-		if(isUnlimited.value) {
-			while(tapBuckets.value.length <= bucketIndex) {
-				tapBuckets.value.push(0)
-			}
-			const currentCount = tapBuckets.value.at(bucketIndex) ?? 0
-			tapBuckets.value[bucketIndex] = currentCount + 1
-		} else {
-			const clampedIndex = Math.min(tapBuckets.value.length - 1, bucketIndex)
-			const currentCount = tapBuckets.value.at(clampedIndex) ?? 0
-			tapBuckets.value[clampedIndex] = currentCount + 1
-		}
 
 		playRisingPop(score.value)
 		callbacks.onTapBurst(clientX, clientY)
@@ -232,7 +202,6 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 		highScore,
 		countdownValue,
 		isNewRecord,
-		tapBuckets,
 		isUnlimited,
 		actualRoundSeconds,
 		formattedClock,

@@ -175,8 +175,6 @@ function closeRoundOptions(): void {
 					:round-duration-seconds="session.actualRoundSeconds.value"
 					:score="session.score.value"
 					:show-progress-ring="preferences.showProgressRing"
-					:show-rhythm-graph="preferences.showRhythmGraph"
-					:tap-buckets="session.tapBuckets.value"
 					@target-press-start="registerTargetPointerDown"
 					@target-press-end="releaseActivePointer"
 					@finish-round="completeCurrentRound"
@@ -190,8 +188,6 @@ function closeRoundOptions(): void {
 					:round-duration-seconds="session.actualRoundSeconds.value"
 					:score="session.score.value"
 					:show-milestone-ranks="preferences.showMilestoneRanks"
-					:show-rhythm-graph="preferences.showRhythmGraph"
-					:tap-buckets="session.tapBuckets.value"
 					@play-again="beginNewRound"
 				/>
 			</div>

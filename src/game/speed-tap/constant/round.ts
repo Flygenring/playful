@@ -10,13 +10,6 @@ export const MINIMUM_RECORDED_ROUND_SECONDS = 0.1
 export const COUNTDOWN_START_VALUE = 3
 export const COUNTDOWN_STEP_SECONDS = 0.65
 
-export const SPARKLINE_BUCKET_SECONDS = 0.5
-export const SPARKLINE_LIVE_WINDOW_SECONDS = 30
-export const SPARKLINE_VIEWBOX_WIDTH = 340
-export const SPARKLINE_VIEWBOX_HEIGHT = 52
-export const SPARKLINE_PADDING_X = 6
-export const SPARKLINE_PADDING_Y = 6
-
 export const PROGRESS_RING_RADIUS = 124
 export const PROGRESS_RING_CENTER = 130
 export const PROGRESS_RING_VIEWBOX_SIZE = 260
@@ -31,7 +24,6 @@ export const DEFAULT_SPEED_TAP_PREFERENCES: SpeedTapPreferences = {
 	showCountdown: true,
 	showProgressRing: true,
 	allowScreenWideTap: true,
-	showRhythmGraph: true,
 	showMilestoneRanks: true,
 	showConfetti: true,
 }

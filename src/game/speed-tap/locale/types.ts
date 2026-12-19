@@ -21,7 +21,6 @@ export interface SpeedTapLocale extends GameLocaleEntry {
 		countdown: SpeedTapSettingCopy
 		progress: SpeedTapSettingCopy
 		tapTarget: SpeedTapSettingCopy
-		rhythmGraph: SpeedTapSettingCopy
 		scoringTiers: SpeedTapSettingCopy
 		confetti: SpeedTapSettingCopy
 	}
@@ -46,10 +45,6 @@ export interface SpeedTapLocale extends GameLocaleEntry {
 		newRecordBadge: string
 		superFastBadge: string
 		tryAgainAction: string
-		averageSpeedLabel: string
-		peakBurstLabel: string
-		tapsPerSecondUnit: string
-		sparklineAria: string
 		recordShatteredTitle: string
 		recordShatteredDetail: string
 	}

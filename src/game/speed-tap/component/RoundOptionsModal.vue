@@ -114,18 +114,6 @@ onUnmounted(() => {
 				<label class="option-row">
 					<span class="option-copy">
 						<span class="option-heading">
-							{{ copy.settings.rhythmGraph.title }}
-						</span>
-						<span class="option-detail">
-							{{ copy.settings.rhythmGraph.description }}
-						</span>
-					</span>
-					<input v-model="preferences.showRhythmGraph" type="checkbox" class="option-checkbox"/>
-				</label>
-
-				<label class="option-row">
-					<span class="option-copy">
-						<span class="option-heading">
 							{{ copy.settings.scoringTiers.title }}
 						</span>
 						<span class="option-detail">

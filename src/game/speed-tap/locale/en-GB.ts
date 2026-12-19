@@ -23,10 +23,6 @@ export const SPEED_TAP_ENGLISH_BRITISH: SpeedTapLocale = {
 			title: 'Screen-Wide Tap Zone',
 			description: 'Count taps anywhere in the play area, not just the circle',
 		},
-		rhythmGraph: {
-			title: 'Taps Per Second & Rhythm Graph',
-			description: 'Show average speed, peak burst, and rhythm line',
-		},
 		scoringTiers: {
 			title: 'Milestone Ranks',
 			description: 'Show fun speed ranks on the results screen',
@@ -66,10 +62,6 @@ export const SPEED_TAP_ENGLISH_BRITISH: SpeedTapLocale = {
 		newRecordBadge: 'New Record!',
 		superFastBadge: 'Lightning Fingers!',
 		tryAgainAction: 'Play Again',
-		averageSpeedLabel: 'AVERAGE SPEED',
-		peakBurstLabel: 'PEAK BURST',
-		tapsPerSecondUnit: 'taps/s',
-		sparklineAria: 'Tapping speed rhythm over {duration}',
 		recordShatteredTitle: 'You SHATTERED the star target!',
 		recordShatteredDetail: 'Supernova tapping speed!',
 	},

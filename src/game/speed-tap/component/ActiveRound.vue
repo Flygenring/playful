@@ -2,7 +2,6 @@
 import {ref} from 'vue'
 import {useSpeedTapLocale} from '../locale'
 import ProgressRing from './ProgressRing.vue'
-import RhythmSparkline from './RhythmSparkline.vue'
 import TapTarget from './TapTarget.vue'
 
 defineProps<{
@@ -11,10 +10,8 @@ defineProps<{
 	progress: number
 	isUnlimited: boolean
 	showProgressRing: boolean
-	showRhythmGraph: boolean
 	allowScreenWideTap: boolean
 	activePointerCount: number
-	tapBuckets: ReadonlyArray<number>
 	roundDurationSeconds: number
 }>()
 
@@ -56,14 +53,6 @@ defineExpose({
 				@press-end="emit('targetPressEnd', $event)"
 			/>
 		</div>
-
-		<RhythmSparkline
-			v-if="isUnlimited && showRhythmGraph"
-			:buckets="tapBuckets"
-			:is-live="true"
-			:playtime-seconds="roundDurationSeconds"
-			:total-score="score"
-		/>
 
 		<button
 			v-if="isUnlimited"

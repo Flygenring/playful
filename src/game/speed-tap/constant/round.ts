@@ -23,7 +23,7 @@ export const DEFAULT_SPEED_TAP_PREFERENCES: SpeedTapPreferences = {
 	durationSeconds: DEFAULT_ROUND_DURATION_SECONDS,
 	showCountdown: true,
 	showProgressRing: true,
-	allowScreenWideTap: true,
+	allowScreenWideTap: false,
 	showMilestoneRanks: true,
 	showConfetti: true,
 }

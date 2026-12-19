@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import {onMounted, onUnmounted} from 'vue'
-import {useLocale} from '@/composables/useLocale'
 import {useSpeedTapSettings} from '../composables/useSpeedTapSettings'
 import {ROUND_DURATION_CHOICES_SECONDS} from '../constants/round'
+import {useSpeedTapLocale} from '../locales'
 
 const emit = defineEmits<{
 	closed: []
 }>()
 
-const {messages, formatText} = useLocale()
+const {copy, formatText} = useSpeedTapLocale()
 const {preferences, resetPreferences} = useSpeedTapSettings()
 
 function selectDuration(seconds: number): void {
@@ -35,16 +35,16 @@ onUnmounted(() => {
 		class="options-overlay"
 		role="dialog"
 		aria-modal="true"
-		:aria-label="messages.games.speedTapContent.roundOptionsTitle"
+		:aria-label="copy.settings.roundOptionsTitle"
 		@click.self="emit('closed')"
 	>
 		<div class="options-card">
 			<header class="options-header">
-				<h2 class="options-title">{{ messages.games.speedTapContent.roundOptionsTitle }}</h2>
+				<h2 class="options-title">{{ copy.settings.roundOptionsTitle }}</h2>
 				<button
 					type="button"
 					class="dismiss-action"
-					:aria-label="messages.games.speedTapContent.closeOptionsAria"
+					:aria-label="copy.settings.closeOptionsAria"
 					@click="emit('closed')"
 				>
 					✕
@@ -54,9 +54,9 @@ onUnmounted(() => {
 			<div class="options-list">
 				<div class="option-block">
 					<div class="option-copy">
-						<span class="option-heading">{{ messages.games.speedTapContent.durationTitle }}</span>
+						<span class="option-heading">{{ copy.settings.duration.title }}</span>
 						<span class="option-detail">
-							{{ messages.games.speedTapContent.durationDescription }}
+							{{ copy.settings.duration.description }}
 						</span>
 					</div>
 					<div class="duration-pills" role="radiogroup">
@@ -72,8 +72,8 @@ onUnmounted(() => {
 						>
 							{{
 								choice > 0
-									? formatText(messages.games.speedTapContent.secondsSuffix, {seconds: choice})
-									: messages.games.speedTapContent.unlimitedOption
+									? formatText(copy.play.secondsSuffix, {seconds: choice})
+									: copy.play.unlimitedOption
 							}}
 						</button>
 					</div>
@@ -81,9 +81,9 @@ onUnmounted(() => {
 
 				<label class="option-row">
 					<span class="option-copy">
-						<span class="option-heading">{{ messages.games.speedTapContent.countdownTitle }}</span>
+						<span class="option-heading">{{ copy.settings.countdown.title }}</span>
 						<span class="option-detail">
-							{{ messages.games.speedTapContent.countdownDescription }}
+							{{ copy.settings.countdown.description }}
 						</span>
 					</span>
 					<input v-model="preferences.showCountdown" type="checkbox" class="option-checkbox"/>
@@ -92,10 +92,10 @@ onUnmounted(() => {
 				<label class="option-row">
 					<span class="option-copy">
 						<span class="option-heading">
-							{{ messages.games.speedTapContent.progressRingTitle }}
+							{{ copy.settings.progress.title }}
 						</span>
 						<span class="option-detail">
-							{{ messages.games.speedTapContent.progressRingDescription }}
+							{{ copy.settings.progress.description }}
 						</span>
 					</span>
 					<input v-model="preferences.showProgressRing" type="checkbox" class="option-checkbox"/>
@@ -103,9 +103,9 @@ onUnmounted(() => {
 
 				<label class="option-row">
 					<span class="option-copy">
-						<span class="option-heading">{{ messages.games.speedTapContent.screenWideTitle }}</span>
+						<span class="option-heading">{{ copy.settings.tapTarget.title }}</span>
 						<span class="option-detail">
-							{{ messages.games.speedTapContent.screenWideDescription }}
+							{{ copy.settings.tapTarget.description }}
 						</span>
 					</span>
 					<input v-model="preferences.allowScreenWideTap" type="checkbox" class="option-checkbox"/>
@@ -114,10 +114,10 @@ onUnmounted(() => {
 				<label class="option-row">
 					<span class="option-copy">
 						<span class="option-heading">
-							{{ messages.games.speedTapContent.rhythmGraphTitle }}
+							{{ copy.settings.rhythmGraph.title }}
 						</span>
 						<span class="option-detail">
-							{{ messages.games.speedTapContent.rhythmGraphDescription }}
+							{{ copy.settings.rhythmGraph.description }}
 						</span>
 					</span>
 					<input v-model="preferences.showRhythmGraph" type="checkbox" class="option-checkbox"/>
@@ -126,10 +126,10 @@ onUnmounted(() => {
 				<label class="option-row">
 					<span class="option-copy">
 						<span class="option-heading">
-							{{ messages.games.speedTapContent.scoringTiersTitle }}
+							{{ copy.settings.scoringTiers.title }}
 						</span>
 						<span class="option-detail">
-							{{ messages.games.speedTapContent.scoringTiersDescription }}
+							{{ copy.settings.scoringTiers.description }}
 						</span>
 					</span>
 					<input v-model="preferences.showMilestoneRanks" type="checkbox" class="option-checkbox"/>
@@ -137,9 +137,9 @@ onUnmounted(() => {
 
 				<label class="option-row">
 					<span class="option-copy">
-						<span class="option-heading">{{ messages.games.speedTapContent.confettiTitle }}</span>
+						<span class="option-heading">{{ copy.settings.confetti.title }}</span>
 						<span class="option-detail">
-							{{ messages.games.speedTapContent.confettiDescription }}
+							{{ copy.settings.confetti.description }}
 						</span>
 					</span>
 					<input v-model="preferences.showConfetti" type="checkbox" class="option-checkbox"/>
@@ -148,10 +148,10 @@ onUnmounted(() => {
 
 			<footer class="options-footer">
 				<button type="button" class="reset-action" @click="resetPreferences">
-					{{ messages.games.speedTapContent.resetDefaults }}
+					{{ copy.settings.resetDefaults }}
 				</button>
 				<button type="button" class="confirm-action" @click="emit('closed')">
-					{{ messages.games.speedTapContent.done }}
+					{{ copy.play.done }}
 				</button>
 			</footer>
 		</div>

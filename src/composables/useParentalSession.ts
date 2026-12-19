@@ -1,17 +1,31 @@
 import {computed, reactive, ref, watch} from 'vue'
-import {DEFAULT_PARENTAL_SETTINGS, STORAGE_KEY_PARENTAL_SETTINGS, STORAGE_KEY_SESSION_STATE,} from '@/constants/defaultSettings'
+import {
+	DEFAULT_PARENTAL_SETTINGS,
+	detectBrowserLocale,
+	STORAGE_KEY_PARENTAL_SETTINGS,
+	STORAGE_KEY_SESSION_STATE,
+	SUPPORTED_LOCALES,
+} from '@/constants/defaultSettings'
 import {SESSION_CAUTION_THRESHOLD_SECONDS, SESSION_WARNING_THRESHOLD_SECONDS} from '@/constants/interface'
 import {MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_MINUTE} from '@/constants/time'
+import type {SupportedLocale} from '@/types/locale'
 import type {ParentalSettings, PersistedSessionState} from '@/types/parental'
 
 function loadSettingsFromStorage(): ParentalSettings {
+	const detectedLocale = detectBrowserLocale()
 	try {
 		const rawValue = localStorage.getItem(STORAGE_KEY_PARENTAL_SETTINGS)
 		if(!rawValue) {
-			return {...DEFAULT_PARENTAL_SETTINGS}
+			return {...DEFAULT_PARENTAL_SETTINGS, locale: detectedLocale}
 		}
+
 		const parsed = JSON.parse(rawValue) as Partial<ParentalSettings>
+		const storedLocale = SUPPORTED_LOCALES.includes(parsed.locale as SupportedLocale)
+			? (parsed.locale as SupportedLocale)
+			: detectedLocale
+
 		return {
+			locale: storedLocale,
 			isMuted: Boolean(parsed.isMuted ?? DEFAULT_PARENTAL_SETTINGS.isMuted),
 			reducedMotion: Boolean(parsed.reducedMotion ?? DEFAULT_PARENTAL_SETTINGS.reducedMotion),
 			sessionLimitMinutes:
@@ -28,7 +42,7 @@ function loadSettingsFromStorage(): ParentalSettings {
 			),
 		}
 	} catch {
-		return {...DEFAULT_PARENTAL_SETTINGS}
+		return {...DEFAULT_PARENTAL_SETTINGS, locale: detectedLocale}
 	}
 }
 
@@ -58,6 +72,10 @@ function loadSessionStateFromStorage(): void {
 loadSessionStateFromStorage()
 
 function persistSettings(): void {
+	if(typeof document !== 'undefined') {
+		document.documentElement.lang = parentalSettings.locale
+	}
+
 	try {
 		localStorage.setItem(STORAGE_KEY_PARENTAL_SETTINGS, JSON.stringify(parentalSettings))
 	} catch {

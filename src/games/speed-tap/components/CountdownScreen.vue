@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import {useLocale} from '@/composables/useLocale'
+import {useSpeedTapLocale} from '../locales'
 
 defineProps<{
 	countdownValue: number
 }>()
 
-const {messages} = useLocale()
+const {copy} = useSpeedTapLocale()
 </script>
 
 <template>
 	<div class="stage-panel">
-		<p class="ready-prompt">{{ messages.games.speedTapContent.countdownPrompt }}</p>
+		<p class="ready-prompt">{{ copy.play.countdownPrompt }}</p>
 		<div :key="countdownValue" class="countdown-digit">
 			{{ countdownValue }}
 		</div>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {ref} from 'vue'
-import {useLocale} from '@/composables/useLocale'
+import {useSpeedTapLocale} from '../locales'
 import ProgressRing from './ProgressRing.vue'
 import RhythmSparkline from './RhythmSparkline.vue'
 import TapTarget from './TapTarget.vue'
@@ -24,7 +24,7 @@ const emit = defineEmits<{
 	finishRound: []
 }>()
 
-const {messages} = useLocale()
+const {copy} = useSpeedTapLocale()
 const tapTargetReference = ref<InstanceType<typeof TapTarget> | null>(null)
 
 function getTargetCenter(): {x: number; y: number} | null {
@@ -51,7 +51,7 @@ defineExpose({
 			<TapTarget
 				ref="tapTargetReference"
 				:is-pressed="activePointerCount > 0"
-				:prompt-text="messages.games.speedTapContent.tapAction"
+				:prompt-text="copy.play.tapAction"
 				@press-start="emit('targetPressStart', $event)"
 				@press-end="emit('targetPressEnd', $event)"
 			/>
@@ -72,11 +72,11 @@ defineExpose({
 			@click="emit('finishRound')"
 			@pointerdown.stop
 		>
-			{{ messages.games.speedTapContent.finishRound }}
+			{{ copy.play.finishRound }}
 		</button>
 
 		<p v-if="allowScreenWideTap" class="wide-tap-hint">
-			{{ messages.games.speedTapContent.screenWideHint }}
+			{{ copy.play.screenWideHint }}
 		</p>
 	</div>
 </template>

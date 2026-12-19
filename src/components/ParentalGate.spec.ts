@@ -1,5 +1,6 @@
 import {mount} from '@vue/test-utils'
-import {describe, expect, it} from 'vitest'
+import {beforeEach, describe, expect, it} from 'vitest'
+import {useParentalSession} from '@/composables/useParentalSession'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locales/en-GB'
 import ParentalGate from './ParentalGate.vue'
 
@@ -17,7 +18,11 @@ function solveRenderedPrompt(promptText: string): number {
 }
 
 describe('ParentalGate', () => {
-	it('emits unlocked when the challenge challenge is answered correctly', async() => {
+	beforeEach(() => {
+		useParentalSession().settings.locale = 'en-GB'
+	})
+
+	it('emits unlocked when the challenge is answered correctly', async() => {
 		const wrapper = mount(ParentalGate)
 		const promptLabel = wrapper.find('.challenge-prompt').text()
 		const expectedAnswer = solveRenderedPrompt(promptLabel)

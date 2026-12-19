@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {useLocale} from '@/composables/useLocale'
+import {useSpeedTapLocale} from '../locales'
 import type {MilestoneRank} from '../types'
 import RhythmSparkline from './RhythmSparkline.vue'
 
@@ -18,16 +18,16 @@ const emit = defineEmits<{
 	playAgain: []
 }>()
 
-const {messages} = useLocale()
+const {copy} = useSpeedTapLocale()
 </script>
 
 <template>
 	<div class="stage-panel">
 		<div v-if="isSuperFastPace" class="status-pill is-super-fast">
-			{{ messages.games.speedTapContent.superFastBadge }}
+			{{ copy.play.superFastBadge }}
 		</div>
 		<div v-else-if="isNewRecord" class="status-pill">
-			{{ messages.games.speedTapContent.newRecordBadge }}
+			{{ copy.play.newRecordBadge }}
 		</div>
 
 		<div class="final-score">{{ score }}</div>
@@ -44,7 +44,7 @@ const {messages} = useLocale()
 			:total-score="score"
 		/>
 		<button type="button" class="replay-action" @click="emit('playAgain')">
-			{{ messages.games.speedTapContent.tryAgainAction }}
+			{{ copy.play.tryAgainAction }}
 
 		</button>
 	</div>

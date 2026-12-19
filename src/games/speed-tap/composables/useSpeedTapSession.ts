@@ -1,6 +1,5 @@
 import {computed, ref, watch} from 'vue'
 import {useGameLoop} from '@/composables/useGameLoop'
-import {useLocale} from '@/composables/useLocale'
 import {useParentalSession} from '@/composables/useParentalSession'
 import {useSoundEffects} from '@/composables/useSoundEffects'
 import {
@@ -14,6 +13,7 @@ import {
 	STORAGE_KEY_SPEED_TAP_HIGH_SCORE_PREFIX,
 	SUPER_FAST_TAPS_PER_SECOND_THRESHOLD,
 } from '../constants/round'
+import {useSpeedTapLocale} from '../locales'
 import type {MilestoneRank, RoundPhase} from '../types'
 import {useSpeedTapSettings} from './useSpeedTapSettings'
 
@@ -24,7 +24,7 @@ export interface SpeedTapCallbacks {
 
 export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 	const {preferences} = useSpeedTapSettings()
-	const {messages} = useLocale()
+	const {copy} = useSpeedTapLocale()
 	const {isCooldownActive} = useParentalSession()
 	const {playRisingPop, playCountdownTone, playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
@@ -89,20 +89,19 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 	)
 
 	const milestoneRank = computed<MilestoneRank>(() => {
-		const copy = messages.value.games.speedTapContent
 		if(score.value >= STAR_TARGET_SCORE) {
 			return {
-				title: copy.recordShatteredTitle,
-				detail: copy.recordShatteredDetail,
+				title: copy.value.play.recordShatteredTitle,
+				detail: copy.value.play.recordShatteredDetail,
 			}
 		}
 		if(score.value >= EXPRESS_TIER_MINIMUM_SCORE) {
-			return copy.ranks.rocket
+			return copy.value.ranks.rocket
 		}
 		if(score.value >= STEADY_TIER_MINIMUM_SCORE) {
-			return copy.ranks.sparkler
+			return copy.value.ranks.sparkler
 		}
-		return copy.ranks.cloud
+		return copy.value.ranks.cloud
 	})
 
 	function createInitialBuckets(): Array<number> {

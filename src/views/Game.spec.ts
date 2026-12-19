@@ -29,6 +29,7 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 		})
 
 		const session = useParentalSession()
+		session.settings.locale = 'en-GB'
 		session.settings.cooldownDurationMinutes = 5
 		session.updateSessionLimitMinutes(2)
 	})

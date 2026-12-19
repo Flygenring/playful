@@ -16,7 +16,7 @@ const props = defineProps<{
 }>()
 
 const router = useRouter()
-const {messages, formatText} = useLocale()
+const {messages, formatText, resolveGameTitle} = useLocale()
 const {
 	remainingPlaySeconds,
 	hasTimeLimit,
@@ -31,12 +31,7 @@ const {playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
 const activeGame = computed(() => findRegisteredGame(props.gameId))
 
-const activeGameTitle = computed<string>(() => {
-	if(!activeGame.value) {
-		return props.gameId
-	}
-	return messages.value.games[activeGame.value.titleKey] ?? activeGame.value.id
-})
+const activeGameTitle = computed<string>(() => resolveGameTitle(activeGame.value?.id ?? props.gameId))
 
 const {startLoop} = useGameLoop({
 	isExternallyPaused: isCooldownActive,

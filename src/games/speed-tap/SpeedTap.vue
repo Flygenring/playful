@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {computed, ref, watch} from 'vue'
 import GameHud from '@/components/GameHud.vue'
-import {useLocale} from '@/composables/useLocale'
 import type {GameStageProps} from '@/types/game'
 import ActiveRound from './components/ActiveRound.vue'
 import ConfettiCanvas from './components/ConfettiCanvas.vue'
@@ -12,10 +11,11 @@ import StartScreen from './components/StartScreen.vue'
 import {useSpeedTapSession} from './composables/useSpeedTapSession'
 import {useSpeedTapSettings} from './composables/useSpeedTapSettings'
 import {SPEED_TAP_PALETTE} from './constants/palette'
+import {useSpeedTapLocale} from './locales'
 
 defineProps<GameStageProps>()
 
-const {messages, formatText} = useLocale()
+const {copy, formatText} = useSpeedTapLocale()
 const {preferences} = useSpeedTapSettings()
 
 const isOptionsModalOpen = ref(false)
@@ -117,7 +117,7 @@ function closeRoundOptions(): void {
 		<template #controls>
 			<div class="best-score-pill" role="status">
 				{{
-					formatText(messages.games.speedTapContent.bestScore, {
+					formatText(copy.play.bestScore, {
 						score: session.highScore.value,
 					})
 				}}
@@ -126,7 +126,7 @@ function closeRoundOptions(): void {
 			<button
 				type="button"
 				class="options-trigger"
-				:aria-label="messages.games.speedTapContent.openOptionsAria"
+				:aria-label="copy.settings.openOptionsAria"
 				@click="openRoundOptions"
 				@pointerdown.stop
 			>

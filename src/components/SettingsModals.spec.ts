@@ -48,7 +48,7 @@ describe('SettingsModalGeneral & SettingsModalParental', () => {
 
 		// Selecting 0 ("No Limit") disables time limit and hides the status badge
 		const selects = wrapper.findAll('select.setting-select')
-		const sessionLimitSelect = selects.at(0)!
+		const sessionLimitSelect = selects.at(1)!
 		await sessionLimitSelect.setValue('0')
 
 		expect(session.hasTimeLimit.value).toBe(false)
@@ -81,5 +81,30 @@ describe('SettingsModalGeneral & SettingsModalParental', () => {
 		window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
 		expect(parentalWrapper.emitted('closed')).toHaveLength(1)
 		parentalWrapper.unmount()
+	})
+})
+
+describe('SettingsModalParental language selector', () => {
+	beforeEach(() => {
+		localStorage.clear()
+		const {settings} = useParentalSession()
+		settings.locale = 'en-GB'
+	})
+
+	it('switches active locale to da-DK and updates parental modal copy immediately', async() => {
+		const wrapper = mount(SettingsModalParental)
+		const {settings} = useParentalSession()
+
+		expect(wrapper.text()).toContain('Grown-Up Settings')
+
+		const selects = wrapper.findAll('select.setting-select')
+		const languageSelect = selects.at(0)
+		expect(languageSelect).toBeDefined()
+
+		await languageSelect?.setValue('da-DK')
+
+		expect(settings.locale).toBe('da-DK')
+		expect(wrapper.text()).toContain('Voksenindstillinger')
+		expect(wrapper.text()).toContain('Lydeffekter')
 	})
 })

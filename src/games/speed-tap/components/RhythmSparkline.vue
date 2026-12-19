@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {computed} from 'vue'
-import {useLocale} from '@/composables/useLocale'
 import {
 	SPARKLINE_BUCKET_SECONDS,
 	SPARKLINE_LIVE_WINDOW_SECONDS,
@@ -9,6 +8,7 @@ import {
 	SPARKLINE_VIEWBOX_HEIGHT,
 	SPARKLINE_VIEWBOX_WIDTH,
 } from '../constants/round'
+import {useSpeedTapLocale} from '../locales'
 
 const LIVE_MAXIMUM_BUCKETS = Math.round(SPARKLINE_LIVE_WINDOW_SECONDS / SPARKLINE_BUCKET_SECONDS)
 
@@ -19,7 +19,7 @@ const props = defineProps<{
 	isLive?: boolean
 }>()
 
-const {messages, formatText} = useLocale()
+const {copy, formatText} = useSpeedTapLocale()
 
 const visibleBuckets = computed<ReadonlyArray<number>>(() => {
 	if(props.isLive && props.buckets.length > LIVE_MAXIMUM_BUCKETS) {
@@ -86,18 +86,18 @@ const polylinePoints = computed(() => {
 	<div class="rhythm-card">
 		<div class="rhythm-metrics">
 			<div class="metric-column">
-				<span class="metric-heading">{{ messages.games.speedTapContent.averageSpeedLabel }}</span>
+				<span class="metric-heading">{{ copy.play.averageSpeedLabel }}</span>
 				<span class="metric-reading">
 					{{ averageTapsPerSecond }}
-					<small>{{ messages.games.speedTapContent.tapsPerSecondUnit }}</small>
+					<small>{{ copy.play.tapsPerSecondUnit }}</small>
 				</span>
 			</div>
 			<div class="metric-divider"/>
 			<div class="metric-column">
-				<span class="metric-heading">{{ messages.games.speedTapContent.peakBurstLabel }}</span>
+				<span class="metric-heading">{{ copy.play.peakBurstLabel }}</span>
 				<span class="metric-reading">
 					{{ peakTapsPerSecond }}
-					<small>{{ messages.games.speedTapContent.tapsPerSecondUnit }}</small>
+					<small>{{ copy.play.tapsPerSecondUnit }}</small>
 				</span>
 			</div>
 		</div>
@@ -107,7 +107,7 @@ const polylinePoints = computed(() => {
 				class="sparkline-graphic"
 				:viewBox="`0 0 ${SPARKLINE_VIEWBOX_WIDTH} ${SPARKLINE_VIEWBOX_HEIGHT}`"
 				:aria-label="
-					formatText(messages.games.speedTapContent.sparklineAria, {duration: endTimeAxis})
+					formatText(copy.play.sparklineAria, {duration: endTimeAxis})
 				"
 			>
 				<polyline

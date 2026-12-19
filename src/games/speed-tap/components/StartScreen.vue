@@ -1,27 +1,27 @@
 <script setup lang="ts">
-import {useLocale} from '@/composables/useLocale'
 import {STAR_TARGET_SCORE} from '../constants/round'
+import {useSpeedTapLocale} from '../locales'
 
 const emit = defineEmits<{
 	start: []
 }>()
 
-const {messages, formatText} = useLocale()
+const {copy, formatText} = useSpeedTapLocale()
 </script>
 
 <template>
 	<div class="stage-panel">
-		<p class="prompt-line">{{ messages.games.speedTapContent.taglinePrimary }}</p>
-		<p class="prompt-line">{{ messages.games.speedTapContent.taglineSecondary }}</p>
+		<p class="prompt-line">{{ copy.play.taglinePrimary }}</p>
+		<p class="prompt-line">{{ copy.play.taglineSecondary }}</p>
 		<p class="target-line">
 			{{
-				formatText(messages.games.speedTapContent.defaultTargetLine, {
+				formatText(copy.play.defaultTargetLine, {
 					target: STAR_TARGET_SCORE,
 				})
 			}}
 		</p>
 		<button type="button" class="start-action" @click="emit('start')">
-			{{ messages.games.speedTapContent.startAction }}
+			{{ copy.play.startAction }}
 		</button>
 	</div>
 </template>

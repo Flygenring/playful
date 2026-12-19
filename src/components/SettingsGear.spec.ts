@@ -1,13 +1,15 @@
 import {mount} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import SettingsGear from '@/components/SettingsGear.vue'
+import {useParentalSession} from '@/composables/useParentalSession'
 import {PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constants/interface'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locales/en-GB'
+import SettingsGear from './SettingsGear.vue'
 
 describe('SettingsGearTrigger', () => {
 	beforeEach(() => {
 		vi.useFakeTimers()
 		localStorage.clear()
+		useParentalSession().settings.locale = 'en-GB'
 	})
 
 	afterEach(() => {
@@ -48,7 +50,7 @@ describe('SettingsGearTrigger', () => {
 
 		// Solve the parental challenge presented in the gate
 		const promptText = wrapper.get('.challenge-prompt').text()
-		const match = promptText.match(/(\d+)\s*([+-])\s*(\d+)/)
+		const match = /(\d+)\s*([+-])\s*(\d+)\?/.exec(promptText)
 		expect(match).not.toBeNull()
 
 		const leftOperand = Number(match?.at(1))

@@ -1,3 +1,5 @@
+import type {SupportedLocale} from './locale'
+
 export interface ParentalChallenge {
 	firstOperand: number
 	secondOperand: number
@@ -6,6 +8,7 @@ export interface ParentalChallenge {
 }
 
 export interface ParentalSettings {
+	locale: SupportedLocale
 	isMuted: boolean
 	reducedMotion: boolean
 	sessionLimitMinutes: number

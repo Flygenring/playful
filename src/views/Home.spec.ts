@@ -112,7 +112,6 @@ describe('Home Lobby Settings Trigger', () => {
 		for(let index = 0; index < addedCount; index += 1) {
 			mutableRegistry.push({
 				id: `extra-game-${index + 1}`,
-				titleKey: 'speedTap',
 				accentColor: '#38bdf8',
 				borderColor: '#0369a1',
 				iconShape: 'star',

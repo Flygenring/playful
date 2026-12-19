@@ -6,7 +6,7 @@ import {SECONDS_PER_MINUTE} from '@/constants/time.ts'
 import CooldownOverlay from './CooldownOverlay.vue'
 
 function solveRenderedPrompt(promptText: string): number {
-	const match = /What is (\d+) ([+-]) (\d+)\?/.exec(promptText)
+	const match = /(\d+)\s*([+-])\s*(\d+)\?/.exec(promptText)
 	if(!match) {
 		throw new Error(`Unexpected challenge prompt format: ${promptText}`)
 	}
@@ -26,6 +26,7 @@ describe('CooldownOverlay', () => {
 		vi.setSystemTime(new Date('2026-06-01T10:00:00Z'))
 		localStorage.clear()
 		const session = useParentalSession()
+		session.settings.locale = 'en-GB'
 		session.settings.cooldownDurationMinutes = 5
 		session.settings.requireChallengeForCooldownOverride = true
 		session.updateSessionLimitMinutes(1)

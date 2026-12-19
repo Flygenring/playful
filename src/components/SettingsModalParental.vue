@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import {onMounted, onUnmounted} from 'vue'
-import { useLocale } from '@/composables/useLocale'
-import { useParentalSession } from '@/composables/useParentalSession'
+import {useLocale} from '@/composables/useLocale'
+import {useParentalSession} from '@/composables/useParentalSession'
 import {
 	COOLDOWN_DURATION_OPTIONS_MINUTES,
 	SESSION_LIMIT_OPTIONS_MINUTES,
+	SUPPORTED_LOCALES,
 } from '@/constants/defaultSettings'
+import type {SupportedLocale} from '@/types/locale'
 
 const emit = defineEmits<{
 	closed: []
 }>()
 
-const { messages, formatText } = useLocale()
+const {messages, formatText} = useLocale()
 const {
 	settings,
 	remainingPlaySeconds,
@@ -23,6 +25,11 @@ const {
 
 function toggleMuteState(): void {
 	settings.isMuted = !settings.isMuted
+}
+
+function selectLocale(event: Event): void {
+	const target = event.target as HTMLSelectElement
+	settings.locale = target.value as SupportedLocale
 }
 
 function selectSessionLimit(event: Event): void {
@@ -65,6 +72,15 @@ onUnmounted(() => {
 			</header>
 
 			<div class="settings-list">
+				<label class="setting-row">
+					<span class="setting-title">{{ messages.parental.settings.language.title }}</span>
+					<select :value="settings.locale" class="setting-select" @change="selectLocale">
+						<option v-for="localeCode in SUPPORTED_LOCALES" :key="localeCode" :value="localeCode">
+							{{ messages.parental.settings.language.options[localeCode] }}
+						</option>
+					</select>
+				</label>
+
 				<div class="setting-row">
 					<span class="setting-title">{{ messages.parental.settings.soundEffects.title }}</span>
 					<button type="button" class="toggle-action" :aria-pressed="!settings.isMuted" @click="toggleMuteState">
@@ -77,7 +93,7 @@ onUnmounted(() => {
 						<span class="setting-title">{{ messages.parental.settings.reducedMotion.title }}</span>
 						<span class="setting-description">{{ messages.parental.settings.reducedMotion.description }}</span>
 					</span>
-					<input v-model="settings.reducedMotion" type="checkbox" class="setting-checkbox" />
+					<input v-model="settings.reducedMotion" type="checkbox" class="setting-checkbox"/>
 				</label>
 
 				<label class="setting-row">

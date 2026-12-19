@@ -24,6 +24,13 @@ export const PARENTAL: LocaleDictionary['parental'] = {
 	},
 	settings: {
 		title: 'Grown-Up Settings',
+		language: {
+			title: 'Language',
+			options: {
+				'en-GB': 'English (UK)',
+				'da-DK': 'Dansk',
+			},
+		},
 		requireOverride: 'Require sum to unlock break early',
 		soundEffects: {
 			title: 'Sound Effects',

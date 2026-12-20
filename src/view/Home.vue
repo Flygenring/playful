@@ -374,4 +374,31 @@ onUnmounted(() => {
 	background: #0284c7;
 	transform: scale(1.25);
 }
+
+@media (orientation: portrait), (max-width: 640px) {
+	.lobby-carousel {
+		flex-direction: column;
+		gap: clamp(0.65rem, 2vh, 1.25rem);
+	}
+
+	.carousel-viewport {
+		max-width: 38rem;
+		max-height: 36rem;
+	}
+
+	.game-tiles-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-rows: repeat(3, minmax(0, 1fr));
+	}
+
+	.vertical-scroll-controls {
+		flex-direction: row;
+		gap: clamp(0.85rem, 3vw, 1.5rem);
+	}
+
+	.pagination-dots {
+		flex-direction: row;
+		padding: 0.5rem 0.85rem;
+	}
+}
 </style>

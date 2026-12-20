@@ -256,6 +256,12 @@ function closeRoundOptions(): void {
 	padding: calc(5.5rem + env(safe-area-inset-top, 0rem)) 1.5rem calc(1.5rem + env(safe-area-inset-bottom, 0rem));
 }
 
+@media (orientation: portrait), (max-width: 720px) {
+	.play-arena {
+		padding-top: calc(7.75rem + env(safe-area-inset-top, 0rem));
+	}
+}
+
 .play-arena.is-screen-wide {
 	touch-action: none;
 	cursor: pointer;

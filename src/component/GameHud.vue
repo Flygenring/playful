@@ -333,4 +333,32 @@ onMounted(() => {
 	display: grid;
 	place-items: center;
 }
+
+@media (orientation: portrait), (max-width: 720px) {
+	.hud {
+		align-items: flex-start;
+		gap: 0.45rem;
+	}
+
+	.hud-center {
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: center;
+		gap: 0.5rem;
+	}
+
+	.exit-trigger {
+		width: clamp(4.5rem, 15vw, 6.25rem);
+		height: clamp(3.35rem, 8vh, 4.75rem);
+	}
+
+	.title-plaque {
+		padding: 0.45rem 1.25rem;
+		transform: none;
+	}
+
+	.playtime-badge {
+		min-width: 4.5rem;
+		padding: 0.45rem 0.85rem;
+	}
+}
 </style>

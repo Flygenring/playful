@@ -1,4 +1,5 @@
 export type SupportedLocale = 'en-GB' | 'da-DK'
+import type {BackdropThemePreference} from './graphics'
 
 export interface GameLocaleEntry {
 	title: string
@@ -99,6 +100,10 @@ export interface LocaleDictionary {
 			language: {
 				title: string
 				options: Record<SupportedLocale, string>
+			}
+			backdropTheme: {
+				title: string
+				options: Record<BackdropThemePreference, string>
 			}
 			requireOverride: string
 			soundEffects: {

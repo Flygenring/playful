@@ -53,10 +53,12 @@ function resolveTimeOfDayFromHour(hour: number): TimeOfDay {
 }
 
 const currentHour = ref<number>(new Date().getHours())
-
-const activeBackdropPalette = computed(() =>
-	TIME_OF_DAY_BACKDROP_PALETTES[resolveTimeOfDayFromHour(currentHour.value)],
+const activeTimeOfDay = computed<TimeOfDay>(() =>
+	settings.backdropTheme === 'auto'
+		? resolveTimeOfDayFromHour(currentHour.value)
+		: settings.backdropTheme,
 )
+const activeBackdropPalette = computed(() => TIME_OF_DAY_BACKDROP_PALETTES[activeTimeOfDay.value])
 
 const currentPageIndex = ref(0)
 const scrollDirection = ref<'up' | 'down'>('down')

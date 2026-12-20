@@ -1,5 +1,6 @@
 import {computed, reactive, ref, watch} from 'vue'
 import {
+	BACKDROP_THEME_OPTIONS,
 	DEFAULT_PARENTAL_SETTINGS,
 	detectBrowserLocale,
 	STORAGE_KEY_PARENTAL_SETTINGS,
@@ -9,6 +10,7 @@ import {
 import {SESSION_CAUTION_THRESHOLD_SECONDS, SESSION_WARNING_THRESHOLD_SECONDS} from '@/constant/interface'
 import {MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_MINUTE} from '@/constant/time'
 import {REGISTERED_GAMES} from '@/game/registry'
+import type {BackdropThemePreference} from '@/type/graphics'
 import type {SupportedLocale} from '@/type/locale'
 import type {ParentalSettings, PersistedSessionState} from '@/type/parental'
 
@@ -24,6 +26,11 @@ function loadSettingsFromStorage(): ParentalSettings {
 		const storedLocale = SUPPORTED_LOCALES.includes(parsed.locale as SupportedLocale)
 			? (parsed.locale as SupportedLocale)
 			: detectedLocale
+		const storedBackdropTheme = BACKDROP_THEME_OPTIONS.includes(
+			parsed.backdropTheme as BackdropThemePreference,
+		)
+			? (parsed.backdropTheme as BackdropThemePreference)
+			: DEFAULT_PARENTAL_SETTINGS.backdropTheme
 
 		return {
 			locale: storedLocale,
@@ -31,6 +38,7 @@ function loadSettingsFromStorage(): ParentalSettings {
 				typeof parsed.playerName === 'string'
 					? parsed.playerName.trim()
 					: DEFAULT_PARENTAL_SETTINGS.playerName,
+			backdropTheme: storedBackdropTheme,
 			hiddenGameIds: Array.isArray(parsed.hiddenGameIds)
 				? Array.from(new Set(parsed.hiddenGameIds.filter((value): value is string => typeof value === 'string')))
 				: new Array<string>(),

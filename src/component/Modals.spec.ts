@@ -87,7 +87,7 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 
 		// Selecting 0 ("No Limit") disables time limit and hides the status badge
 		const selects = wrapper.findAll('select.control-select')
-		const sessionLimitSelect = selects.at(1)!
+		const sessionLimitSelect = selects.at(2)!
 		await sessionLimitSelect.setValue('0')
 
 		expect(session.hasTimeLimit.value).toBe(false)

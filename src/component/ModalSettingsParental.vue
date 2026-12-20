@@ -7,12 +7,14 @@ import Toggle from '@/component/control/Toggle.vue'
 import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {
+	BACKDROP_THEME_OPTIONS,
 	COOLDOWN_DURATION_OPTIONS_MINUTES,
 	SESSION_LIMIT_OPTIONS_MINUTES,
 	SUPPORTED_LOCALES,
 } from '@/constant/defaultSettings'
 import {toTitleCase} from '@/engine/textFormat'
 import {resetAllGameScores} from '@/game/registry'
+import type {BackdropThemePreference} from '@/type/graphics'
 import type {SupportedLocale} from '@/type/locale'
 
 const emit = defineEmits<{
@@ -62,6 +64,10 @@ function toggleMuteState(): void {
 
 function formatLocaleOption(localeCode: SupportedLocale): string {
 	return messages.value.parental.settings.language.options[localeCode]
+}
+
+function formatBackdropThemeOption(theme: BackdropThemePreference): string {
+	return messages.value.parental.settings.backdropTheme.options[theme]
 }
 
 function formatSessionLimitOption(minutes: number): string {
@@ -133,6 +139,13 @@ function formatCooldownOption(minutes: number): string {
 				:title="messages.parental.settings.language.title"
 				:options="SUPPORTED_LOCALES"
 				:format-option="formatLocaleOption"
+			/>
+
+			<Select
+				v-model="settings.backdropTheme"
+				:title="messages.parental.settings.backdropTheme.title"
+				:options="BACKDROP_THEME_OPTIONS"
+				:format-option="formatBackdropThemeOption"
 			/>
 
 			<div class="setting-row">

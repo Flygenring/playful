@@ -1,4 +1,5 @@
 import type {SupportedLocale} from './locale'
+import type {BackdropThemePreference} from './graphics'
 
 export interface ParentalChallenge {
 	firstOperand: number
@@ -10,6 +11,7 @@ export interface ParentalChallenge {
 export interface ParentalSettings {
 	locale: SupportedLocale
 	playerName: string
+	backdropTheme: BackdropThemePreference
 	hiddenGameIds: Array<string>
 	isMuted: boolean
 	reducedMotion: boolean

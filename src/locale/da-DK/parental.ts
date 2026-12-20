@@ -37,6 +37,16 @@ export const PARENTAL: LocaleDictionary['parental'] = {
 				'da-DK': 'Dansk',
 			},
 		},
+		backdropTheme: {
+			title: 'Himmel og landskab',
+			options: {
+				auto: 'Automatisk (tid på dagen)',
+				morning: 'Morgen',
+				day: 'Dag',
+				evening: 'Aften',
+				night: 'Nat',
+			},
+		},
 		requireOverride: 'Kræv regnestykke for at afslutte pause tidligt',
 		soundEffects: {
 			title: 'Lydeffekter',

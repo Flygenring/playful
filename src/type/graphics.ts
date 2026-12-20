@@ -9,6 +9,7 @@ export interface BackdropPalette {
 }
 
 export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night'
+export type BackdropThemePreference = 'auto' | TimeOfDay
 
 export interface InterfacePalette {
 	surfacePrimary: string

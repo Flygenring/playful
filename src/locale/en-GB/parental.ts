@@ -37,6 +37,16 @@ export const PARENTAL: LocaleDictionary['parental'] = {
 				'da-DK': 'Dansk',
 			},
 		},
+		backdropTheme: {
+			title: 'Lobby Sky & Scenery',
+			options: {
+				auto: 'Automatic (Time of Day)',
+				morning: 'Morning',
+				day: 'Day',
+				evening: 'Evening',
+				night: 'Night',
+			},
+		},
 		requireOverride: 'Require sum to unlock break early',
 		soundEffects: {
 			title: 'Sound Effects',

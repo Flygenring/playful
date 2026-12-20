@@ -107,7 +107,9 @@ onUnmounted(() => {
 
 <style scoped>
 .cooldown-overlay {
-	font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	font-family: var(--font-family-utility), system-ui;
+	font-size: var(--font-size-utility);
+	letter-spacing: normal;
 	background: rgba(15, 23, 42, 0.84);
 }
 

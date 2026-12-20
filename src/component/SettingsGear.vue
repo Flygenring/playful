@@ -177,8 +177,8 @@ onUnmounted(() => {
 
 .gear-trigger-action {
 	pointer-events: auto;
-	width: clamp(3.85rem, 8vw, 4.75rem);
-	height: clamp(3.85rem, 8vw, 4.75rem);
+	width: clamp(3.55rem, 7.5vw, 4.25rem);
+	height: clamp(3.5rem, 7.25vw, 4rem);
 	padding: 0;
 	border: none;
 	background: transparent;
@@ -200,5 +200,6 @@ onUnmounted(() => {
 	width: 100%;
 	height: 100%;
 	overflow: visible;
+	margin-top: 0.15rem;
 }
 </style>

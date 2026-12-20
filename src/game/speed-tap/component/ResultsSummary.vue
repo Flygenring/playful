@@ -57,9 +57,7 @@ const {copy} = useSpeedTapLocale()
 	border-radius: 999px;
 	background: var(--speed-tap-target-surface);
 	color: var(--speed-tap-target-text);
-	font-size: 0.9rem;
-	font-weight: 900;
-	letter-spacing: 0.05em;
+	font-weight: 700;
 	text-transform: uppercase;
 }
 

@@ -1,9 +1,38 @@
+@font-face {
+	font-family: 'DynaPuff';
+	src: url('@/assets/font/dynapuff.ttf') format('truetype');
+	font-weight: 400 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Atkinson Hyperlegible Next';
+	src: url('@/assets/font/atkinson.ttf') format('truetype');
+	font-weight: 200 800;
+	font-style: normal;
+	font-display: swap;
+}
+
+:root {
+	--font-family-playful: 'DynaPuff', 'Chalkboard SE', 'Comic Sans MS', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
+	--font-family-utility: 'Atkinson Hyperlegible Next', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	--letter-spacing-playful: 0.15em;
+	--font-size-utility: 1.25rem;
+}
+
 *,
 *::before,
 *::after {
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
+}
+
+html {
+	font-family: var(--font-family-playful), fantasy;
+	letter-spacing: var(--letter-spacing-playful);
+	font-size: 125%;
 }
 
 html,
@@ -21,7 +50,7 @@ main {
 	-webkit-user-select: none;
 	-webkit-touch-callout: none;
 	-webkit-tap-highlight-color: transparent;
-	font-family: 'Fredoka', 'Chalkboard SE', 'Comic Sans MS', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
+
 }
 
 button,

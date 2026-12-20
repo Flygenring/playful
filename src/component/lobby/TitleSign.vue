@@ -52,15 +52,16 @@ defineProps<TitleSignProps>()
 			<!-- Sign Title Typography -->
 			<text
 				x="168"
-				y="81"
+				y="85"
 				text-anchor="middle"
 				fill="#ffffff"
 				stroke="#78350f"
 				stroke-width="5"
+				stroke-linejoin="round"
 				paint-order="stroke"
-				font-size="38"
-				font-weight="800"
-				letter-spacing="1.5"
+				font-size="42"
+				font-weight="700"
+				letter-spacing="10"
 			>
 				{{ title }}
 			</text>

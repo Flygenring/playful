@@ -97,7 +97,9 @@ function formatLanguageOption(localeCode: SupportedLocale): string {
 
 <style scoped>
 .help-overlay {
-	font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	font-family: var(--font-family-utility), system-ui;
+	font-size: var(--font-size-utility);
+	letter-spacing: normal;
 }
 
 .help-header {

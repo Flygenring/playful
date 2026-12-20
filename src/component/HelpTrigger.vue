@@ -106,8 +106,8 @@ function closeHelpModal(): void {
 
 .help-trigger-action {
 	pointer-events: auto;
-	width: clamp(3.85rem, 8vw, 4.75rem);
-	height: clamp(3.85rem, 8vw, 4.75rem);
+	width: clamp(3.25rem, 6.75vw, 4rem);
+	height: clamp(3.25rem, 6.75vw, 4rem);
 	padding: 0;
 	border: none;
 	background: transparent;

@@ -10,12 +10,12 @@ const selectedValue = defineModel<Value>({required: true})
 </script>
 
 <template>
-	<label class="setting-row">
-		<span class="setting-copy">
-			<span class="setting-title">{{ title }}</span>
-			<span v-if="description" class="setting-description">{{ description }}</span>
+	<label class="control-row">
+		<span class="control-copy">
+			<span class="control-title">{{ title }}</span>
+			<span v-if="description" class="control-description">{{ description }}</span>
 		</span>
-		<select v-model="selectedValue" class="setting-select">
+		<select v-model="selectedValue" class="control-select">
 			<option v-for="option in options" :key="String(option)" :value="option">
 				{{ formatOption ? formatOption(option) : option }}
 			</option>

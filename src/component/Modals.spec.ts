@@ -82,7 +82,7 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 		expect(session.remainingPlaySeconds.value).toBe(15 * SECONDS_PER_MINUTE)
 
 		// Selecting 0 ("No Limit") disables time limit and hides the status badge
-		const selects = wrapper.findAll('select.setting-select')
+		const selects = wrapper.findAll('select.control-select')
 		const sessionLimitSelect = selects.at(1)!
 		await sessionLimitSelect.setValue('0')
 
@@ -132,7 +132,7 @@ describe('ModalSettingsParental language selector', () => {
 
 		expect(wrapper.text()).toContain('Grown-Up Settings')
 
-		const selects = wrapper.findAll('select.setting-select')
+		const selects = wrapper.findAll('select.control-select')
 		const languageSelect = selects.at(0)
 		expect(languageSelect).toBeDefined()
 

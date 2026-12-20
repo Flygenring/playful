@@ -261,8 +261,7 @@ onMounted(() => {
 	display: block;
 	color: #ffffff;
 	font-size: clamp(1.35rem, 2.8vw, 1.85rem);
-	font-weight: 900;
-	letter-spacing: 0.03em;
+	font-weight: 700;
 	-webkit-text-stroke: 4px var(--hud-title-border);
 	paint-order: stroke fill;
 	text-shadow: 0 3px 0 var(--hud-title-border);

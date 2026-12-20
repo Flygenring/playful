@@ -218,8 +218,7 @@ function closeRoundOptions(): void {
 	border-radius: 999px;
 	background: var(--speed-tap-card-overlay);
 	font-size: 1rem;
-	font-weight: 800;
-	letter-spacing: 0.02em;
+	font-weight: 700;
 }
 
 .options-trigger {

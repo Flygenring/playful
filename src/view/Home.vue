@@ -179,7 +179,7 @@ onUnmounted(() => {
 		<!-- Top Bar: Hanging Sign (Left) & Settings Gear Button (Right) -->
 		<header class="lobby-header">
 			<TitleSign :title="messages.appTitle"/>
-			<div class="lobby-gaction-slot">
+			<div class="lobby-actions-slot">
 				<HelpTrigger/>
 				<SettingsGear/>
 			</div>

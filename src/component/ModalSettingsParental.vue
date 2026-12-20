@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed} from 'vue'
+import {computed, ref} from 'vue'
 import ModalBase from '@/component/ModalBase.vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
 import Select from '@/component/control/Select.vue'
@@ -12,6 +12,7 @@ import {
 	SUPPORTED_LOCALES,
 } from '@/constant/defaultSettings'
 import {toTitleCase} from '@/engine/textFormat'
+import {resetAllGameScores} from '@/game/registry'
 import type {SupportedLocale} from '@/type/locale'
 
 const emit = defineEmits<{
@@ -28,6 +29,8 @@ const {
 	formatDurationSeconds,
 } = useParentalSession()
 
+const haveScoresBeenReset = ref(false)
+
 const trimmedPlayerName = computed(() => settings.playerName.trim())
 const titleCasedPlayerName = computed(() => toTitleCase(settings.playerName))
 
@@ -41,6 +44,11 @@ function applyTitleCaseSuggestion(): void {
 
 function trimStoredPlayerName(): void {
 	settings.playerName = trimmedPlayerName.value
+}
+
+function clearAllSavedScores(): void {
+	resetAllGameScores()
+	haveScoresBeenReset.value = true
 }
 
 function closeSettingsModal(): void {
@@ -162,6 +170,17 @@ function formatCooldownOption(minutes: number): string {
 		</div>
 
 		<footer class="settings-footer">
+			<ActionTrigger
+				variant="secondary"
+				:disabled="haveScoresBeenReset"
+				@activate="clearAllSavedScores"
+			>
+				{{
+					haveScoresBeenReset
+						? messages.parental.settings.scoresResetConfirmation
+						: messages.parental.settings.resetScores
+				}}
+			</ActionTrigger>
 			<ActionTrigger v-if="hasTimeLimit" variant="secondary" @activate="resetPlaytimeSession">
 				{{ messages.parental.settings.resetSession }}
 			</ActionTrigger>

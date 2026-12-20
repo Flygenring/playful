@@ -7,6 +7,7 @@ import {
 	COUNTDOWN_STEP_SECONDS,
 	EXPRESS_TIER_MINIMUM_SCORE,
 	MINIMUM_RECORDED_ROUND_SECONDS,
+	ROUND_DURATION_CHOICES_SECONDS,
 	STAR_TARGET_SCORE,
 	STEADY_TIER_MINIMUM_SCORE,
 	STORAGE_KEY_SPEED_TAP_HIGH_SCORE_PREFIX,
@@ -15,6 +16,16 @@ import {
 import {useSpeedTapLocale} from '../locale'
 import type {MilestoneRank, RoundPhase} from '../types'
 import {useSpeedTapSettings} from './useSpeedTapSettings'
+
+export function resetSpeedTapScores(): void {
+	try {
+		for(const duration of ROUND_DURATION_CHOICES_SECONDS) {
+			localStorage.removeItem(`${STORAGE_KEY_SPEED_TAP_HIGH_SCORE_PREFIX}.${duration}.v1`)
+		}
+	} catch {
+		// Ignore storage access errors in restricted browsing modes
+	}
+}
 
 export interface SpeedTapCallbacks {
 	onTapBurst: (clientX?: number, clientY?: number) => void

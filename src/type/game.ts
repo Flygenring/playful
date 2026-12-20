@@ -5,6 +5,7 @@ export interface RegisteredGame {
 	accentColor: string
 	borderColor: string
 	imageUrl?: string
+	resetScores?: () => void
 	component: () => Promise<{default: Component}>
 }
 

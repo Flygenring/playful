@@ -118,6 +118,8 @@ export interface LocaleDictionary {
 			cooldown: {
 				duration: string
 			}
+			resetScores: string
+			scoresResetConfirmation: string
 			resetSession: string
 			close: string
 		}

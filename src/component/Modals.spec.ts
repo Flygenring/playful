@@ -80,7 +80,9 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 		expect(wrapper.find('.session-status-badge').exists()).toBe(true)
 
 		// Restart playtime timer restores full 15 minutes
-		await wrapper.find('button.action-trigger.variant-secondary').trigger('click')
+		const secondaryActions = wrapper.findAll('button.action-trigger.variant-secondary')
+		const restartTimerAction = secondaryActions.at(1)!
+		await restartTimerAction.trigger('click')
 		expect(session.remainingPlaySeconds.value).toBe(15 * SECONDS_PER_MINUTE)
 
 		// Selecting 0 ("No Limit") disables time limit and hides the status badge
@@ -90,6 +92,22 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 
 		expect(session.hasTimeLimit.value).toBe(false)
 		expect(wrapper.find('.session-status-badge').exists()).toBe(false)
+	})
+
+	it('resets all saved game scores silently from the footer action and disables the button after clearing', async() => {
+		localStorage.setItem('playful.speedTap.highScore.5.v1', '42')
+		localStorage.setItem('playful.speedTap.highScore.30.v1', '120')
+
+		const wrapper = mount(ModalSettingsParental)
+		const resetScoresAction = wrapper.findAll('button.action-trigger.variant-secondary').at(0)!
+
+		expect(resetScoresAction.text()).toBe('Reset Saved Scores')
+		await resetScoresAction.trigger('click')
+
+		expect(localStorage.getItem('playful.speedTap.highScore.5.v1')).toBeNull()
+		expect(localStorage.getItem('playful.speedTap.highScore.30.v1')).toBeNull()
+		expect(resetScoresAction.text()).toBe('Scores Cleared')
+		expect(resetScoresAction.attributes('disabled')).toBeDefined()
 	})
 
 	it('offers a Title Case suggestion when the entered player name differs from Title Case', async() => {

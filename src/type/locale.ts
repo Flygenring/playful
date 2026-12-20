@@ -40,6 +40,8 @@ export interface LocaleDictionary {
 			}
 			games: {
 				heading: string
+				summary: string
+				lobbyToggleAria: string
 			}
 			install: {
 				title: string

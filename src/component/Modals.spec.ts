@@ -49,6 +49,7 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 		session.settings.isMuted = DEFAULT_PARENTAL_SETTINGS.isMuted
 		session.settings.reducedMotion = DEFAULT_PARENTAL_SETTINGS.reducedMotion
 		session.settings.cooldownDurationMinutes = DEFAULT_PARENTAL_SETTINGS.cooldownDurationMinutes
+		session.settings.hiddenGameIds = new Array<string>()
 		session.updateSessionLimitMinutes(15)
 	})
 
@@ -166,6 +167,7 @@ describe('ModalHelp', () => {
 		localStorage.clear()
 		const {settings} = useParentalSession()
 		settings.locale = 'en-GB'
+		settings.hiddenGameIds = new Array<string>()
 	})
 
 	it('switches between About, Help, and Games tabs and previews Danish without mutating parental settings', async() => {
@@ -185,6 +187,11 @@ describe('ModalHelp', () => {
 		expect(wrapper.text()).toContain('Included Games')
 		expect(wrapper.text()).toContain('Speed Tap')
 		expect(wrapper.find('img.game-thumbnail-image').exists()).toBe(true)
+
+		const gameSwitches = wrapper.findAll('button.lobby-visibility-switch')
+		expect(gameSwitches.length).toBeGreaterThan(0)
+		expect(gameSwitches.at(0)?.attributes('aria-checked')).toBe('true')
+		expect(gameSwitches.at(0)?.attributes('disabled')).toBeDefined()
 
 		const localePills = wrapper.findAll('button.locale-pill')
 		await localePills.at(1)?.trigger('click')

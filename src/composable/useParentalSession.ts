@@ -8,6 +8,7 @@ import {
 } from '@/constant/defaultSettings'
 import {SESSION_CAUTION_THRESHOLD_SECONDS, SESSION_WARNING_THRESHOLD_SECONDS} from '@/constant/interface'
 import {MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_MINUTE} from '@/constant/time'
+import {REGISTERED_GAMES} from '@/game/registry'
 import type {SupportedLocale} from '@/type/locale'
 import type {ParentalSettings, PersistedSessionState} from '@/type/parental'
 
@@ -30,6 +31,9 @@ function loadSettingsFromStorage(): ParentalSettings {
 				typeof parsed.playerName === 'string'
 					? parsed.playerName.trim()
 					: DEFAULT_PARENTAL_SETTINGS.playerName,
+			hiddenGameIds: Array.isArray(parsed.hiddenGameIds)
+				? Array.from(new Set(parsed.hiddenGameIds.filter((value): value is string => typeof value === 'string')))
+				: new Array<string>(),
 			isMuted: Boolean(parsed.isMuted ?? DEFAULT_PARENTAL_SETTINGS.isMuted),
 			reducedMotion: Boolean(parsed.reducedMotion ?? DEFAULT_PARENTAL_SETTINGS.reducedMotion),
 			sessionLimitMinutes:
@@ -184,6 +188,25 @@ export function useParentalSession() {
 		resetPlaytimeSession()
 	}
 
+	function isGameVisibleInLobby(gameId: string): boolean {
+		return !parentalSettings.hiddenGameIds.includes(gameId)
+	}
+
+	function toggleGameLobbyVisibility(gameId: string): void {
+		const currentlyHidden = parentalSettings.hiddenGameIds.includes(gameId)
+		if(currentlyHidden) {
+			parentalSettings.hiddenGameIds = parentalSettings.hiddenGameIds.filter((id) => id !== gameId)
+			return
+		}
+
+		const visibleGamesCount = REGISTERED_GAMES.filter((game) => !parentalSettings.hiddenGameIds.includes(game.id),).length
+		if(visibleGamesCount <= 1) {
+			return
+		}
+
+		parentalSettings.hiddenGameIds = Array.from(new Set(parentalSettings.hiddenGameIds.concat(gameId)))
+	}
+
 	return {
 		settings: parentalSettings,
 		remainingPlaySeconds,
@@ -196,6 +219,8 @@ export function useParentalSession() {
 		refreshCooldownClock,
 		resetPlaytimeSession,
 		updateSessionLimitMinutes,
+		isGameVisibleInLobby,
+		toggleGameLobbyVisibility,
 		formatDurationSeconds,
 	}
 }

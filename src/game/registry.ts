@@ -1,5 +1,6 @@
 import {computed} from 'vue'
 import {registerGameLocale, useLocale} from '@/composable/useLocale'
+import {useParentalSession} from '@/composable/useParentalSession'
 import {SPEED_TAP_GAME_ID, SPEED_TAP_LOCALES} from '@/game/speed-tap/locale'
 import type {RegisteredGame} from '@/type/game'
 import type {LobbyGameEntry} from '@/type/lobby'
@@ -29,17 +30,20 @@ export function findRegisteredGame(gameId: string): RegisteredGame | undefined {
 
 export function useGameRegistry() {
 	const {resolveGameTitle, resolveGameDescription} = useLocale()
+	const {isGameVisibleInLobby} = useParentalSession()
 
 	const lobbyGames = computed<Array<LobbyGameEntry>>(() => {
-		return REGISTERED_GAMES.map((game) => ({
-			id: game.id,
-			routeName: game.id,
-			title: resolveGameTitle(game.id),
-			description: resolveGameDescription(game.id),
-			accentColor: game.accentColor,
-			borderColor: game.borderColor,
-			imageUrl: game.imageUrl,
-		}))
+		return REGISTERED_GAMES
+			.filter((game) => isGameVisibleInLobby(game.id))
+			.map((game) => ({
+				id: game.id,
+				routeName: game.id,
+				title: resolveGameTitle(game.id),
+				description: resolveGameDescription(game.id),
+				accentColor: game.accentColor,
+				borderColor: game.borderColor,
+				imageUrl: game.imageUrl,
+			}))
 	})
 
 	return {

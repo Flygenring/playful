@@ -3,6 +3,7 @@ import {computed, ref} from 'vue'
 import ModalBase from '@/component/ModalBase.vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
 import {useLocale} from '@/composable/useLocale'
+import {useParentalSession} from '@/composable/useParentalSession'
 import {SUPPORTED_LOCALES} from '@/constant/defaultSettings'
 import {REGISTERED_GAMES} from '@/game/registry'
 import {DANISH_DICTIONARY} from '@/locale/da-DK'
@@ -17,7 +18,8 @@ const emit = defineEmits<{
 	closed: []
 }>()
 
-const {activeLocale, resolveGameTitle, resolveGameDescription} = useLocale()
+const {activeLocale, formatText, resolveGameTitle, resolveGameDescription} = useLocale()
+const {isGameVisibleInLobby, toggleGameLobbyVisibility} = useParentalSession()
 
 /**
  * Local preview locale so users can read the guide in another language
@@ -33,15 +35,24 @@ const previewDictionary = computed<LocaleDictionary>(() =>
 
 const helpCopy = computed(() => previewDictionary.value.views.help)
 
+const visibleGameCount = computed(
+	() => REGISTERED_GAMES.filter((game) => isGameVisibleInLobby(game.id)).length,
+)
+
 const gameSummaries = computed(() =>
-	REGISTERED_GAMES.map((game) => ({
-		id: game.id,
-		title: resolveGameTitle(game.id, previewLocale.value),
-		description: resolveGameDescription(game.id, previewLocale.value),
-		imageUrl: game.imageUrl,
-		accentColor: game.accentColor,
-		borderColor: game.borderColor,
-	})),
+	REGISTERED_GAMES.map((game) => {
+		const isVisible = isGameVisibleInLobby(game.id)
+		return {
+			id: game.id,
+			title: resolveGameTitle(game.id, previewLocale.value),
+			description: resolveGameDescription(game.id, previewLocale.value),
+			imageUrl: game.imageUrl,
+			accentColor: game.accentColor,
+			borderColor: game.borderColor,
+			isVisible,
+			isToggleLocked: isVisible && visibleGameCount.value <= 1,
+		}
+	}),
 )
 
 function markThumbnailFailed(gameId: string): void {
@@ -138,8 +149,14 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 
 			<section v-else class="help-section">
 				<h3 class="section-heading">{{ helpCopy.games.heading }}</h3>
+				<p class="section-summary">{{ helpCopy.games.summary }}</p>
 				<ul class="games-list">
-					<li v-for="game in gameSummaries" :key="game.id" class="game-summary-item">
+					<li
+						v-for="game in gameSummaries"
+						:key="game.id"
+						class="game-summary-item"
+						:class="{'is-hidden-in-lobby': !game.isVisible}"
+					>
 						<div
 							class="game-thumbnail"
 							:style="{'--tile-accent': game.accentColor, '--tile-border': game.borderColor}">
@@ -160,6 +177,19 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 							<strong class="game-summary-title">{{ game.title }}</strong>
 							<span class="game-summary-description">{{ game.description }}</span>
 						</div>
+
+						<button
+							type="button"
+							role="switch"
+							class="lobby-visibility-switch"
+							:aria-checked="game.isVisible"
+							:aria-label="formatText(helpCopy.games.lobbyToggleAria, {title: game.title})"
+							:class="{'is-checked': game.isVisible}"
+							:disabled="game.isToggleLocked"
+							@click="toggleGameLobbyVisibility(game.id)"
+						>
+							<span class="lobby-visibility-thumb"/>
+						</button>
 					</li>
 				</ul>
 			</section>
@@ -336,6 +366,11 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 	border-radius: 0.75rem;
 	background: #ffffff;
 	border: 1px solid #e2e8f0;
+	transition: opacity 150ms ease;
+}
+
+.game-summary-item.is-hidden-in-lobby {
+	opacity: 0.6;
 }
 
 .game-thumbnail {
@@ -367,6 +402,7 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 }
 
 .game-summary-copy {
+	flex: 1;
 	display: flex;
 	flex-direction: column;
 	gap: 0.15rem;
@@ -382,6 +418,47 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 	font-size: 0.86rem;
 	line-height: 1.38;
 	color: #475569;
+}
+
+.lobby-visibility-switch {
+	flex-shrink: 0;
+	position: relative;
+	width: 3.1rem;
+	height: 1.85rem;
+	padding: 0;
+	border: 2px solid #94a3b8;
+	border-radius: 999px;
+	background: #cbd5e1;
+	cursor: pointer;
+	transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.lobby-visibility-switch.is-checked {
+	background: #22c55e;
+	border-color: #15803d;
+}
+
+.lobby-visibility-switch:disabled {
+	background: #e2e8f0;
+	border-color: #cbd5e1;
+	cursor: not-allowed;
+	opacity: 0.7;
+}
+
+.lobby-visibility-thumb {
+	position: absolute;
+	top: 0.15rem;
+	left: 0.18rem;
+	width: 1.3rem;
+	height: 1.3rem;
+	border-radius: 999px;
+	background: #ffffff;
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+	transition: transform 150ms ease;
+}
+
+.lobby-visibility-switch.is-checked .lobby-visibility-thumb {
+	transform: translateX(1.2rem);
 }
 
 .help-footer {

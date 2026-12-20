@@ -10,6 +10,7 @@ export interface ParentalChallenge {
 export interface ParentalSettings {
 	locale: SupportedLocale
 	playerName: string
+	hiddenGameIds: Array<string>
 	isMuted: boolean
 	reducedMotion: boolean
 	sessionLimitMinutes: number

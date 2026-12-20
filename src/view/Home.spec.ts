@@ -1,11 +1,12 @@
 import {defineComponent} from 'vue'
 import {flushPromises, mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {LOBBY_SWIPE_THRESHOLD_PIXELS, LOBBY_TILES_PER_PAGE, PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constant/interface'
-import {REGISTERED_GAMES} from '@/game/registry'
-import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
+import {useParentalSession} from '@/composable/useParentalSession'
 import {createAppRouter} from '@/router'
 import {ROUTE_NAMES} from '@/router/routes'
+import {REGISTERED_GAMES} from '@/game/registry'
+import {LOBBY_SWIPE_THRESHOLD_PIXELS, LOBBY_TILES_PER_PAGE, PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constant/interface'
+import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import '@/view/Game.vue'
 import Home from './Home.vue'
 
@@ -27,6 +28,7 @@ describe('Home Lobby Settings Trigger', () => {
 
 	beforeEach(() => {
 		vi.useFakeTimers()
+		useParentalSession().settings.hiddenGameIds = new Array<string>()
 	})
 
 	afterEach(() => {
@@ -180,5 +182,13 @@ describe('Home Lobby Settings Trigger', () => {
 		await vi.waitFor(() => {
 			expect(wrapper.vm.$route.name).toBe(ROUTE_NAMES.game)
 		})
+	})
+
+	it('filters out games listed in hiddenGameIds from the lobby', async() => {
+		useParentalSession().settings.hiddenGameIds = Array.of('speed-tap')
+
+		const wrapper = await mountLobbyView()
+		expect(wrapper.text()).not.toContain('Speed Tap')
+		expect(wrapper.findAll('button.game-tile-card')).toHaveLength(0)
 	})
 })

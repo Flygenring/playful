@@ -55,6 +55,8 @@ export const VIEWS: LocaleDictionary['views'] = {
 		},
 		games: {
 			heading: 'Included Games',
+			summary: 'Choose which games appear in the lobby.',
+			lobbyToggleAria: 'Show {title} in lobby',
 		},
 		close: 'Done',
 	},

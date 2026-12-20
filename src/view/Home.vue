@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, ref} from 'vue'
+import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import ProceduralBackdrop from '@/component/ProceduralBackdrop.vue'
 import HelpTrigger from '@/component/HelpTrigger.vue'
@@ -63,6 +63,12 @@ let animationFrameId: number | null = null
 let lastTimestampMilliseconds: number | null = null
 
 const totalPages = computed(() => Math.max(1, Math.ceil(lobbyGames.value.length / LOBBY_TILES_PER_PAGE)))
+
+watch(totalPages, (nextTotalPages) => {
+	if(currentPageIndex.value >= nextTotalPages) {
+		currentPageIndex.value = Math.max(0, nextTotalPages - 1)
+	}
+})
 
 const visibleGames = computed(() => {
 	const startIndex = currentPageIndex.value * LOBBY_TILES_PER_PAGE

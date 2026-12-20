@@ -55,6 +55,8 @@ export const VIEWS: LocaleDictionary['views'] = {
 		},
 		games: {
 			heading: 'Spil i appen',
+			summary: 'Vælg hvilke spil der vises på forsiden.',
+			lobbyToggleAria: 'Vis {title} på forsiden',
 		},
 		close: 'Færdig',
 	},

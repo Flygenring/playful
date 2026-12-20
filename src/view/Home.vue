@@ -222,6 +222,7 @@ onUnmounted(() => {
 			:seed="LOBBY_DEFAULT_SEED"
 			:scroll-distance="backdropScrollDistance"
 			:palette="activeBackdropPalette"
+			:time-of-day="activeTimeOfDay"
 		/>
 
 		<!-- Top Bar: Hanging Sign (Left) & Settings Gear Button (Right) -->

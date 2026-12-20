@@ -19,7 +19,15 @@ export const SESSION_WARNING_THRESHOLD_SECONDS = 60
 export const BACKDROP_VIEWBOX_WIDTH = 1200
 export const BACKDROP_VIEWBOX_HEIGHT = 800
 export const BACKDROP_HILL_SEGMENTS = 8
+export const BACKDROP_HILL_GENTLE_HANDLE_RATIO = 0.48
+export const BACKDROP_HILL_STEEP_HANDLE_RATIO = 0.16
+export const BACKDROP_HILL_EXTENDED_HANDLE_RATIO = 0.72
 export const BACKDROP_CLOUD_COUNT = 5
+export const BACKDROP_STAR_COUNT = 26
+export const BACKDROP_STAR_MAXIMUM_Y = 340
+export const BACKDROP_STAR_MINIMUM_RADIUS = 1.6
+export const BACKDROP_STAR_RADIUS_RANGE = 2.2
+export const BACKDROP_STAR_TWINKLE_CYCLE_SECONDS = 5
 
 /**
  * Lobby pagination and ambient backdrop scroll speeds.

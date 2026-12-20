@@ -36,15 +36,25 @@ export interface CloudShape {
 	speedMultiplier: number
 }
 
+export interface StarShape {
+	id: string
+	centerX: number
+	centerY: number
+	radius: number
+	twinkleDelaySeconds: number
+}
+
 export interface BackdropSceneData {
 	distantHillPath: string
 	midgroundHillPath: string
 	foregroundHillPath: string
 	clouds: Array<CloudShape>
+	stars: Array<StarShape>
 }
 
 export interface ProceduralBackdropProps {
 	seed?: number
 	scrollDistance?: number
 	palette?: BackdropPalette
+	timeOfDay?: TimeOfDay
 }

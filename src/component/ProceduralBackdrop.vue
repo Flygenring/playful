@@ -9,18 +9,42 @@ const props = withDefaults(defineProps<ProceduralBackdropProps>(), {
 	seed: 42,
 	scrollDistance: 0,
 	palette: () => CALM_PASTEL_THEME.backdrop,
+	timeOfDay: 'day',
 })
 
 const {settings} = useParentalSession()
 const {sceneData, viewBoxWidth, viewBoxHeight} = useBackdropGenerator(toRef(props, 'seed'))
 
 const gradientIdentifier = computed(() => `backdrop-sky-gradient-${props.seed}`)
+const moonMaskIdentifier = computed(() => `backdrop-moon-mask-${props.seed}`)
 
 const effectiveScroll = computed(() => (settings.reducedMotion ? 0 : props.scrollDistance))
 
 const distantLayerOffset = computed(() => -((effectiveScroll.value * 0.2) % viewBoxWidth))
 const midgroundLayerOffset = computed(() => -((effectiveScroll.value * 0.45) % viewBoxWidth))
 const foregroundLayerOffset = computed(() => -((effectiveScroll.value * 0.8) % viewBoxWidth))
+
+const sunPlacement = computed(() => {
+	if(props.timeOfDay === 'morning') {
+		return {centerX: 210, centerY: 430, radius: 58, opacity: 1}
+	}
+	if(props.timeOfDay === 'evening') {
+		return {centerX: 990, centerY: 435, radius: 60, opacity: 1}
+	}
+	return {centerX: 960, centerY: 135, radius: 46, opacity: props.timeOfDay === 'day' ? 1 : 0}
+})
+
+const moonOpacity = computed(() => (props.timeOfDay === 'night' ? 1 : 0))
+
+const starsLayerOpacity = computed(() => {
+	if(props.timeOfDay === 'night') {
+		return 0.95
+	}
+	if(props.timeOfDay === 'evening') {
+		return 0.35
+	}
+	return 0
+})
 
 function computeCloudOffsetX(initialX: number, speedMultiplier: number): number {
 	const wrappedX = (initialX - effectiveScroll.value * 0.15 * speedMultiplier) % (viewBoxWidth + 200)
@@ -40,9 +64,53 @@ function computeCloudOffsetX(initialX: number, speedMultiplier: number): number 
 				<stop offset="0%" :stop-color="props.palette.skyTop"/>
 				<stop offset="100%" :stop-color="props.palette.skyBottom"/>
 			</linearGradient>
+
+			<mask :id="moonMaskIdentifier">
+				<rect x="0" y="0" :width="viewBoxWidth" :height="viewBoxHeight" fill="#ffffff"/>
+				<circle cx="998" cy="118" r="38" fill="#000000"/>
+			</mask>
 		</defs>
 
 		<rect x="0" y="0" :width="viewBoxWidth" :height="viewBoxHeight" :fill="`url(#${gradientIdentifier})`"/>
+
+		<g class="stars-layer" :style="{opacity: starsLayerOpacity}">
+			<circle
+				v-for="star in sceneData.stars"
+				:key="star.id"
+				:cx="star.centerX"
+				:cy="star.centerY"
+				:r="star.radius"
+				:fill="props.palette.accentStar"
+				:class="['backdrop-star', {'is-twinkling': !settings.reducedMotion}]"
+				:style="{animationDelay: `${star.twinkleDelaySeconds}s`}"
+			/>
+		</g>
+
+		<g class="celestial-sun" :style="{opacity: sunPlacement.opacity}">
+			<circle
+				:cx="sunPlacement.centerX"
+				:cy="sunPlacement.centerY"
+				:r="sunPlacement.radius * 1.55"
+				:fill="props.palette.accentStar"
+				opacity="0.24"
+			/>
+			<circle
+				:cx="sunPlacement.centerX"
+				:cy="sunPlacement.centerY"
+				:r="sunPlacement.radius"
+				:fill="props.palette.accentStar"
+			/>
+		</g>
+
+		<g class="celestial-moon" :style="{opacity: moonOpacity}">
+			<circle
+				cx="980"
+				cy="132"
+				r="44"
+				:fill="props.palette.accentStar"
+				:mask="`url(#${moonMaskIdentifier})`"
+			/>
+		</g>
 
 		<g v-for="cloud in sceneData.clouds" :key="cloud.id" :fill="props.palette.cloudFill" opacity="0.88">
 			<circle
@@ -91,6 +159,20 @@ function computeCloudOffsetX(initialX: number, speedMultiplier: number): number 
 
 .procedural-backdrop path,
 .procedural-backdrop g {
-	transition: fill 900ms ease;
+	transition: fill 900ms ease, opacity 900ms ease;
+}
+
+.backdrop-star.is-twinkling {
+	animation: star-twinkle 5s ease-in-out infinite;
+}
+
+@keyframes star-twinkle {
+	0%,
+	100% {
+		opacity: 0.35;
+	}
+	50% {
+		opacity: 1;
+	}
 }
 </style>

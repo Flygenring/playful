@@ -5,40 +5,40 @@ import type {BackdropPalette, ColorTheme, TimeOfDay} from '@/type/graphics'
  */
 export const TIME_OF_DAY_BACKDROP_PALETTES: Record<TimeOfDay, BackdropPalette> = {
 	morning: {
-		skyTop: '#fbcfe8',
-		skyBottom: '#fed7aa',
-		distantHill: '#c4b5fd',
-		midgroundHill: '#86efac',
-		foregroundHill: '#4ade80',
-		cloudFill: '#fff7ed',
-		accentStar: '#fde047',
+		skyTop: '#dfd0d9',
+		skyBottom: '#e5d4bf',
+		distantHill: '#c9c2db',
+		midgroundHill: '#add1ba',
+		foregroundHill: '#92c4a4',
+		cloudFill: '#eae5df',
+		accentStar: '#e5d58a',
 	},
 	day: {
-		skyTop: '#bae6fd',
-		skyBottom: '#fef3c7',
-		distantHill: '#a7f3d0',
-		midgroundHill: '#6ee7b7',
-		foregroundHill: '#34d399',
-		cloudFill: '#ffffff',
-		accentStar: '#fde047',
+		skyTop: '#c5d7e0',
+		skyBottom: '#e5e0ca',
+		distantHill: '#bdd8cb',
+		midgroundHill: '#a3d1be',
+		foregroundHill: '#89c2ac',
+		cloudFill: '#eceeed',
+		accentStar: '#e5d58a',
 	},
 	evening: {
-		skyTop: '#93c5fd',
-		skyBottom: '#fde68a',
-		distantHill: '#99f6e4',
-		midgroundHill: '#5eead4',
-		foregroundHill: '#0d9488',
-		cloudFill: '#fef9c3',
-		accentStar: '#fef08a',
+		skyTop: '#6b85a8',
+		skyBottom: '#bfa87a',
+		distantHill: '#759696',
+		midgroundHill: '#5c8384',
+		foregroundHill: '#3f686a',
+		cloudFill: '#cfc7ad',
+		accentStar: '#e5deaa',
 	},
 	night: {
-		skyTop: '#0f172a',
-		skyBottom: '#1e3a8a',
-		distantHill: '#1e293b',
-		midgroundHill: '#334155',
-		foregroundHill: '#0f766e',
-		cloudFill: '#cbd5e1',
-		accentStar: '#fef08a',
+		skyTop: '#242d3d',
+		skyBottom: '#3a4e7a',
+		distantHill: '#394352',
+		midgroundHill: '#4c5869',
+		foregroundHill: '#396f6b',
+		cloudFill: '#b8c0ca',
+		accentStar: '#e5deaa',
 	},
 }
 
@@ -59,7 +59,6 @@ export const CALM_PASTEL_THEME: ColorTheme = {
 		overlayBackdrop: 'rgba(15, 23, 42, 0.72)',
 	},
 }
-
 
 /**
  * High-contrast dark backdrop and interface palette for improved visual accessibility.

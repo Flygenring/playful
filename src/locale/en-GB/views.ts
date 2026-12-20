@@ -6,6 +6,7 @@ export const VIEWS: LocaleDictionary['views'] = {
 			settingsButton: 'Settings',
 			previousPage: 'Previous games',
 			nextPage: 'More games',
+			helpTrigger: 'Help and about',
 		},
 		selectGame: 'Choose a Game',
 		pageIndicator: 'Page {current} of {total}',

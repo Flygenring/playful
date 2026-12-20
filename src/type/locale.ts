@@ -2,6 +2,7 @@ export type SupportedLocale = 'en-GB' | 'da-DK'
 
 export interface GameLocaleEntry {
 	title: string
+	description: string
 }
 
 export type GameLocaleBundle<Entry extends GameLocaleEntry> = Record<SupportedLocale, Entry>
@@ -14,6 +15,7 @@ export interface LocaleDictionary {
 				settingsButton: string
 				previousPage: string
 				nextPage: string
+				helpTrigger: string
 			}
 			selectGame: string
 			pageIndicator: string
@@ -30,6 +32,22 @@ export interface LocaleDictionary {
 		session: Record<string, never>
 		settings: {
 			title: string
+		}
+		help: {
+			title: string
+			languageLabel: string
+			howToUse: {
+				heading: string
+				items: ReadonlyArray<string>
+			}
+			features: {
+				heading: string
+				items: ReadonlyArray<string>
+			}
+			games: {
+				heading: string
+			}
+			close: string
 		}
 	}
 	parental: {

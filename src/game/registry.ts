@@ -28,13 +28,14 @@ export function findRegisteredGame(gameId: string): RegisteredGame | undefined {
 }
 
 export function useGameRegistry() {
-	const {resolveGameTitle} = useLocale()
+	const {resolveGameTitle, resolveGameDescription} = useLocale()
 
 	const lobbyGames = computed<Array<LobbyGameEntry>>(() => {
 		return REGISTERED_GAMES.map((game) => ({
 			id: game.id,
 			routeName: game.id,
 			title: resolveGameTitle(game.id),
+			description: resolveGameDescription(game.id),
 			accentColor: game.accentColor,
 			borderColor: game.borderColor,
 			imageUrl: game.imageUrl,

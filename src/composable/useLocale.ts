@@ -53,12 +53,23 @@ export function useLocale() {
 		() => SHELL_DICTIONARIES[settings.locale] ?? ENGLISH_BRITISH_DICTIONARY,
 	)
 
-	function resolveGameTitle(gameId: string): string {
+	function resolveGameTitle(gameId: string, localeOverride?: SupportedLocale): string {
 		const bundle = registeredGameLocales[gameId]
 		if(!bundle) {
 			return gameId
 		}
-		return bundle[settings.locale]?.title ?? bundle['en-GB'].title
+
+		const targetLocale = localeOverride ?? settings.locale
+		return bundle[targetLocale]?.title ?? bundle['en-GB'].title
+	}
+
+	function resolveGameDescription(gameId: string, localeOverride?: SupportedLocale): string {
+		const bundle = registeredGameLocales[gameId]
+		if(!bundle) {
+			return ''
+		}
+		const targetLocale = localeOverride ?? settings.locale
+		return bundle[targetLocale]?.description ?? bundle['en-GB'].description
 	}
 
 	function useGameLocale<Entry extends GameLocaleEntry>(
@@ -76,6 +87,7 @@ export function useLocale() {
 		messages: readonly(messages),
 		formatText,
 		resolveGameTitle,
+		resolveGameDescription,
 		useGameLocale,
 	}
 }

@@ -6,6 +6,7 @@ export const VIEWS: LocaleDictionary['views'] = {
 			settingsButton: 'Indstillinger',
 			previousPage: 'Forrige spil',
 			nextPage: 'Flere spil',
+			helpTrigger: 'Hjælp og om appen',
 		},
 		selectGame: 'Vælg et spil',
 		pageIndicator: 'Side {current} af {total}',

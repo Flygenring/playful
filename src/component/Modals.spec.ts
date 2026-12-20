@@ -4,6 +4,7 @@ import {useParentalSession} from '@/composable/useParentalSession'
 import {DEFAULT_PARENTAL_SETTINGS} from '@/constant/defaultSettings'
 import {SECONDS_PER_MINUTE} from '@/constant/time'
 import ModalBase from './ModalBase.vue'
+import ModalHelp from './ModalHelp.vue'
 import ModalSettingsGeneral from './ModalSettingsGeneral.vue'
 import ModalSettingsParental from './ModalSettingsParental.vue'
 
@@ -140,5 +141,28 @@ describe('ModalSettingsParental language selector', () => {
 		expect(settings.locale).toBe('da-DK')
 		expect(wrapper.text()).toContain('Voksenindstillinger')
 		expect(wrapper.text()).toContain('Lydeffekter')
+	})
+})
+
+describe('ModalHelp', () => {
+	beforeEach(() => {
+		localStorage.clear()
+		const {settings} = useParentalSession()
+		settings.locale = 'en-GB'
+	})
+
+	it('switches preview language temporarily without mutating persistent parental settings', async() => {
+		const {settings} = useParentalSession()
+		const wrapper = mount(ModalHelp)
+
+		expect(wrapper.text()).toContain('About Playful')
+		expect(wrapper.text()).toContain('Speed Tap')
+
+		const languageButtons = wrapper.findAll('button.pill-option')
+		await languageButtons.at(1)?.trigger('click')
+
+		expect(wrapper.text()).toContain('Om Playful')
+		expect(wrapper.text()).toContain('Hurtigtryk')
+		expect(settings.locale).toBe('en-GB')
 	})
 })

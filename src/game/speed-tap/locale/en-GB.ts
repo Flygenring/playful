@@ -2,6 +2,7 @@ import type {SpeedTapLocale} from './types'
 
 export const SPEED_TAP_ENGLISH_BRITISH: SpeedTapLocale = {
 	title: 'Speed Tap',
+	description: 'Tap the target as fast as your fingers can fly in timed or unlimited rounds.',
 	settings: {
 		roundOptionsTitle: 'Speed Tap Options',
 		openOptionsAria: 'Speed Tap options',

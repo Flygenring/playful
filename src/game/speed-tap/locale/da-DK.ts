@@ -1,10 +1,11 @@
 import type {SpeedTapLocale} from './types'
 
 export const SPEED_TAP_DANISH: SpeedTapLocale = {
-	title: 'Hurtig Tryk',
+	title: 'Hurtigtryk',
+	description: 'Tryk på cirklen så hurtigt dine fingre kan i runder på tid eller uden tidsgrænse.',
 	settings: {
-		roundOptionsTitle: 'Indstillinger for Hurtig Tryk',
-		openOptionsAria: 'Indstillinger for Hurtig Tryk',
+		roundOptionsTitle: 'Indstillinger for Hurtigtryk',
+		openOptionsAria: 'Indstillinger for Hurtigtryk',
 		closeOptionsAria: 'Luk indstillinger',
 		resetDefaults: 'Nulstil standarder',
 		duration: {

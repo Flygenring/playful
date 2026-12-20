@@ -82,3 +82,13 @@ export const LOBBY_GEAR_PALETTE = {
 	bodyBorder: '#1e293b',
 	hubFill: '#f8fafc',
 } as const
+
+
+/**
+ * Tactile cartoon badge colour pairings for the lobby help trigger.
+ */
+export const LOBBY_HELP_PALETTE = {
+	bodyFill: '#38bdf8',
+	bodyHighlight: '#bae6fd',
+	bodyBorder: '#0369a1',
+} as const

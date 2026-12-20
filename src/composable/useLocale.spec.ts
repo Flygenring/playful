@@ -87,16 +87,17 @@ describe('locale detection in useLocale & browser', () => {
 
 	it('switches shell messages and dynamically registered game titles reactively', async() => {
 		registerGameLocale('memory-cards', {
-			'en-GB': {title: 'Memory Cards'},
-			'da-DK': {title: 'Vendespil'},
+			'en-GB': {title: 'Memory Cards', description: 'Game with cards and memory.'},
+			'da-DK': {title: 'Vendespil', description: 'Spil hvor man vender.'},
 		})
 
 		const {settings} = useParentalSession()
-		const {activeLocale, messages, resolveGameTitle} = useLocale()
+		const {activeLocale, messages, resolveGameTitle, resolveGameDescription} = useLocale()
 
 		expect(activeLocale.value).toBe('en-GB')
 		expect(messages.value.views.lobby.selectGame).toBe('Choose a Game')
 		expect(resolveGameTitle('memory-cards')).toBe('Memory Cards')
+		expect(resolveGameDescription('memory-cards')).toBe('Game with cards and memory.')
 
 		settings.locale = 'da-DK'
 		await nextTick()
@@ -104,6 +105,7 @@ describe('locale detection in useLocale & browser', () => {
 		expect(activeLocale.value).toBe('da-DK')
 		expect(messages.value.views.lobby.selectGame).toBe('Vælg et spil')
 		expect(resolveGameTitle('memory-cards')).toBe('Vendespil')
+		expect(resolveGameDescription('memory-cards')).toBe('Spil hvor man vender.')
 		expect(JSON.parse(localStorage.getItem(STORAGE_KEY_PARENTAL_SETTINGS) ?? '{}').locale).toBe(
 			'da-DK',
 		)

@@ -48,6 +48,15 @@ describe('Global shell locale dictionaries', () => {
 					continue
 				}
 
+				if(Array.isArray(entry.value)) {
+					expect(entry.value.length, `${item.code}:${entry.path} must not be empty`).toBeGreaterThan(0)
+					for(const listItem of entry.value) {
+						expect(typeof listItem).toBe('string')
+						expect(String(listItem).trim().length).toBeGreaterThan(0)
+					}
+					continue
+				}
+
 				expect(typeof entry.value, `${item.code}:${entry.path} must be a string`).toBe('string')
 				const text = entry.value as string
 				expect(text.trim().length, `${item.code}:${entry.path} must not be empty`).toBeGreaterThan(0)

@@ -2,6 +2,7 @@ export interface LobbyGameEntry {
 	id: string
 	routeName: string
 	title: string
+	description: string
 	accentColor: string
 	borderColor: string
 	imageUrl?: string

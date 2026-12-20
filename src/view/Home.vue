@@ -2,6 +2,7 @@
 import {computed, onMounted, onUnmounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
 import ProceduralBackdrop from '@/component/ProceduralBackdrop.vue'
+import HelpTrigger from '@/component/HelpTrigger.vue'
 import SettingsGear from '@/component/SettingsGear.vue'
 import ScrollArrow from '@/component/lobby/ScrollArrow.vue'
 import GameTileCard from '@/component/lobby/GameTileCard.vue'
@@ -178,7 +179,8 @@ onUnmounted(() => {
 		<!-- Top Bar: Hanging Sign (Left) & Settings Gear Button (Right) -->
 		<header class="lobby-header">
 			<TitleSign :title="messages.appTitle"/>
-			<div class="lobby-gear-slot">
+			<div class="lobby-gaction-slot">
+				<HelpTrigger/>
 				<SettingsGear/>
 			</div>
 		</header>
@@ -263,7 +265,10 @@ onUnmounted(() => {
 	padding: 0 1.25rem;
 }
 
-.lobby-gear-slot {
+.lobby-actions-slot {
+	display: flex;
+	align-items: center;
+	gap: clamp(0.5rem, 1.4vw, 0.9rem);
 	margin-top: max(0.75rem, env(safe-area-inset-top, 0.75rem));
 }
 

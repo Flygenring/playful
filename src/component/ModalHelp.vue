@@ -185,7 +185,7 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 									:aria-label="formatText(helpCopy.games.lobbyToggleAria, {title: game.title})"
 									:class="{'is-checked': game.isVisible}"
 									:disabled="game.isToggleLocked"
-									@click="toggleGameLobbyVisibility(game.id)"
+									@click="toggleGameLobbyVisibility(game.id, REGISTERED_GAMES.length)"
 								>
 									<span class="lobby-visibility-thumb"/>
 								</button>

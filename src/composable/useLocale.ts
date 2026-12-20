@@ -14,7 +14,14 @@ const SHELL_DICTIONARIES: Record<SupportedLocale, LocaleDictionary> = {
 	'da-DK': DANISH_DICTIONARY,
 }
 
-const registeredGameLocales = reactive<Record<string, GameLocaleBundle<GameLocaleEntry>>>({})
+let registeredGameLocales: Record<string, GameLocaleBundle<GameLocaleEntry>> | null = null
+
+function obtainRegisteredGameLocales(): Record<string, GameLocaleBundle<GameLocaleEntry>> {
+	if(!registeredGameLocales) {
+		registeredGameLocales = reactive<Record<string, GameLocaleBundle<GameLocaleEntry>>>({})
+	}
+	return registeredGameLocales
+}
 
 /**
  * Registers a mini-game's localised string bundle under its unique game identifier.
@@ -23,7 +30,7 @@ export function registerGameLocale<Entry extends GameLocaleEntry>(
 	gameId: string,
 	bundle: GameLocaleBundle<Entry>,
 ): void {
-	registeredGameLocales[gameId] = bundle
+	obtainRegisteredGameLocales()[gameId] = bundle
 }
 
 /**
@@ -54,7 +61,7 @@ export function useLocale() {
 	)
 
 	function resolveGameTitle(gameId: string, localeOverride?: SupportedLocale): string {
-		const bundle = registeredGameLocales[gameId]
+		const bundle = obtainRegisteredGameLocales()[gameId]
 		if(!bundle) {
 			return gameId
 		}
@@ -64,7 +71,7 @@ export function useLocale() {
 	}
 
 	function resolveGameDescription(gameId: string, localeOverride?: SupportedLocale): string {
-		const bundle = registeredGameLocales[gameId]
+		const bundle = obtainRegisteredGameLocales()[gameId]
 		if(!bundle) {
 			return ''
 		}
@@ -77,7 +84,7 @@ export function useLocale() {
 		fallbackBundle: GameLocaleBundle<Entry>,
 	): ComputedRef<Entry> {
 		return computed<Entry>(() => {
-			const bundle = (registeredGameLocales[gameId] as GameLocaleBundle<Entry> | undefined) ?? fallbackBundle
+			const bundle = (obtainRegisteredGameLocales()[gameId] as GameLocaleBundle<Entry> | undefined) ?? fallbackBundle
 			return bundle[settings.locale] ?? bundle['en-GB']
 		})
 	}

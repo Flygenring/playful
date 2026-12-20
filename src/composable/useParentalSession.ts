@@ -9,7 +9,6 @@ import {
 } from '@/constant/defaultSettings'
 import {SESSION_CAUTION_THRESHOLD_SECONDS, SESSION_WARNING_THRESHOLD_SECONDS} from '@/constant/interface'
 import {MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_MINUTE} from '@/constant/time'
-import {REGISTERED_GAMES} from '@/game/registry'
 import type {BackdropThemePreference} from '@/type/graphics'
 import type {SupportedLocale} from '@/type/locale'
 import type {ParentalSettings, PersistedSessionState} from '@/type/parental'
@@ -200,15 +199,15 @@ export function useParentalSession() {
 		return !parentalSettings.hiddenGameIds.includes(gameId)
 	}
 
-	function toggleGameLobbyVisibility(gameId: string): void {
+	function toggleGameLobbyVisibility(gameId: string, totalRegisteredGames: number): void {
 		const currentlyHidden = parentalSettings.hiddenGameIds.includes(gameId)
 		if(currentlyHidden) {
 			parentalSettings.hiddenGameIds = parentalSettings.hiddenGameIds.filter((id) => id !== gameId)
 			return
 		}
 
-		const visibleGamesCount = REGISTERED_GAMES.filter((game) => !parentalSettings.hiddenGameIds.includes(game.id),).length
-		if(visibleGamesCount <= 1) {
+		const currentlyHiddenCount = parentalSettings.hiddenGameIds.length
+		if(totalRegisteredGames - currentlyHiddenCount <= 1) {
 			return
 		}
 

@@ -45,6 +45,7 @@ export interface SpeedTapLocale extends GameLocaleEntry {
 		newRecordBadge: string
 		superFastBadge: string
 		tryAgainAction: string
+		wellDonePlayer: string
 		recordShatteredTitle: string
 		recordShatteredDetail: string
 	}

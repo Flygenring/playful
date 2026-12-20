@@ -63,6 +63,7 @@ export const SPEED_TAP_DANISH: SpeedTapLocale = {
 		newRecordBadge: 'Ny rekord!',
 		superFastBadge: 'Orhh, der var fart på!',
 		tryAgainAction: 'Prøv igen',
+		wellDonePlayer: 'Godt gået, {name}!',
 		recordShatteredTitle: 'DU FIK VILDT MANGE!',
 		recordShatteredDetail: 'Du er den allerbedste.',
 	},

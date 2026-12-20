@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {useParentalSession} from '@/composable/useParentalSession'
 import {useSpeedTapLocale} from '../locale'
 import type {MilestoneRank} from '../types'
 
@@ -15,11 +16,16 @@ const emit = defineEmits<{
 	playAgain: []
 }>()
 
-const {copy} = useSpeedTapLocale()
+const {copy, formatText} = useSpeedTapLocale()
+const {settings} = useParentalSession()
 </script>
 
 <template>
 	<div class="stage-panel">
+		<p v-if="settings.playerName" class="player-shoutout">
+			{{ formatText(copy.play.wellDonePlayer, {name: settings.playerName}) }}
+		</p>
+
 		<div v-if="isSuperFastPace" class="status-pill is-super-fast">
 			{{ copy.play.superFastBadge }}
 		</div>
@@ -36,7 +42,6 @@ const {copy} = useSpeedTapLocale()
 
 		<button type="button" class="replay-action" @click="emit('playAgain')">
 			{{ copy.play.tryAgainAction }}
-
 		</button>
 	</div>
 </template>
@@ -50,6 +55,14 @@ const {copy} = useSpeedTapLocale()
 	gap: 1rem;
 	width: 100%;
 	max-width: 26rem;
+}
+
+.player-shoutout {
+	margin: 0;
+	font-size: 1.35rem;
+	font-weight: 800;
+	text-align: center;
+	text-shadow: 0 2px 0 rgba(15, 23, 42, 0.2);
 }
 
 .status-pill {

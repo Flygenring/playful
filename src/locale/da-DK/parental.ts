@@ -24,6 +24,12 @@ export const PARENTAL: LocaleDictionary['parental'] = {
 	},
 	settings: {
 		title: 'Voksenindstillinger',
+		playerName: {
+			title: 'Spillernavn',
+			description: 'Valgfrit fornavn til venlige hilsner i appen.',
+			placeholder: 'Skriv navn',
+			titleCaseSuggestion: 'Brug "{suggested}" i stedet?',
+		},
 		language: {
 			title: 'Sprog',
 			options: {

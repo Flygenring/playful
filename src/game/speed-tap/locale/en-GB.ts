@@ -63,6 +63,7 @@ export const SPEED_TAP_ENGLISH_BRITISH: SpeedTapLocale = {
 		newRecordBadge: 'New Record!',
 		superFastBadge: 'Lightning Fingers!',
 		tryAgainAction: 'Play Again',
+		wellDonePlayer: 'Way to go, {name}!',
 		recordShatteredTitle: 'You SHATTERED the star target!',
 		recordShatteredDetail: 'Supernova tapping speed!',
 	},

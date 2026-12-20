@@ -9,6 +9,7 @@ export interface ParentalChallenge {
 
 export interface ParentalSettings {
 	locale: SupportedLocale
+	playerName: string
 	isMuted: boolean
 	reducedMotion: boolean
 	sessionLimitMinutes: number

@@ -24,6 +24,12 @@ export const PARENTAL: LocaleDictionary['parental'] = {
 	},
 	settings: {
 		title: 'Grown-Up Settings',
+		playerName: {
+			title: 'Player Name',
+			description: 'Optional first name used for friendly greetings.',
+			placeholder: 'Enter name',
+			titleCaseSuggestion: 'Use "{suggested}" instead?',
+		},
 		language: {
 			title: 'Language',
 			options: {

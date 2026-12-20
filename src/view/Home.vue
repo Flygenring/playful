@@ -179,6 +179,9 @@ onUnmounted(() => {
 		<!-- Top Bar: Hanging Sign (Left) & Settings Gear Button (Right) -->
 		<header class="lobby-header">
 			<TitleSign :title="messages.appTitle"/>
+			<p v-if="settings.playerName" class="welcome-banner" role="status">
+				{{ formatText(messages.views.lobby.welcomePlayer, {name: settings.playerName}) }}
+			</p>
 			<div class="lobby-actions-slot">
 				<HelpTrigger/>
 				<SettingsGear/>
@@ -262,7 +265,22 @@ onUnmounted(() => {
 	display: flex;
 	align-items: flex-start;
 	justify-content: space-between;
+	gap: 0.75rem;
 	padding: 0 1.25rem;
+}
+
+.welcome-banner {
+	margin: max(1.1rem, env(safe-area-inset-top, 1.1rem)) 0 0;
+	padding: 0.5rem 1.2rem;
+	border: 3.5px solid #0369a1;
+	border-bottom-width: 6px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.9);
+	color: #0369a1;
+	font-size: clamp(1rem, 2.2vw, 1.35rem);
+	font-weight: 700;
+	text-align: center;
+	box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
 }
 
 .lobby-actions-slot {
@@ -376,6 +394,10 @@ onUnmounted(() => {
 }
 
 @media (orientation: portrait), (max-width: 640px) {
+	.welcome-banner {
+		display: none;
+	}
+
 	.lobby-carousel {
 		flex-direction: column;
 		gap: clamp(0.65rem, 2vh, 1.25rem);

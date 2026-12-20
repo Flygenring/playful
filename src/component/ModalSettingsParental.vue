@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {computed} from 'vue'
 import ModalBase from '@/component/ModalBase.vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
 import Select from '@/component/control/Select.vue'
@@ -10,6 +11,7 @@ import {
 	SESSION_LIMIT_OPTIONS_MINUTES,
 	SUPPORTED_LOCALES,
 } from '@/constant/defaultSettings'
+import {toTitleCase} from '@/engine/textFormat'
 import type {SupportedLocale} from '@/type/locale'
 
 const emit = defineEmits<{
@@ -25,6 +27,26 @@ const {
 	resetPlaytimeSession,
 	formatDurationSeconds,
 } = useParentalSession()
+
+const trimmedPlayerName = computed(() => settings.playerName.trim())
+const titleCasedPlayerName = computed(() => toTitleCase(settings.playerName))
+
+const shouldOfferTitleCase = computed(
+	() => trimmedPlayerName.value.length > 0 && trimmedPlayerName.value !== titleCasedPlayerName.value,
+)
+
+function applyTitleCaseSuggestion(): void {
+	settings.playerName = titleCasedPlayerName.value
+}
+
+function trimStoredPlayerName(): void {
+	settings.playerName = trimmedPlayerName.value
+}
+
+function closeSettingsModal(): void {
+	trimStoredPlayerName()
+	emit('closed')
+}
 
 function toggleMuteState(): void {
 	settings.isMuted = !settings.isMuted
@@ -49,7 +71,7 @@ function formatCooldownOption(minutes: number): string {
 	<ModalBase
 		class="settings-overlay"
 		:aria-label="messages.parental.settings.title"
-		@closed="emit('closed')"
+		@closed="closeSettingsModal"
 	>
 		<header class="settings-header">
 			<h2 class="settings-title">{{ messages.parental.settings.title }}</h2>
@@ -63,6 +85,41 @@ function formatCooldownOption(minutes: number): string {
 		</header>
 
 		<div class="settings-list">
+			<div class="name-setting-block">
+				<label class="name-setting-row" for="parental-player-name-input">
+					<span class="setting-copy">
+						<span class="setting-title">{{ messages.parental.settings.playerName.title }}</span>
+						<span class="setting-description">{{ messages.parental.settings.playerName.description }}</span>
+					</span>
+					<input
+						id="parental-player-name-input"
+						v-model="settings.playerName"
+						type="text"
+						maxlength="32"
+						autocomplete="off"
+						autocorrect="off"
+						spellcheck="false"
+						class="name-input"
+						:placeholder="messages.parental.settings.playerName.placeholder"
+						@blur="trimStoredPlayerName"
+					/>
+				</label>
+
+				<div v-if="shouldOfferTitleCase" class="title-case-suggestion">
+					<button
+						type="button"
+						class="title-case-action"
+						@click="applyTitleCaseSuggestion"
+					>
+						{{
+							formatText(messages.parental.settings.playerName.titleCaseSuggestion, {
+								suggested: titleCasedPlayerName,
+							})
+						}}
+					</button>
+				</div>
+			</div>
+
 			<Select
 				v-model="settings.locale"
 				:title="messages.parental.settings.language.title"
@@ -108,7 +165,7 @@ function formatCooldownOption(minutes: number): string {
 			<ActionTrigger v-if="hasTimeLimit" variant="secondary" @activate="resetPlaytimeSession">
 				{{ messages.parental.settings.resetSession }}
 			</ActionTrigger>
-			<ActionTrigger @activate="emit('closed')">
+			<ActionTrigger @activate="closeSettingsModal">
 				{{ messages.parental.settings.close }}
 			</ActionTrigger>
 		</footer>
@@ -149,6 +206,65 @@ function formatCooldownOption(minutes: number): string {
 	flex-direction: column;
 	gap: 0.85rem;
 	overflow-y: auto;
+}
+
+.name-setting-block {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: 0.7rem 0.9rem;
+	border-radius: 0.85rem;
+	background: #f8fafc;
+}
+
+.name-setting-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.9rem;
+}
+
+.setting-copy {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+}
+
+.setting-description {
+	font-size: 0.82rem;
+	line-height: 1.3;
+	color: #64748b;
+}
+
+.name-input {
+	width: 11rem;
+	max-width: 48%;
+	min-height: 2.5rem;
+	padding: 0 0.75rem;
+	border: 1.5px solid #cbd5e1;
+	border-radius: 0.65rem;
+	background: #ffffff;
+	color: #0f172a;
+	font-size: 0.94rem;
+	font-weight: 700;
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+.title-case-suggestion {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.title-case-action {
+	padding: 0.35rem 0.75rem;
+	border: 1.5px solid #38bdf8;
+	border-radius: 999px;
+	background: #e0f2fe;
+	color: #0369a1;
+	font-size: 0.82rem;
+	font-weight: 700;
+	cursor: pointer;
 }
 
 .setting-row {

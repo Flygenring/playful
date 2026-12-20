@@ -26,6 +26,10 @@ function loadSettingsFromStorage(): ParentalSettings {
 
 		return {
 			locale: storedLocale,
+			playerName:
+				typeof parsed.playerName === 'string'
+					? parsed.playerName.trim()
+					: DEFAULT_PARENTAL_SETTINGS.playerName,
 			isMuted: Boolean(parsed.isMuted ?? DEFAULT_PARENTAL_SETTINGS.isMuted),
 			reducedMotion: Boolean(parsed.reducedMotion ?? DEFAULT_PARENTAL_SETTINGS.reducedMotion),
 			sessionLimitMinutes:

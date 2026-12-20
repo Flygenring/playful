@@ -9,6 +9,7 @@ export const VIEWS: LocaleDictionary['views'] = {
 			helpTrigger: 'Hjælp og om appen',
 		},
 		selectGame: 'Vælg et spil',
+		welcomePlayer: 'Velkommen tilbage, {name}!',
 		pageIndicator: 'Side {current} af {total}',
 		placeholderTitle: 'Eventyr {number}',
 	},

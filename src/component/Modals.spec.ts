@@ -45,6 +45,7 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 	beforeEach(() => {
 		localStorage.clear()
 		const session = useParentalSession()
+		session.settings.playerName = DEFAULT_PARENTAL_SETTINGS.playerName
 		session.settings.isMuted = DEFAULT_PARENTAL_SETTINGS.isMuted
 		session.settings.reducedMotion = DEFAULT_PARENTAL_SETTINGS.reducedMotion
 		session.settings.cooldownDurationMinutes = DEFAULT_PARENTAL_SETTINGS.cooldownDurationMinutes
@@ -88,6 +89,22 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 
 		expect(session.hasTimeLimit.value).toBe(false)
 		expect(wrapper.find('.session-status-badge').exists()).toBe(false)
+	})
+
+	it('offers a Title Case suggestion when the entered player name differs from Title Case', async() => {
+		const session = useParentalSession()
+		const wrapper = mount(ModalSettingsParental)
+		const nameInput = wrapper.get('#parental-player-name-input')
+
+		await nameInput.setValue('anna-marie')
+		expect(session.settings.playerName).toBe('anna-marie')
+
+		const suggestionAction = wrapper.get('button.title-case-action')
+		expect(suggestionAction.text()).toContain('Anna-Marie')
+
+		await suggestionAction.trigger('click')
+		expect(session.settings.playerName).toBe('Anna-Marie')
+		expect(wrapper.find('button.title-case-action').exists()).toBe(false)
 	})
 
 	it('closes when tapping the backdrop outside the card but stays open when tapping inside', async() => {

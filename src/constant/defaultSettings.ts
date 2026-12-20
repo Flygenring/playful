@@ -18,6 +18,7 @@ export function detectBrowserLocale(): SupportedLocale {
 
 export const DEFAULT_PARENTAL_SETTINGS: ParentalSettings = {
 	locale: 'en-GB',
+	playerName: '',
 	isMuted: false,
 	reducedMotion: false,
 	sessionLimitMinutes: 20,

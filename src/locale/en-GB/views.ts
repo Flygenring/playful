@@ -9,6 +9,7 @@ export const VIEWS: LocaleDictionary['views'] = {
 			helpTrigger: 'Help and about',
 		},
 		selectGame: 'Choose a Game',
+		welcomePlayer: 'Welcome back, {name}!',
 		pageIndicator: 'Page {current} of {total}',
 		placeholderTitle: 'Adventure {number}',
 	},

@@ -18,6 +18,7 @@ export interface LocaleDictionary {
 				helpTrigger: string
 			}
 			selectGame: string
+			welcomePlayer: string
 			pageIndicator: string
 			placeholderTitle: string
 		}
@@ -74,6 +75,12 @@ export interface LocaleDictionary {
 		}
 		settings: {
 			title: string
+			playerName: {
+				title: string
+				description: string
+				placeholder: string
+				titleCaseSuggestion: string
+			}
 			language: {
 				title: string
 				options: Record<SupportedLocale, string>

@@ -8,7 +8,9 @@ import router from './index'
 
 describe('App Routing & Navigation', () => {
 	beforeEach(() => {
-		useParentalSession().settings.locale = 'en-GB'
+		const {settings} = useParentalSession()
+		settings.locale = 'en-GB'
+		settings.hiddenGameIds = new Array<string>()
 	})
 
 	it('renders Home lobby by default with placeholder game tiles', async() => {

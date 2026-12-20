@@ -4,7 +4,9 @@ import {findRegisteredGame, REGISTERED_GAMES, useGameRegistry} from './registry'
 
 describe('Game Registry', () => {
 	beforeEach(() => {
-		useParentalSession().settings.locale = 'en-GB'
+		const {settings} = useParentalSession()
+		settings.locale = 'en-GB'
+		settings.hiddenGameIds = new Array<string>()
 	})
 
 	it('exposes registered mini-games in the lobby and resolves their lazy component loader', async() => {

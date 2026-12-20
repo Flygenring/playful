@@ -36,6 +36,7 @@ describe('Home Lobby Settings Trigger', () => {
 			mountedWrapper.unmount()
 			mountedWrapper = null
 		}
+		useParentalSession().settings.hiddenGameIds = new Array<string>()
 		vi.useRealTimers()
 	})
 

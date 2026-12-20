@@ -13,6 +13,51 @@ export const VIEWS: LocaleDictionary['views'] = {
 		pageIndicator: 'Side {current} af {total}',
 		placeholderTitle: 'Eventyr {number}',
 	},
+	help: {
+		title: 'Om Playful',
+		languageAria: 'Forhåndsvis sprog',
+		tabs: {
+			about: 'Om',
+			help: 'Hjælp',
+			games: 'Spil',
+		},
+		howToUse: {
+			heading: 'Sådan bruges Playful',
+			items: Array.of(
+				'Tryk på et hvilket som helst spilkort på forsiden for at gå i gang med det samme.',
+				'Stryg op eller ned — eller brug de gule pile — når der er flere end seks spil.',
+				'Tryk én gang på det grå tandhjul for at slå lydeffekter eller rolige animationer til og fra.',
+				'Hold det grå tandhjul inde i 5 sekunder, og løs regnestykket for at åbne Voksenindstillinger med sprog, tidsgrænser og pauselængde.',
+			),
+		},
+		features: {
+			heading: 'Funktioner',
+			items: Array.of(
+				'Virker helt offline uden reklamer, eksterne links eller sporing.',
+				'Berøringsvenlig styring bygget til både tablets og telefoner.',
+				'Sætter automatisk spilletid på pause, når skærmen låses eller appen skiftes.',
+				'Alle indstillinger og rekorder gemmes udelukkende lokalt på enheden.',
+			),
+		},
+		install: {
+			title: 'Føj til hjemmeskærm',
+			summary: 'Installer appen på din tablet eller telefon for fuld skærm og offline-spil.',
+			platforms: Array.of(
+				{
+					name: 'iPad og iPhone (Chrome & Safari)',
+					steps: 'Tryk på Del-ikonet i browserbjælken, og vælg Føj til hjemmeskærm.',
+				},
+				{
+					name: 'Android (Brave & Chrome)',
+					steps: 'Tryk på browsermenuen (⋮), og vælg Føj til startskærm eller Installer app.',
+				},
+			),
+		},
+		games: {
+			heading: 'Spil i appen',
+		},
+		close: 'Færdig',
+	},
 	game: {
 		aria: {
 			exit: 'Tilbage til spil',

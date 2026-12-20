@@ -168,18 +168,31 @@ describe('ModalHelp', () => {
 		settings.locale = 'en-GB'
 	})
 
-	it('switches preview language temporarily without mutating persistent parental settings', async() => {
+	it('switches between About, Help, and Games tabs and previews Danish without mutating parental settings', async() => {
 		const {settings} = useParentalSession()
 		const wrapper = mount(ModalHelp)
 
 		expect(wrapper.text()).toContain('About Playful')
-		expect(wrapper.text()).toContain('Speed Tap')
+		expect(wrapper.text()).toContain('How to Use Playful')
+		expect(wrapper.text()).not.toContain('Add to Home Screen')
 
-		const languageButtons = wrapper.findAll('button.pill-option')
-		await languageButtons.at(1)?.trigger('click')
+		const tabs = wrapper.findAll('button.help-tab')
+		await tabs.at(1)?.trigger('click')
+		expect(wrapper.text()).toContain('Add to Home Screen')
+		expect(wrapper.text()).toContain('iPad & iPhone (Chrome & Safari)')
+
+		await tabs.at(2)?.trigger('click')
+		expect(wrapper.text()).toContain('Included Games')
+		expect(wrapper.text()).toContain('Speed Tap')
+		expect(wrapper.find('img.game-thumbnail-image').exists()).toBe(true)
+
+		const localePills = wrapper.findAll('button.locale-pill')
+		await localePills.at(1)?.trigger('click')
 
 		expect(wrapper.text()).toContain('Om Playful')
 		expect(wrapper.text()).toContain('Hurtigtryk')
+		await tabs.at(1)?.trigger('click')
+		expect(wrapper.text()).toContain('Føj til hjemmeskærm')
 		expect(settings.locale).toBe('en-GB')
 	})
 })

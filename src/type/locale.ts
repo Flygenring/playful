@@ -22,21 +22,14 @@ export interface LocaleDictionary {
 			pageIndicator: string
 			placeholderTitle: string
 		}
-		game: {
-			aria: {
-				exit: string
-			}
-			missing: string
-		}
-	}
-	user: {
-		session: Record<string, never>
-		settings: {
-			title: string
-		}
 		help: {
 			title: string
-			languageLabel: string
+			languageAria: string
+			tabs: {
+				about: string
+				help: string
+				games: string
+			}
 			howToUse: {
 				heading: string
 				items: ReadonlyArray<string>
@@ -48,7 +41,27 @@ export interface LocaleDictionary {
 			games: {
 				heading: string
 			}
+			install: {
+				title: string
+				summary: string
+				platforms: Array<{
+					name: string
+					steps: string
+				}>
+			}
 			close: string
+		}
+		game: {
+			aria: {
+				exit: string
+			}
+			missing: string
+		}
+	}
+	user: {
+		session: Record<string, never>
+		settings: {
+			title: string
 		}
 	}
 	parental: {

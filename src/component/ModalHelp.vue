@@ -2,13 +2,16 @@
 import {computed, ref} from 'vue'
 import ModalBase from '@/component/ModalBase.vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
-import PillSwitch from '@/component/control/PillSwitch.vue'
 import {useLocale} from '@/composable/useLocale'
 import {SUPPORTED_LOCALES} from '@/constant/defaultSettings'
 import {REGISTERED_GAMES} from '@/game/registry'
 import {DANISH_DICTIONARY} from '@/locale/da-DK'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import type {LocaleDictionary, SupportedLocale} from '@/type/locale'
+
+type HelpTabKey = 'about' | 'help' | 'games'
+
+const HELP_TABS: ReadonlyArray<HelpTabKey> = Array.of('about', 'help', 'games')
 
 const emit = defineEmits<{
 	closed: []
@@ -21,21 +24,34 @@ const {activeLocale, resolveGameTitle, resolveGameDescription} = useLocale()
  * without altering the persistent parental language setting.
  */
 const previewLocale = ref<SupportedLocale>(activeLocale.value)
+const activeTab = ref<HelpTabKey>('about')
+const failedThumbnailIds = ref<Set<string>>(new Set())
 
 const previewDictionary = computed<LocaleDictionary>(() =>
 	previewLocale.value === 'da-DK' ? DANISH_DICTIONARY : ENGLISH_BRITISH_DICTIONARY,
 )
+
+const helpCopy = computed(() => previewDictionary.value.views.help)
 
 const gameSummaries = computed(() =>
 	REGISTERED_GAMES.map((game) => ({
 		id: game.id,
 		title: resolveGameTitle(game.id, previewLocale.value),
 		description: resolveGameDescription(game.id, previewLocale.value),
+		imageUrl: game.imageUrl,
+		accentColor: game.accentColor,
+		borderColor: game.borderColor,
 	})),
 )
 
-function formatLanguageOption(localeCode: SupportedLocale): string {
-	return previewDictionary.value.parental.settings.language.options[localeCode]
+function markThumbnailFailed(gameId: string): void {
+	const nextFailedIds = new Set(failedThumbnailIds.value)
+	nextFailedIds.add(gameId)
+	failedThumbnailIds.value = nextFailedIds
+}
+
+function formatCompactLocale(localeCode: SupportedLocale): string {
+	return localeCode === 'da-DK' ? 'DA' : 'EN'
 }
 </script>
 
@@ -43,45 +59,107 @@ function formatLanguageOption(localeCode: SupportedLocale): string {
 	<ModalBase
 		class="help-overlay"
 		max-width="34rem"
-		:aria-label="previewDictionary.user.help.title"
+		:aria-label="helpCopy.title"
 		@closed="emit('closed')"
 	>
 		<header class="help-header">
-			<h2 class="help-title">{{ previewDictionary.user.help.title }}</h2>
+			<h2 class="help-title">{{ helpCopy.title }}</h2>
+			<div
+				class="compact-locale-switch"
+				role="radiogroup"
+				:aria-label="helpCopy.languageAria"
+			>
+				<button
+					v-for="localeCode in SUPPORTED_LOCALES"
+					:key="localeCode"
+					type="button"
+					role="radio"
+					class="locale-pill"
+					:aria-checked="previewLocale === localeCode"
+					:aria-label="previewDictionary.parental.settings.language.options[localeCode]"
+					:class="{'is-selected': previewLocale === localeCode}"
+					@click="previewLocale = localeCode"
+				>
+					{{ formatCompactLocale(localeCode) }}
+				</button>
+			</div>
 		</header>
 
-		<div class="help-body">
-			<PillSwitch
-				v-model="previewLocale"
-				:title="previewDictionary.user.help.languageLabel"
-				:options="SUPPORTED_LOCALES"
-				:format-option="formatLanguageOption"
-			/>
+		<nav class="help-tabs" role="tablist" :aria-label="helpCopy.title">
+			<button
+				v-for="tabKey in HELP_TABS"
+				:key="tabKey"
+				type="button"
+				role="tab"
+				class="help-tab"
+				:aria-selected="activeTab === tabKey"
+				:class="{'is-active': activeTab === tabKey}"
+				@click="activeTab = tabKey"
+			>
+				{{ helpCopy.tabs[tabKey] }}
+			</button>
+		</nav>
 
-			<section class="help-section">
-				<h3 class="section-heading">{{ previewDictionary.user.help.howToUse.heading }}</h3>
-				<ul class="detail-list">
-					<li v-for="(instruction, index) in previewDictionary.user.help.howToUse.items" :key="index">
-						{{ instruction }}
-					</li>
-				</ul>
+		<div class="help-body" role="tabpanel">
+			<template v-if="activeTab === 'about'">
+				<section class="help-section">
+					<h3 class="section-heading">{{ helpCopy.features.heading }}</h3>
+					<ul class="detail-list">
+						<li v-for="(feature, index) in helpCopy.features.items" :key="index">
+							{{ feature }}
+						</li>
+					</ul>
+				</section>
+
+				<section class="help-section">
+					<h3 class="section-heading">{{ helpCopy.howToUse.heading }}</h3>
+					<ul class="detail-list">
+						<li v-for="(instruction, index) in helpCopy.howToUse.items" :key="index">
+							{{ instruction }}
+						</li>
+					</ul>
+				</section>
+			</template>
+
+			<section v-else-if="activeTab === 'help'" class="help-section">
+				<h3 class="section-heading">{{ helpCopy.install.title }}</h3>
+				<p class="section-summary">{{ helpCopy.install.summary }}</p>
+				<dl class="platform-list">
+					<div
+						v-for="platform in helpCopy.install.platforms"
+						:key="platform.name"
+						class="platform-item"
+					>
+						<dt class="platform-name">{{ platform.name }}</dt>
+						<dd class="platform-steps">{{ platform.steps }}</dd>
+					</div>
+				</dl>
 			</section>
 
-			<section class="help-section">
-				<h3 class="section-heading">{{ previewDictionary.user.help.features.heading }}</h3>
-				<ul class="detail-list">
-					<li v-for="(feature, index) in previewDictionary.user.help.features.items" :key="index">
-						{{ feature }}
-					</li>
-				</ul>
-			</section>
-
-			<section class="help-section">
-				<h3 class="section-heading">{{ previewDictionary.user.help.games.heading }}</h3>
+			<section v-else class="help-section">
+				<h3 class="section-heading">{{ helpCopy.games.heading }}</h3>
 				<ul class="games-list">
 					<li v-for="game in gameSummaries" :key="game.id" class="game-summary-item">
-						<strong class="game-summary-title">{{ game.title }}</strong>
-						<span class="game-summary-description">{{ game.description }}</span>
+						<div
+							class="game-thumbnail"
+							:style="{'--tile-accent': game.accentColor, '--tile-border': game.borderColor}">
+							<img
+								v-if="game.imageUrl && !failedThumbnailIds.has(game.id)"
+								:src="game.imageUrl"
+								alt=""
+								aria-hidden="true"
+								class="game-thumbnail-image"
+								@error="markThumbnailFailed(game.id)"
+							/>
+							<span v-else class="game-thumbnail-fallback" aria-hidden="true">
+								{{ game.title.charAt(0) }}
+							</span>
+						</div>
+
+						<div class="game-summary-copy">
+							<strong class="game-summary-title">{{ game.title }}</strong>
+							<span class="game-summary-description">{{ game.description }}</span>
+						</div>
 					</li>
 				</ul>
 			</section>
@@ -89,12 +167,13 @@ function formatLanguageOption(localeCode: SupportedLocale): string {
 
 		<footer class="help-footer">
 			<ActionTrigger @activate="emit('closed')">
-				{{ previewDictionary.user.help.close }}
+				{{ helpCopy.close }}
 			</ActionTrigger>
 		</footer>
 	</ModalBase>
 </template>
 
+<!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .help-overlay {
 	font-family: var(--font-family-utility), system-ui;
@@ -103,20 +182,78 @@ function formatLanguageOption(localeCode: SupportedLocale): string {
 }
 
 .help-header {
-	text-align: center;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
 }
 
 .help-title {
 	margin: 0;
-	font-size: 1.4rem;
+	font-size: 1.35rem;
 	font-weight: 800;
 	color: #0f172a;
+}
+
+.compact-locale-switch {
+	flex-shrink: 0;
+	display: inline-flex;
+	gap: 0.2rem;
+	padding: 0.2rem;
+	border-radius: 999px;
+	background: #e2e8f0;
+}
+
+.locale-pill {
+	min-width: 2.3rem;
+	padding: 0.3rem 0.55rem;
+	border: none;
+	border-radius: 999px;
+	background: transparent;
+	color: #475569;
+	font-size: 0.78rem;
+	font-weight: 800;
+	cursor: pointer;
+	transition: background-color 140ms ease, color 140ms ease;
+}
+
+.locale-pill.is-selected {
+	background: #0284c7;
+	color: #ffffff;
+}
+
+.help-tabs {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.35rem;
+	padding: 0.25rem;
+	border-radius: 0.85rem;
+	background: #e2e8f0;
+}
+
+.help-tab {
+	min-height: 2.45rem;
+	padding: 0.4rem 0.65rem;
+	border: none;
+	border-radius: 0.65rem;
+	background: transparent;
+	color: #475569;
+	font-size: 0.9rem;
+	font-weight: 800;
+	cursor: pointer;
+	transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.help-tab.is-active {
+	background: #ffffff;
+	color: #0369a1;
+	box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 
 .help-body {
 	display: flex;
 	flex-direction: column;
-	gap: 1.1rem;
+	gap: 0.95rem;
 	overflow-y: auto;
 	padding-right: 0.2rem;
 	user-select: text;
@@ -139,6 +276,13 @@ function formatLanguageOption(localeCode: SupportedLocale): string {
 	color: #0369a1;
 }
 
+.section-summary {
+	margin: 0;
+	font-size: 0.9rem;
+	line-height: 1.4;
+	color: #475569;
+}
+
 .detail-list,
 .games-list {
 	margin: 0;
@@ -151,16 +295,82 @@ function formatLanguageOption(localeCode: SupportedLocale): string {
 	color: #334155;
 }
 
+.platform-list {
+	margin: 0.2rem 0 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+}
+
+.platform-item {
+	padding: 0.55rem 0.75rem;
+	border-radius: 0.65rem;
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+}
+
+.platform-name {
+	font-size: 0.9rem;
+	font-weight: 700;
+	color: #0f172a;
+}
+
+.platform-steps {
+	margin: 0.15rem 0 0;
+	font-size: 0.88rem;
+	line-height: 1.4;
+	color: #475569;
+}
+
 .games-list {
 	list-style: none;
 	padding-left: 0;
-	gap: 0.6rem;
+	gap: 0.65rem;
 }
 
 .game-summary-item {
 	display: flex;
+	align-items: center;
+	gap: 0.85rem;
+	padding: 0.55rem 0.7rem;
+	border-radius: 0.75rem;
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+}
+
+.game-thumbnail {
+	flex-shrink: 0;
+	width: 5.25rem;
+	aspect-ratio: 3 / 2;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 2.5px solid var(--tile-border);
+	border-bottom-width: 4px;
+	border-radius: 0.65rem;
+	background: var(--tile-accent);
+	color: #ffffff;
+}
+
+.game-thumbnail-image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.game-thumbnail-fallback {
+	font-size: 1.25rem;
+	font-weight: 900;
+	text-shadow: 0 2px 0 rgba(15, 23, 42, 0.35);
+}
+
+.game-summary-copy {
+	display: flex;
 	flex-direction: column;
 	gap: 0.15rem;
+	min-width: 0;
 }
 
 .game-summary-title {
@@ -169,7 +379,8 @@ function formatLanguageOption(localeCode: SupportedLocale): string {
 }
 
 .game-summary-description {
-	font-size: 0.88rem;
+	font-size: 0.86rem;
+	line-height: 1.38;
 	color: #475569;
 }
 

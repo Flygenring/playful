@@ -159,7 +159,8 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 					>
 						<div
 							class="game-thumbnail"
-							:style="{'--tile-accent': game.accentColor, '--tile-border': game.borderColor}">
+							:style="{'--tile-accent': game.accentColor, '--tile-border': game.borderColor}"
+						>
 							<img
 								v-if="game.imageUrl && !failedThumbnailIds.has(game.id)"
 								:src="game.imageUrl"
@@ -174,22 +175,23 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 						</div>
 
 						<div class="game-summary-copy">
-							<strong class="game-summary-title">{{ game.title }}</strong>
+							<div class="game-title-row">
+								<strong class="game-summary-title">{{ game.title }}</strong>
+								<button
+									type="button"
+									role="switch"
+									class="lobby-visibility-switch"
+									:aria-checked="game.isVisible"
+									:aria-label="formatText(helpCopy.games.lobbyToggleAria, {title: game.title})"
+									:class="{'is-checked': game.isVisible}"
+									:disabled="game.isToggleLocked"
+									@click="toggleGameLobbyVisibility(game.id)"
+								>
+									<span class="lobby-visibility-thumb"/>
+								</button>
+							</div>
 							<span class="game-summary-description">{{ game.description }}</span>
 						</div>
-
-						<button
-							type="button"
-							role="switch"
-							class="lobby-visibility-switch"
-							:aria-checked="game.isVisible"
-							:aria-label="formatText(helpCopy.games.lobbyToggleAria, {title: game.title})"
-							:class="{'is-checked': game.isVisible}"
-							:disabled="game.isToggleLocked"
-							@click="toggleGameLobbyVisibility(game.id)"
-						>
-							<span class="lobby-visibility-thumb"/>
-						</button>
 					</li>
 				</ul>
 			</section>
@@ -360,9 +362,9 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 
 .game-summary-item {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	gap: 0.85rem;
-	padding: 0.55rem 0.7rem;
+	padding: 0.6rem 0.75rem;
 	border-radius: 0.75rem;
 	background: #ffffff;
 	border: 1px solid #e2e8f0;
@@ -405,8 +407,15 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 	flex: 1;
 	display: flex;
 	flex-direction: column;
-	gap: 0.15rem;
+	gap: 0.25rem;
 	min-width: 0;
+}
+
+.game-title-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.6rem;
 }
 
 .game-summary-title {
@@ -423,10 +432,10 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 .lobby-visibility-switch {
 	flex-shrink: 0;
 	position: relative;
-	width: 3.1rem;
-	height: 1.85rem;
+	width: 2.35rem;
+	height: 1.4rem;
 	padding: 0;
-	border: 2px solid #94a3b8;
+	border: 1.5px solid #94a3b8;
 	border-radius: 999px;
 	background: #cbd5e1;
 	cursor: pointer;
@@ -447,18 +456,18 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 
 .lobby-visibility-thumb {
 	position: absolute;
-	top: 0.15rem;
-	left: 0.18rem;
-	width: 1.3rem;
-	height: 1.3rem;
+	top: 0.1rem;
+	left: 0.12rem;
+	width: 0.98rem;
+	height: 0.98rem;
 	border-radius: 999px;
 	background: #ffffff;
-	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
 	transition: transform 150ms ease;
 }
 
 .lobby-visibility-switch.is-checked .lobby-visibility-thumb {
-	transform: translateX(1.2rem);
+	transform: translateX(0.92rem);
 }
 
 .help-footer {

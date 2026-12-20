@@ -8,6 +8,8 @@ export interface BackdropPalette {
 	accentStar: string
 }
 
+export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night'
+
 export interface InterfacePalette {
 	surfacePrimary: string
 	surfaceSecondary: string

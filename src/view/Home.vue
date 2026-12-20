@@ -7,10 +7,12 @@ import SettingsGear from '@/component/SettingsGear.vue'
 import ScrollArrow from '@/component/lobby/ScrollArrow.vue'
 import GameTileCard from '@/component/lobby/GameTileCard.vue'
 import TitleSign from '@/component/lobby/TitleSign.vue'
+import type {TimeOfDay} from '@/type/graphics'
 import type {LobbyGameEntry} from '@/type/lobby'
 import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {useSoundEffects} from '@/composable/useSoundEffects'
+import {TIME_OF_DAY_BACKDROP_PALETTES} from '@/constant/colorTheme'
 import {useGameRegistry} from '@/game/registry'
 import {
 	LOBBY_BACKDROP_SCROLL_SPEED,
@@ -20,7 +22,15 @@ import {
 	LOBBY_SWIPE_THRESHOLD_PIXELS,
 	LOBBY_TILES_PER_PAGE,
 } from '@/constant/interface'
-import {MAXIMUM_FRAME_DELTA_SECONDS, MILLISECONDS_PER_SECOND} from '@/constant/time'
+import {
+	DAY_START_HOUR,
+	EVENING_START_HOUR,
+	MAXIMUM_FRAME_DELTA_SECONDS,
+	MILLISECONDS_PER_MINUTE,
+	MILLISECONDS_PER_SECOND,
+	MORNING_START_HOUR,
+	NIGHT_START_HOUR,
+} from '@/constant/time'
 import {ROUTE_NAMES} from '@/router/routes'
 
 const router = useRouter()
@@ -28,6 +38,25 @@ const {messages, formatText} = useLocale()
 const {settings} = useParentalSession()
 const {playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 const {lobbyGames} = useGameRegistry()
+
+function resolveTimeOfDayFromHour(hour: number): TimeOfDay {
+	if(hour >= MORNING_START_HOUR && hour < DAY_START_HOUR) {
+		return 'morning'
+	}
+	if(hour >= DAY_START_HOUR && hour < EVENING_START_HOUR) {
+		return 'day'
+	}
+	if(hour >= EVENING_START_HOUR && hour < NIGHT_START_HOUR) {
+		return 'evening'
+	}
+	return 'night'
+}
+
+const currentHour = ref<number>(new Date().getHours())
+
+const activeBackdropPalette = computed(() =>
+	TIME_OF_DAY_BACKDROP_PALETTES[resolveTimeOfDayFromHour(currentHour.value)],
+)
 
 const currentPageIndex = ref(0)
 const scrollDirection = ref<'up' | 'down'>('down')
@@ -61,6 +90,7 @@ const swipeTrackStyle = computed<Record<string, string>>(() => ({
 
 let animationFrameId: number | null = null
 let lastTimestampMilliseconds: number | null = null
+let hourPollIntervalId: number | null = null
 
 const totalPages = computed(() => Math.max(1, Math.ceil(lobbyGames.value.length / LOBBY_TILES_PER_PAGE)))
 
@@ -169,18 +199,28 @@ function stepLobbyBackdrop(timestampMilliseconds: number): void {
 
 onMounted(() => {
 	animationFrameId = window.requestAnimationFrame(stepLobbyBackdrop)
+	hourPollIntervalId = window.setInterval(() => {
+		currentHour.value = new Date().getHours()
+	}, MILLISECONDS_PER_MINUTE)
 })
 
 onUnmounted(() => {
 	if(animationFrameId !== null) {
 		window.cancelAnimationFrame(animationFrameId)
 	}
+	if(hourPollIntervalId !== null) {
+		window.clearInterval(hourPollIntervalId)
+	}
 })
 </script>
 
 <template>
 	<main class="lobby-screen">
-		<ProceduralBackdrop :seed="LOBBY_DEFAULT_SEED" :scroll-distance="backdropScrollDistance"/>
+		<ProceduralBackdrop
+			:seed="LOBBY_DEFAULT_SEED"
+			:scroll-distance="backdropScrollDistance"
+			:palette="activeBackdropPalette"
+		/>
 
 		<!-- Top Bar: Hanging Sign (Left) & Settings Gear Button (Right) -->
 		<header class="lobby-header">

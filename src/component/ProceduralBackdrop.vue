@@ -84,4 +84,13 @@ function computeCloudOffsetX(initialX: number, speedMultiplier: number): number 
 	height: 100%;
 	pointer-events: none;
 }
+
+.procedural-backdrop stop {
+	transition: stop-color 900ms ease;
+}
+
+.procedural-backdrop path,
+.procedural-backdrop g {
+	transition: fill 900ms ease;
+}
 </style>

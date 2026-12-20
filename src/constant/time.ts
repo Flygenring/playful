@@ -14,3 +14,11 @@ export const MAXIMUM_FRAME_DELTA_SECONDS = 0.1
  * Interval (in milliseconds) for polling wall-clock progress during cooldown breaks.
  */
 export const COOLDOWN_CLOCK_POLL_INTERVAL_MILLISECONDS = 1000
+
+/**
+ * Local hour boundaries (24-hour clock) for automatic time-of-day backdrop themes.
+ */
+export const MORNING_START_HOUR = 6
+export const DAY_START_HOUR = 10
+export const EVENING_START_HOUR = 17
+export const NIGHT_START_HOUR = 20

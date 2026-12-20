@@ -1,11 +1,19 @@
-import type {ColorTheme} from '@/type/graphics'
+import type {BackdropPalette, ColorTheme, TimeOfDay} from '@/type/graphics'
 
 /**
- * Default sensory-friendly pastel colour theme designed for calm visual contrast.
+ * Time-of-day backdrop palettes for the lobby landscape.
  */
-export const CALM_PASTEL_THEME: ColorTheme = {
-	id: 'calm-pastel',
-	backdrop: {
+export const TIME_OF_DAY_BACKDROP_PALETTES: Record<TimeOfDay, BackdropPalette> = {
+	morning: {
+		skyTop: '#fbcfe8',
+		skyBottom: '#fed7aa',
+		distantHill: '#c4b5fd',
+		midgroundHill: '#86efac',
+		foregroundHill: '#4ade80',
+		cloudFill: '#fff7ed',
+		accentStar: '#fde047',
+	},
+	day: {
 		skyTop: '#bae6fd',
 		skyBottom: '#fef3c7',
 		distantHill: '#a7f3d0',
@@ -14,6 +22,32 @@ export const CALM_PASTEL_THEME: ColorTheme = {
 		cloudFill: '#ffffff',
 		accentStar: '#fde047',
 	},
+	evening: {
+		skyTop: '#93c5fd',
+		skyBottom: '#fde68a',
+		distantHill: '#99f6e4',
+		midgroundHill: '#5eead4',
+		foregroundHill: '#0d9488',
+		cloudFill: '#fef9c3',
+		accentStar: '#fef08a',
+	},
+	night: {
+		skyTop: '#0f172a',
+		skyBottom: '#1e3a8a',
+		distantHill: '#1e293b',
+		midgroundHill: '#334155',
+		foregroundHill: '#0f766e',
+		cloudFill: '#cbd5e1',
+		accentStar: '#fef08a',
+	},
+}
+
+/**
+ * Default sensory-friendly pastel colour theme designed for calm visual contrast.
+ */
+export const CALM_PASTEL_THEME: ColorTheme = {
+	id: 'calm-pastel',
+	backdrop: TIME_OF_DAY_BACKDROP_PALETTES.day,
 	interface: {
 		surfacePrimary: '#ffffff',
 		surfaceSecondary: '#f1f5f9',
@@ -25,6 +59,7 @@ export const CALM_PASTEL_THEME: ColorTheme = {
 		overlayBackdrop: 'rgba(15, 23, 42, 0.72)',
 	},
 }
+
 
 /**
  * High-contrast dark backdrop and interface palette for improved visual accessibility.
@@ -82,7 +117,6 @@ export const LOBBY_GEAR_PALETTE = {
 	bodyBorder: '#1e293b',
 	hubFill: '#f8fafc',
 } as const
-
 
 /**
  * Tactile cartoon badge colour pairings for the lobby help trigger.

@@ -2,8 +2,9 @@ import {
 	ACTIVE_BALLOON_LEVEL_OFFSET,
 	BALLOON_SIZE_CONFIGURATIONS,
 	BALLOONS_PER_LEVEL_MULTIPLIER,
-	BUBBLE_CONFIGURATION,
+	BUBBLE_SIZE_CONFIGURATIONS,
 	FINALE_BALLOON_CONFIGURATION,
+	FINALE_BUBBLE_CONFIGURATION,
 	GENTLE_SPEED_MULTIPLIER,
 	LEVEL_SPEED_SCALING_PER_LEVEL,
 	MAXIMUM_LEVEL_SPEED_MULTIPLIER,
@@ -120,29 +121,59 @@ export function createSoapBubble(
 	id: number,
 	viewportWidth: number,
 	viewportHeight: number,
+	level: number,
 	gentleSpeed: boolean,
 ): BubbleEntity {
-	const radius =
-		BUBBLE_CONFIGURATION.minRadius +
-		Math.random() * (BUBBLE_CONFIGURATION.maxRadius - BUBBLE_CONFIGURATION.minRadius)
-	const horizontalMargin = radius + 20
+	const tierIndex = Math.floor(Math.random() * STANDARD_SIZE_TIERS.length)
+	const sizeTier = STANDARD_SIZE_TIERS.at(tierIndex) ?? 'medium'
+	const configuration = BUBBLE_SIZE_CONFIGURATIONS[sizeTier]
+
+	const horizontalMargin = configuration.radius + 24
 	const safeWidth = Math.max(horizontalMargin * 2 + 10, viewportWidth)
 	const baseX = horizontalMargin + Math.random() * (safeWidth - horizontalMargin * 2)
 
+	const speedMultiplier = computeLevelSpeedMultiplier(level, gentleSpeed)
 	const baseSpeed =
-		BUBBLE_CONFIGURATION.minSpeedPixelsPerSecond +
-		Math.random() * (BUBBLE_CONFIGURATION.maxSpeedPixelsPerSecond - BUBBLE_CONFIGURATION.minSpeedPixelsPerSecond)
+		configuration.minSpeedPixelsPerSecond +
+		Math.random() * (configuration.maxSpeedPixelsPerSecond - configuration.minSpeedPixelsPerSecond)
 
 	return {
 		id,
-		radius,
-		points: BUBBLE_CONFIGURATION.points,
+		sizeTier,
+		radius: configuration.radius,
+		points: configuration.points,
 		baseX,
 		x: baseX,
-		y: viewportHeight + radius + 24,
-		velocityY: gentleSpeed ? baseSpeed * GENTLE_SPEED_MULTIPLIER : baseSpeed,
-		swayAmplitude: 22 + Math.random() * 20,
-		swayFrequency: 1.8 + Math.random() * 1.2,
+		y: viewportHeight + configuration.radius + Math.random() * 90,
+		velocityY: baseSpeed * speedMultiplier,
+		swayAmplitude: 20 + Math.random() * 20,
+		swayFrequency: 1.6 + Math.random() * 1.1,
 		swayPhase: Math.random() * Math.PI * 2,
+	}
+}
+
+export function createFinaleBubble(
+	id: number,
+	viewportWidth: number,
+	viewportHeight: number,
+	gentleSpeed: boolean,
+): BubbleEntity {
+	const baseX = Math.max(FINALE_BUBBLE_CONFIGURATION.radius + 20, viewportWidth / 2)
+	const speed = gentleSpeed
+		? FINALE_BUBBLE_CONFIGURATION.speedPixelsPerSecond * GENTLE_SPEED_MULTIPLIER
+		: FINALE_BUBBLE_CONFIGURATION.speedPixelsPerSecond
+
+	return {
+		id,
+		sizeTier: 'finale',
+		radius: FINALE_BUBBLE_CONFIGURATION.radius,
+		points: FINALE_BUBBLE_CONFIGURATION.points,
+		baseX,
+		x: baseX,
+		y: viewportHeight + FINALE_BUBBLE_CONFIGURATION.radius + 30,
+		velocityY: speed,
+		swayAmplitude: 24,
+		swayFrequency: 1.2,
+		swayPhase: 0,
 	}
 }

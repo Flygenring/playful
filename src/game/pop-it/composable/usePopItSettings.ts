@@ -1,6 +1,10 @@
 import {reactive, watch} from 'vue'
-import {DEFAULT_POP_IT_PREFERENCES, STORAGE_KEY_POP_IT_PREFERENCES} from '../constant/balloon'
-import type {PopItPreferences} from '../types'
+import {
+	DEFAULT_POP_IT_PREFERENCES,
+	POP_IT_GAME_MODES,
+	STORAGE_KEY_POP_IT_PREFERENCES,
+} from '../constant/balloon'
+import type {PopItGameMode, PopItPreferences} from '../types'
 
 function loadStoredPreferences(): PopItPreferences {
 	try {
@@ -9,8 +13,12 @@ function loadStoredPreferences(): PopItPreferences {
 			return {...DEFAULT_POP_IT_PREFERENCES}
 		}
 		const parsed = JSON.parse(rawValue) as Partial<PopItPreferences>
+		const storedMode = POP_IT_GAME_MODES.includes(parsed.gameMode as PopItGameMode)
+			? (parsed.gameMode as PopItGameMode)
+			: DEFAULT_POP_IT_PREFERENCES.gameMode
+
 		return {
-			includeBubbles: Boolean(parsed.includeBubbles ?? DEFAULT_POP_IT_PREFERENCES.includeBubbles),
+			gameMode: storedMode,
 			showConfetti: Boolean(parsed.showConfetti ?? DEFAULT_POP_IT_PREFERENCES.showConfetti),
 			gentleSpeed: Boolean(parsed.gentleSpeed ?? DEFAULT_POP_IT_PREFERENCES.gentleSpeed),
 		}

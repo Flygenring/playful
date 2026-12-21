@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import ModalBase from '@/component/ModalBase.vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
+import PillSwitch from '@/component/control/PillSwitch.vue'
 import Toggle from '@/component/control/Toggle.vue'
 import {usePopItSettings} from '../composable/usePopItSettings'
+import {POP_IT_GAME_MODES} from '../constant/balloon'
 import {usePopItLocale} from '../locale'
+import type {PopItGameMode} from '../types'
 
 const emit = defineEmits<{
 	closed: []
@@ -11,6 +14,10 @@ const emit = defineEmits<{
 
 const {copy} = usePopItLocale()
 const {preferences, resetPreferences} = usePopItSettings()
+
+function formatModeOption(mode: PopItGameMode): string {
+	return copy.value.settings.gameMode.options[mode]
+}
 </script>
 
 <template>
@@ -33,10 +40,12 @@ const {preferences, resetPreferences} = usePopItSettings()
 		</header>
 
 		<div class="options-list">
-			<Toggle
-				v-model="preferences.includeBubbles"
-				:title="copy.settings.bubbles.title"
-				:description="copy.settings.bubbles.description"
+			<PillSwitch
+				v-model="preferences.gameMode"
+				:title="copy.settings.gameMode.title"
+				:description="copy.settings.gameMode.description"
+				:options="POP_IT_GAME_MODES"
+				:format-option="formatModeOption"
 			/>
 
 			<Toggle

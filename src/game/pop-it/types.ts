@@ -1,5 +1,7 @@
 export type BalloonSizeTier = 'small' | 'medium' | 'large' | 'finale'
 
+export type PopItGameMode = 'balloons' | 'bubbles'
+
 export type PopItPhase = 'start' | 'playing' | 'level-complete'
 
 export interface BalloonColorSwatch {
@@ -30,6 +32,7 @@ export interface BalloonEntity {
 
 export interface BubbleEntity {
 	readonly id: number
+	readonly sizeTier: BalloonSizeTier
 	readonly radius: number
 	readonly points: number
 	baseX: number
@@ -42,7 +45,7 @@ export interface BubbleEntity {
 }
 
 export interface PopItPreferences {
-	includeBubbles: boolean
+	gameMode: PopItGameMode
 	showConfetti: boolean
 	gentleSpeed: boolean
 }

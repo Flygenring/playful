@@ -1,7 +1,9 @@
-import type {BalloonSizeTier, PopItPreferences} from '../types'
+import type {BalloonSizeTier, PopItGameMode, PopItPreferences} from '../types'
 
 export const STORAGE_KEY_POP_IT_PREFERENCES = 'playful.popIt.preferences.v1'
 export const STORAGE_KEY_POP_IT_HIGH_SCORE = 'playful.popIt.highScore.v1'
+
+export const POP_IT_GAME_MODES: ReadonlyArray<PopItGameMode> = Array.of('balloons', 'bubbles')
 
 export const INITIAL_LEVEL = 1
 export const BALLOONS_PER_LEVEL_MULTIPLIER = 15
@@ -25,21 +27,21 @@ export const BALLOON_SIZE_CONFIGURATIONS: Record<
 	}
 > = {
 	small: {
-		radius: 34,
+		radius: 46,
 		points: 3,
 		minSpeedPixelsPerSecond: 135,
 		maxSpeedPixelsPerSecond: 175,
 		confettiDotCount: 3,
 	},
 	medium: {
-		radius: 46,
+		radius: 58,
 		points: 2,
 		minSpeedPixelsPerSecond: 105,
 		maxSpeedPixelsPerSecond: 140,
 		confettiDotCount: 4,
 	},
 	large: {
-		radius: 58,
+		radius: 70,
 		points: 1,
 		minSpeedPixelsPerSecond: 80,
 		maxSpeedPixelsPerSecond: 110,
@@ -48,24 +50,49 @@ export const BALLOON_SIZE_CONFIGURATIONS: Record<
 }
 
 export const FINALE_BALLOON_CONFIGURATION = {
-	radius: 86,
+	radius: 96,
 	points: 10,
 	speedPixelsPerSecond: 72,
 	confettiDotCount: 12,
 } as const
 
-export const BUBBLE_CONFIGURATION = {
-	minRadius: 24,
-	maxRadius: 36,
-	points: 1,
-	minSpeedPixelsPerSecond: 90,
-	maxSpeedPixelsPerSecond: 130,
-	spawnIntervalSeconds: 1.4,
-	maxActiveBubbles: 6,
+export const BUBBLE_SIZE_CONFIGURATIONS: Record<
+	Exclude<BalloonSizeTier, 'finale'>,
+	{
+		readonly radius: number
+		readonly points: number
+		readonly minSpeedPixelsPerSecond: number
+		readonly maxSpeedPixelsPerSecond: number
+	}
+> = {
+	small: {
+		radius: 42,
+		points: 3,
+		minSpeedPixelsPerSecond: 125,
+		maxSpeedPixelsPerSecond: 165,
+	},
+	medium: {
+		radius: 54,
+		points: 2,
+		minSpeedPixelsPerSecond: 95,
+		maxSpeedPixelsPerSecond: 130,
+	},
+	large: {
+		radius: 66,
+		points: 1,
+		minSpeedPixelsPerSecond: 75,
+		maxSpeedPixelsPerSecond: 105,
+	},
+}
+
+export const FINALE_BUBBLE_CONFIGURATION = {
+	radius: 92,
+	points: 10,
+	speedPixelsPerSecond: 68,
 } as const
 
 export const DEFAULT_POP_IT_PREFERENCES: PopItPreferences = {
-	includeBubbles: true,
+	gameMode: 'balloons',
 	showConfetti: true,
 	gentleSpeed: false,
 }

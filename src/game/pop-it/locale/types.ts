@@ -13,7 +13,14 @@ export interface PopItLocale extends GameLocaleEntry {
 		openOptionsAria: string
 		closeOptionsAria: string
 		resetDefaults: string
-		bubbles: PopItSettingCopy
+		gameMode: {
+			title: string
+			description: string
+			options: {
+				balloons: string
+				bubbles: string
+			}
+		}
 		confetti: PopItSettingCopy
 		gentleSpeed: PopItSettingCopy
 	}

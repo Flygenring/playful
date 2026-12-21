@@ -2,23 +2,27 @@ import type {PopItLocale} from './types'
 
 export const POP_IT_DANISH: PopItLocale = {
 	title: 'Pop Balloner',
-	description: 'Spræng svævende balloner fyldt med konfetti, og stryg hen over sæbebobler.',
+	description: 'Spræng svævende balloner fyldt med konfetti, eller stryg hen over sæbebobler.',
 	settings: {
 		optionsTitle: 'Indstillinger for Pop Balloner',
 		openOptionsAria: 'Indstillinger for Pop Balloner',
 		closeOptionsAria: 'Luk indstillinger',
 		resetDefaults: 'Nulstil standarder',
-		bubbles: {
-			title: 'Sæbebobler',
-			description: 'Tilføj sæbebobler, der sprænger når du stryger hen over dem',
+		gameMode: {
+			title: 'Spiltype',
+			description: 'Tryk på farverige balloner eller stryg hen over sæbebobler',
+			options: {
+				balloons: 'Balloner',
+				bubbles: 'Sæbebobler',
+			},
 		},
 		confetti: {
 			title: 'Ballonkonfetti',
-			description: 'Skyd farverig konfetti ud, hver gang en ballon sprænger',
+			description: 'Skyd farverig konfetti ud, hver gang en ballon eller boble sprænger',
 		},
 		gentleSpeed: {
 			title: 'Rolig svævefart',
-			description: 'Ballonerne svæver langsommere opad for de mindste',
+			description: 'Balloner og bobler svæver langsommere opad for de mindste',
 		},
 	},
 	play: {
@@ -27,10 +31,10 @@ export const POP_IT_DANISH: PopItLocale = {
 		scoreBadge: 'Point: {score}',
 		bestScore: 'Bedst: {score}',
 		taglinePrimary: 'Spræng de svævende balloner!',
-		taglineSecondary: 'Stryg gennem sæbeboblerne for ekstra pop!',
+		taglineSecondary: 'Skift til Sæbebobler i indstillinger for at stryge og poppe!',
 		startAction: 'Start',
 		levelCompleteTitle: 'Bane {level} klaret!',
-		levelCompleteSubtitle: 'Gør klar til næste flok balloner...',
+		levelCompleteSubtitle: 'Gør klar til næste runde...',
 		wellDonePlayer: 'Flot klaret, {name}!',
 		done: 'Færdig',
 	},

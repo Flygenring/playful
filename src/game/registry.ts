@@ -1,30 +1,44 @@
 import {computed} from 'vue'
 import {registerGameLocale, useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
+import {resetPopItScores} from '@/game/pop-it/composable/usePopItSession'
+import {POP_IT_GAME_ID, POP_IT_LOCALES} from '@/game/pop-it/locale'
 import {resetSpeedTapScores} from '@/game/speed-tap/composable/useSpeedTapSession'
 import {SPEED_TAP_GAME_ID, SPEED_TAP_LOCALES} from '@/game/speed-tap/locale'
 import type {RegisteredGame} from '@/type/game'
 import type {LobbyGameEntry} from '@/type/lobby'
 
 registerGameLocale(SPEED_TAP_GAME_ID, SPEED_TAP_LOCALES)
+registerGameLocale(POP_IT_GAME_ID, POP_IT_LOCALES)
 
 /**
  * Import the game tile images
  */
 import speedTapTileImage from '@/assets/game/speed-tap.jpg'
+import popItTileImage from '@/assets/game/pop-it.jpg'
 
 /**
  * Add active mini-games here. Each entry automatically appears in the lobby
  * and resolves dynamically inside `Game.vue`.
  */
-export const REGISTERED_GAMES: ReadonlyArray<RegisteredGame> = Array.of<RegisteredGame>({
-	id: SPEED_TAP_GAME_ID,
-	accentColor: '#38bdf8',
-	borderColor: '#0369a1',
-	imageUrl: speedTapTileImage,
-	resetScores: resetSpeedTapScores,
-	component: () => import('@/game/speed-tap/SpeedTap.vue'),
-})
+export const REGISTERED_GAMES: ReadonlyArray<RegisteredGame> = Array.of<RegisteredGame>(
+	{
+		id: SPEED_TAP_GAME_ID,
+		accentColor: '#38bdf8',
+		borderColor: '#0369a1',
+		imageUrl: speedTapTileImage,
+		resetScores: resetSpeedTapScores,
+		component: () => import('@/game/speed-tap/SpeedTap.vue'),
+	},
+	{
+		id: POP_IT_GAME_ID,
+		accentColor: '#4ade80',
+		borderColor: '#15803d',
+		imageUrl: popItTileImage,
+		resetScores: resetPopItScores,
+		component: () => import('@/game/pop-it/PopIt.vue'),
+	},
+)
 
 export function findRegisteredGame(gameId: string): RegisteredGame | undefined {
 	return REGISTERED_GAMES.find((entry) => entry.id === gameId)

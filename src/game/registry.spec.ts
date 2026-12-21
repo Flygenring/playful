@@ -12,12 +12,15 @@ describe('Game Registry', () => {
 	it('exposes registered mini-games in the lobby and resolves their lazy component loader', async() => {
 		const {lobbyGames} = useGameRegistry()
 
-		expect(REGISTERED_GAMES).toHaveLength(1)
-		expect(lobbyGames.value).toHaveLength(1)
+		expect(REGISTERED_GAMES).toHaveLength(2)
+		expect(lobbyGames.value).toHaveLength(2)
 		expect(lobbyGames.value.at(0)).toMatchObject({
 			id: 'speed-tap',
-			routeName: 'speed-tap',
 			title: 'Speed Tap',
+		})
+		expect(lobbyGames.value.at(1)).toMatchObject({
+			id: 'pop-it',
+			title: 'Pop It',
 		})
 
 		const resolved = findRegisteredGame('speed-tap')

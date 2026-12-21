@@ -207,9 +207,16 @@ describe('ModalHelp', () => {
 		expect(wrapper.find('img.game-thumbnail-image').exists()).toBe(true)
 
 		const gameSwitches = wrapper.findAll('button.lobby-visibility-switch')
-		expect(gameSwitches.length).toBeGreaterThan(0)
+		expect(gameSwitches).toHaveLength(2)
 		expect(gameSwitches.at(0)?.attributes('aria-checked')).toBe('true')
-		expect(gameSwitches.at(0)?.attributes('disabled')).toBeDefined()
+		expect(gameSwitches.at(0)?.attributes('disabled')).toBeUndefined()
+
+		await gameSwitches.at(0)?.trigger('click')
+		expect(gameSwitches.at(0)?.attributes('aria-checked')).toBe('false')
+		expect(gameSwitches.at(1)?.attributes('disabled')).toBeDefined()
+
+		// Restore visibility so subsequent assertions remain clean
+		await gameSwitches.at(0)?.trigger('click')
 
 		const localePills = wrapper.findAll('button.locale-pill')
 		await localePills.at(1)?.trigger('click')

@@ -142,7 +142,7 @@ describe('Home Lobby Settings Trigger', () => {
 
 			await firstTile.trigger('click')
 			expect(wrapper.vm.$route.name).toBe(ROUTE_NAMES.home)
-			expect(wrapper.findAll('button.game-tile-card')).toHaveLength(1)
+			expect(wrapper.findAll('button.game-tile-card')).toHaveLength(2)
 		} finally {
 			mutableRegistry.splice(mutableRegistry.length - addedCount, addedCount)
 		}
@@ -189,7 +189,8 @@ describe('Home Lobby Settings Trigger', () => {
 		useParentalSession().settings.hiddenGameIds = Array.of('speed-tap')
 
 		const wrapper = await mountLobbyView()
-		expect(wrapper.text()).not.toContain('Speed Tap')
-		expect(wrapper.findAll('button.game-tile-card')).toHaveLength(0)
+		const remainingTiles = wrapper.findAll('button.game-tile-card')
+		expect(remainingTiles).toHaveLength(1)
+		expect(remainingTiles.at(0)?.attributes('aria-label')).toContain('Pop It')
 	})
 })

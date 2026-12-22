@@ -8,7 +8,6 @@ import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {useSoundEffects} from '@/composable/useSoundEffects'
 import {GAME_HUD_PALETTE} from '@/constant/colorTheme'
-import {findRegisteredGame} from '@/game/registry'
 import {ROUTE_NAMES} from '@/router/routes'
 
 const props = defineProps<{
@@ -16,7 +15,7 @@ const props = defineProps<{
 }>()
 
 const router = useRouter()
-const {messages, formatText, resolveGameTitle} = useLocale()
+const {messages, formatText} = useLocale()
 const {
 	remainingPlaySeconds,
 	hasTimeLimit,
@@ -28,10 +27,6 @@ const {
 	formatDurationSeconds,
 } = useParentalSession()
 const {playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
-
-const activeGame = computed(() => findRegisteredGame(props.gameId))
-
-const activeGameTitle = computed<string>(() => resolveGameTitle(activeGame.value?.id ?? props.gameId))
 
 const {startLoop} = useGameLoop({
 	isExternallyPaused: isCooldownActive,
@@ -134,10 +129,6 @@ onMounted(() => {
 			</div>
 
 			<div class="hud-center">
-				<div class="title-plaque">
-					<span class="game-title">{{ activeGameTitle }}</span>
-				</div>
-
 				<div class="hud-controls">
 					<slot name="controls"/>
 				</div>

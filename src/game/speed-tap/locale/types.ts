@@ -38,6 +38,7 @@ export interface SpeedTapLocale extends GameLocaleEntry {
 		taglineSecondary: string
 		defaultTargetLine: string
 		startAction: string
+		resumeAction: string
 		countdownPrompt: string
 		tapAction: string
 		finishRound: string

@@ -35,6 +35,7 @@ export const POP_IT_DANISH: PopItLocale = {
 		bubblesTaglinePrimary: 'Stryg hen over de glimtende sæbebobler!',
 		bubblesTaglineSecondary: 'Skift til Balloner i indstillinger for at trykke og poppe!',
 		startAction: 'Start',
+		resumeAction: 'Fortsæt',
 		levelCompleteTitle: 'Bane {level} klaret!',
 		levelCompleteSubtitle: 'Gør klar til næste runde...',
 		wellDonePlayer: 'Flot klaret, {name}!',

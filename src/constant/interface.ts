@@ -14,6 +14,11 @@ export const SESSION_CAUTION_THRESHOLD_SECONDS = 300
 export const SESSION_WARNING_THRESHOLD_SECONDS = 60
 
 /**
+ * Maximum age (in seconds) of a saved mid-round game snapshot eligible for resume.
+ */
+export const GAME_RESUME_THRESHOLD_SECONDS = 30
+
+/**
  * Procedural SVG viewport and generation bounds.
  */
 export const BACKDROP_VIEWBOX_WIDTH = 1200

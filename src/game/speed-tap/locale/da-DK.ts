@@ -56,6 +56,7 @@ export const SPEED_TAP_DANISH: SpeedTapLocale = {
 		taglineSecondary: 'Tryk så hurtigt dine fingre kan!',
 		defaultTargetLine: 'Prøv at få mere end {target}!',
 		startAction: 'Start',
+		resumeAction: 'Fortsæt',
 		countdownPrompt: 'Få fingrene klar...',
 		tapAction: 'TRYK!',
 		finishRound: 'Afslut runde',

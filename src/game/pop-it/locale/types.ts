@@ -34,6 +34,7 @@ export interface PopItLocale extends GameLocaleEntry {
 		bubblesTaglinePrimary: string
 		bubblesTaglineSecondary: string
 		startAction: string
+		resumeAction: string
 		levelCompleteTitle: string
 		levelCompleteSubtitle: string
 		wellDonePlayer: string

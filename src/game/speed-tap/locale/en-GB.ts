@@ -56,6 +56,7 @@ export const SPEED_TAP_ENGLISH_BRITISH: SpeedTapLocale = {
 		taglineSecondary: 'Tap as fast as your fingers can fly!',
 		defaultTargetLine: 'The star target is {target} — can you beat it?',
 		startAction: 'Start',
+		resumeAction: 'Resume',
 		countdownPrompt: 'Get your fingers ready...',
 		tapAction: 'TAP!',
 		finishRound: 'Finish Round',

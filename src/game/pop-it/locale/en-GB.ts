@@ -35,6 +35,7 @@ export const POP_IT_ENGLISH_BRITISH: PopItLocale = {
 		bubblesTaglinePrimary: 'Swipe across the shimmering soap bubbles!',
 		bubblesTaglineSecondary: 'Switch to Balloons in options to tap and pop!',
 		startAction: 'Start',
+		resumeAction: 'Resume',
 		levelCompleteTitle: 'Level {level} Complete!',
 		levelCompleteSubtitle: 'Get ready for the next batch...',
 		wellDonePlayer: 'Brilliant popping, {name}!',

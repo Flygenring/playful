@@ -68,6 +68,11 @@ function beginNewRound(): void {
 	session.startRound()
 }
 
+function resumePreviousRound(): void {
+	activePointerIdentifiers.value.clear()
+	session.resumeRound()
+}
+
 function registerTargetPointerDown(event: PointerEvent): void {
 	if(session.phase.value !== 'playing') {
 		return
@@ -156,7 +161,12 @@ function closeRoundOptions(): void {
 				:class="{'is-screen-wide': preferences.allowScreenWideTap && session.phase.value === 'playing'}"
 				@pointerdown="registerArenaPointerDown"
 			>
-				<StartScreen v-if="session.phase.value === 'start'" @start="beginNewRound"/>
+				<StartScreen
+					v-if="session.phase.value === 'start'"
+					:can-resume="session.hasResumableRound.value"
+					@start="beginNewRound"
+					@resume="resumePreviousRound"
+				/>
 
 				<CountdownScreen
 					v-else-if="session.phase.value === 'countdown'"

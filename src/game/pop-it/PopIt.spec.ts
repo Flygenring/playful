@@ -1,7 +1,8 @@
 import {mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {useParentalSession} from '@/composable/useParentalSession'
 import {createAppRouter} from '@/router'
+import {useParentalSession} from '@/composable/useParentalSession'
+import {useGameResume} from '@/composable/useGameResume'
 import {usePopItSettings} from './composable/usePopItSettings'
 import {computeTargetActiveBalloons} from './engine/balloonSpawner'
 import PopIt from './PopIt.vue'
@@ -15,6 +16,8 @@ describe('PopIt Mini-Game', () => {
 		parentalSession.settings.locale = 'en-GB'
 		parentalSession.settings.isMuted = true
 		parentalSession.settings.reducedMotion = true
+
+		useGameResume().clearGameSnapshot()
 
 		const {preferences, resetPreferences} = usePopItSettings()
 		resetPreferences()

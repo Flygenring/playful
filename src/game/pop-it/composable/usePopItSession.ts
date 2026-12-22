@@ -1,5 +1,6 @@
 import {computed, onUnmounted, ref, watch, type Ref} from 'vue'
 import {useGameLoop} from '@/composable/useGameLoop'
+import {useGameResume} from '@/composable/useGameResume'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {useSoundEffects} from '@/composable/useSoundEffects'
 import {
@@ -22,7 +23,8 @@ import {
 	createSoapBubble,
 	createStandardBalloon,
 } from '../engine/balloonSpawner'
-import type {BalloonEntity, BubbleEntity, PopItPhase} from '../types'
+import {POP_IT_GAME_ID} from '../locale'
+import type {BalloonEntity, BubbleEntity, PopItGameMode, PopItPhase} from '../types'
 import {usePopItSettings} from './usePopItSettings'
 
 export function resetPopItScores(): void {
@@ -37,13 +39,29 @@ export interface PopItSessionCallbacks {
 	onPopConfetti: (x: number, y: number, particleCount: number) => void
 }
 
+interface PopItResumeSnapshot {
+	readonly level: number
+	readonly poppedInLevel: number
+	readonly score: number
+	readonly gameMode: PopItGameMode
+}
+
 export function usePopItSession(
 	stageDimensions: Ref<{width: number; height: number}>,
 	callbacks: PopItSessionCallbacks,
 ) {
 	const {preferences} = usePopItSettings()
 	const {isGamePaused, setGameplayActive} = useParentalSession()
+	const {saveGameSnapshot, peekGameSnapshot, clearGameSnapshot} = useGameResume()
 	const {playRisingPop, playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
+
+	const initialSavedSnapshot = peekGameSnapshot<PopItResumeSnapshot>(POP_IT_GAME_ID)
+	const resumableSnapshot = ref<PopItResumeSnapshot | null>(
+		initialSavedSnapshot && initialSavedSnapshot.gameMode === preferences.gameMode
+			? initialSavedSnapshot
+			: null,
+	)
+	const hasResumableGame = computed(() => resumableSnapshot.value !== null)
 
 	const phase = ref<PopItPhase>('start')
 	const level = ref(INITIAL_LEVEL)
@@ -68,11 +86,26 @@ export function usePopItSession(
 
 	onUnmounted(() => {
 		setGameplayActive(false)
+		if(
+			phase.value === 'playing' &&
+			(level.value > INITIAL_LEVEL || poppedInLevel.value > 0 || score.value > 0)
+		) {
+			saveGameSnapshot<PopItResumeSnapshot>(POP_IT_GAME_ID, {
+				level: level.value,
+				poppedInLevel: poppedInLevel.value,
+				score: score.value,
+				gameMode: preferences.gameMode,
+			})
+		}
 	})
 
 	watch(
 		() => preferences.gameMode,
 		() => {
+			if(resumableSnapshot.value && resumableSnapshot.value.gameMode !== preferences.gameMode) {
+				resumableSnapshot.value = null
+				clearGameSnapshot(POP_IT_GAME_ID)
+			}
 			if(phase.value !== 'start') {
 				cancelToStart()
 			}
@@ -218,6 +251,8 @@ export function usePopItSession(
 
 	function startGame(): void {
 		void unlockAudioEngine()
+		resumableSnapshot.value = null
+		clearGameSnapshot(POP_IT_GAME_ID)
 		level.value = INITIAL_LEVEL
 		poppedInLevel.value = 0
 		score.value = 0
@@ -225,6 +260,27 @@ export function usePopItSession(
 		levelCompleteTimer = 0
 		balloons.value = new Array<BalloonEntity>()
 		bubbles.value = new Array<BubbleEntity>()
+		phase.value = 'playing'
+		replenishTargets()
+		startLoop()
+	}
+
+	function resumeGame(): void {
+		const snapshot = resumableSnapshot.value
+		if(!snapshot) {
+			startGame()
+			return
+		}
+		void unlockAudioEngine()
+		level.value = snapshot.level
+		poppedInLevel.value = snapshot.poppedInLevel
+		score.value = snapshot.score
+		comboCount.value = 0
+		levelCompleteTimer = 0
+		balloons.value = new Array<BalloonEntity>()
+		bubbles.value = new Array<BubbleEntity>()
+		resumableSnapshot.value = null
+		clearGameSnapshot(POP_IT_GAME_ID)
 		phase.value = 'playing'
 		replenishTargets()
 		startLoop()
@@ -348,9 +404,11 @@ export function usePopItSession(
 		levelQuota,
 		score,
 		highScore,
+		hasResumableGame,
 		balloons,
 		bubbles,
 		startGame,
+		resumeGame,
 		cancelToStart,
 		handlePointerTap,
 		handlePointerDrag,

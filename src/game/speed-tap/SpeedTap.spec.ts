@@ -1,7 +1,8 @@
 import {mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {useParentalSession} from '@/composable/useParentalSession'
 import {createAppRouter} from '@/router'
+import {useParentalSession} from '@/composable/useParentalSession'
+import {useGameResume} from '@/composable/useGameResume'
 import {useSpeedTapSettings} from '@/game/speed-tap/composable/useSpeedTapSettings'
 import {COUNTDOWN_STEP_SECONDS} from '@/game/speed-tap/constant/round'
 import SpeedTap from './SpeedTap.vue'
@@ -28,6 +29,8 @@ describe('SpeedTap Mini-Game', () => {
 		const parentalSession = useParentalSession()
 		parentalSession.settings.isMuted = true
 		parentalSession.settings.reducedMotion = true
+
+		useGameResume().clearGameSnapshot()
 
 		const {preferences, resetPreferences} = useSpeedTapSettings()
 		resetPreferences()

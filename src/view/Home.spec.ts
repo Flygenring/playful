@@ -84,7 +84,7 @@ describe('Home Lobby Settings Trigger', () => {
 		await gearButton.trigger('pointerup', {isPrimary: true, pointerId: 1})
 		expect(wrapper.findAll('[role="dialog"]')).toHaveLength(1)
 
-		// Solve the challenge challenge to unlock ModalSettingsParental
+		// Solve the challenge to unlock ModalSettingsParental
 		const expectedAnswer = solveRenderedPrompt(wrapper.find('.challenge-prompt').text())
 		await wrapper.find('#parental-challenge-input').setValue(String(expectedAnswer))
 		await wrapper.find('form.challenge-section').trigger('submit')
@@ -142,7 +142,7 @@ describe('Home Lobby Settings Trigger', () => {
 
 			await firstTile.trigger('click')
 			expect(wrapper.vm.$route.name).toBe(ROUTE_NAMES.home)
-			expect(wrapper.findAll('button.game-tile-card')).toHaveLength(2)
+			expect(wrapper.findAll('button.game-tile-card')).toHaveLength(3)
 		} finally {
 			mutableRegistry.splice(mutableRegistry.length - addedCount, addedCount)
 		}
@@ -190,7 +190,8 @@ describe('Home Lobby Settings Trigger', () => {
 
 		const wrapper = await mountLobbyView()
 		const remainingTiles = wrapper.findAll('button.game-tile-card')
-		expect(remainingTiles).toHaveLength(1)
+		expect(remainingTiles).toHaveLength(2)
 		expect(remainingTiles.at(0)?.attributes('aria-label')).toContain('Pop It')
+		expect(remainingTiles.at(1)?.attributes('aria-label')).toContain('Star Racer')
 	})
 })

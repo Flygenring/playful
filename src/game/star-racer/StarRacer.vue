@@ -1,0 +1,419 @@
+<script setup lang="ts">
+import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
+import ConfettiCanvas from '@/component/ConfettiCanvas.vue'
+import GameHud from '@/component/GameHud.vue'
+import GameStartScreen from '@/component/GameStartScreen.vue'
+import ProceduralBackdrop from '@/component/ProceduralBackdrop.vue'
+import GameOptionsTrigger from '@/component/control/GameOptionsTrigger.vue'
+import {useParentalSession} from '@/composable/useParentalSession'
+import type {GameStageProps} from '@/type/game'
+import type {BackdropPalette} from '@/type/graphics'
+import PedalArrow from './component/PedalArrow.vue'
+import RaceCar from './component/RaceCar.vue'
+import StarItem from './component/StarItem.vue'
+import StarRacerOptionsModal from './component/StarRacerOptionsModal.vue'
+import {useStarRacerSession} from './composable/useStarRacerSession'
+import {useStarRacerSettings} from './composable/useStarRacerSettings'
+import {STAR_RACER_PALETTE} from './constant/palette'
+import {
+	CAR_SCREEN_ANCHOR_RATIO,
+	STAR_COLLECTION_CONFETTI_COUNT,
+	TRACK_VIEWBOX_HEIGHT,
+	TRACK_VIEWBOX_WIDTH,
+} from './constant/physics'
+import {useStarRacerLocale} from './locale'
+
+defineProps<GameStageProps>()
+
+const {copy, formatText} = useStarRacerLocale()
+const {settings, isGamePaused} = useParentalSession()
+const {preferences} = useStarRacerSettings()
+
+const isOptionsModalOpen = ref(false)
+const confettiCanvasReference = ref<InstanceType<typeof ConfettiCanvas> | null>(null)
+const reversePointerIds = ref<Set<number>>(new Set())
+const forwardPointerIds = ref<Set<number>>(new Set())
+const hopPointerIds = ref<Set<number>>(new Set())
+const pressedArrowKeys = ref<Set<string>>(new Set())
+
+const isReversePressed = computed(
+	() => reversePointerIds.value.size > 0 || pressedArrowKeys.value.has('ArrowLeft'),
+)
+const isForwardPressed = computed(
+	() => forwardPointerIds.value.size > 0 || pressedArrowKeys.value.has('ArrowRight'),
+)
+const isHopPressed = computed(
+	() => hopPointerIds.value.size > 0 || pressedArrowKeys.value.has('ArrowUp'),
+)
+
+const starRacerBackdropPalette: BackdropPalette = {
+	skyTop: STAR_RACER_PALETTE.skyTop,
+	skyBottom: STAR_RACER_PALETTE.skyBottom,
+	distantHill: '#4ade80',
+	midgroundHill: '#16a34a',
+	foregroundHill: '#15803d',
+	cloudFill: '#ffffff',
+	accentStar: STAR_RACER_PALETTE.starFill,
+}
+
+const session = useStarRacerSession({
+	onStarCollected(worldX, worldY) {
+		if(!preferences.showConfetti || typeof window === 'undefined') {
+			return
+		}
+		const screenRatioX = (worldX - session.cameraWorldX.value) / TRACK_VIEWBOX_WIDTH
+		const screenRatioY = worldY / TRACK_VIEWBOX_HEIGHT
+		confettiCanvasReference.value?.burstAt(
+			screenRatioX * window.innerWidth,
+			screenRatioY * window.innerHeight,
+			STAR_COLLECTION_CONFETTI_COUNT,
+		)
+	},
+	onStageCelebration() {
+		if(preferences.showConfetti) {
+			confettiCanvasReference.value?.celebrateSides()
+		}
+	},
+})
+
+const carScreenX = computed(() => TRACK_VIEWBOX_WIDTH * CAR_SCREEN_ANCHOR_RATIO)
+
+const paletteVariables = computed(() => ({
+	'--star-racer-sky-top': STAR_RACER_PALETTE.skyTop,
+	'--star-racer-sky-bottom': STAR_RACER_PALETTE.skyBottom,
+	'--star-racer-hill-border': STAR_RACER_PALETTE.hillBorder,
+	'--star-racer-badge-overlay': STAR_RACER_PALETTE.badgeOverlay,
+}))
+
+function syncPedalActiveStates(): void {
+	session.setReverseActive(isReversePressed.value)
+	session.setForwardActive(isForwardPressed.value)
+}
+
+function clearAllPedalInputs(): void {
+	reversePointerIds.value.clear()
+	forwardPointerIds.value.clear()
+	hopPointerIds.value.clear()
+	pressedArrowKeys.value.clear()
+	session.clearPedalInputs()
+}
+
+watch([isOptionsModalOpen, isGamePaused], ([isOpen, isPaused]) => {
+	if(isOpen || isPaused) {
+		clearAllPedalInputs()
+	}
+})
+
+watch(
+	() => session.phase.value,
+	(currentPhase) => {
+		if(currentPhase !== 'playing') {
+			clearAllPedalInputs()
+		}
+	},
+)
+
+function beginReversePress(event: PointerEvent): void {
+	reversePointerIds.value.add(event.pointerId)
+	syncPedalActiveStates()
+}
+
+function endReversePress(event: PointerEvent): void {
+	reversePointerIds.value.delete(event.pointerId)
+	syncPedalActiveStates()
+}
+
+function beginForwardPress(event: PointerEvent): void {
+	forwardPointerIds.value.add(event.pointerId)
+	syncPedalActiveStates()
+}
+
+function endForwardPress(event: PointerEvent): void {
+	forwardPointerIds.value.delete(event.pointerId)
+	syncPedalActiveStates()
+}
+
+function beginHopPress(event: PointerEvent): void {
+	hopPointerIds.value.add(event.pointerId)
+	session.triggerHop()
+}
+
+function endHopPress(event: PointerEvent): void {
+	hopPointerIds.value.delete(event.pointerId)
+}
+
+function beginArrowKeyPress(event: KeyboardEvent): void {
+	if(session.phase.value !== 'playing' || isOptionsModalOpen.value || isGamePaused.value) {
+		return
+	}
+	if(event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'ArrowUp') {
+		return
+	}
+	if(event.key === 'ArrowUp' && !preferences.showHopControl) {
+		return
+	}
+
+	event.preventDefault()
+	if(event.repeat || pressedArrowKeys.value.has(event.key)) {
+		return
+	}
+
+	pressedArrowKeys.value.add(event.key)
+	if(event.key === 'ArrowUp') {
+		session.triggerHop()
+		return
+	}
+	syncPedalActiveStates()
+}
+
+function endArrowKeyPress(event: KeyboardEvent): void {
+	if(!pressedArrowKeys.value.has(event.key)) {
+		return
+	}
+	pressedArrowKeys.value.delete(event.key)
+	syncPedalActiveStates()
+}
+
+function beginStarRacer(): void {
+	clearAllPedalInputs()
+	session.startGame()
+}
+
+function resumeStarRacer(): void {
+	clearAllPedalInputs()
+	session.resumeGame()
+}
+
+onMounted(() => {
+	window.addEventListener('keydown', beginArrowKeyPress)
+	window.addEventListener('keyup', endArrowKeyPress)
+	window.addEventListener('blur', clearAllPedalInputs)
+})
+
+onUnmounted(() => {
+	window.removeEventListener('keydown', beginArrowKeyPress)
+	window.removeEventListener('keyup', endArrowKeyPress)
+	window.removeEventListener('blur', clearAllPedalInputs)
+})
+</script>
+
+<template>
+	<GameHud :game-id="gameId" :style="paletteVariables">
+		<template #controls>
+			<div v-if="session.phase.value !== 'start'" class="hud-pill" role="status">
+				{{ formatText(copy.play.levelBadge, {level: session.level.value}) }}
+			</div>
+
+			<div v-if="session.phase.value !== 'start'" class="hud-pill" role="status">
+				{{
+					formatText(copy.play.starsBadge, {
+						collected: session.starsInLevel.value,
+						target: session.levelStarQuota.value,
+					})
+				}}
+			</div>
+
+			<div class="hud-pill" role="status">
+				{{ formatText(copy.play.bestScore, {score: session.highScore.value}) }}
+			</div>
+
+			<GameOptionsTrigger
+				:aria-label="copy.settings.openOptionsAria"
+				:border-color="STAR_RACER_PALETTE.hillBorder"
+				:text-color="STAR_RACER_PALETTE.hillBorder"
+				@activate="isOptionsModalOpen = true"
+			/>
+		</template>
+
+		<div class="star-racer-stage">
+			<ProceduralBackdrop
+				:seed="301 + session.level.value"
+				:scroll-distance="session.car.worldX * 0.45"
+				:palette="starRacerBackdropPalette"
+				time-of-day="day"
+			/>
+
+			<svg
+				class="track-canvas"
+				:viewBox="`0 0 ${TRACK_VIEWBOX_WIDTH} ${TRACK_VIEWBOX_HEIGHT}`"
+				preserveAspectRatio="xMidYMid slice"
+				aria-hidden="true"
+			>
+				<!-- Foreground Rolling Green Hill Track -->
+				<path
+					:d="session.terrainPath.value"
+					:fill="STAR_RACER_PALETTE.hillFill"
+					:stroke="STAR_RACER_PALETTE.hillBorder"
+					stroke-width="8"
+					stroke-linejoin="round"
+				/>
+
+				<!-- Floating Collectible Stars -->
+				<StarItem
+					v-for="star in session.stars.value"
+					:key="star.id"
+					:star="star"
+					:camera-world-x="session.cameraWorldX.value"
+				/>
+
+				<!-- Red Cartoon Racing Car -->
+				<RaceCar :car="session.car" :screen-x="carScreenX"/>
+			</svg>
+
+			<ConfettiCanvas ref="confettiCanvasReference"/>
+
+			<Teleport to="body">
+				<StarRacerOptionsModal
+					v-if="isOptionsModalOpen"
+					@closed="isOptionsModalOpen = false"
+				/>
+			</Teleport>
+
+			<!-- Start / Resume Screen -->
+			<GameStartScreen
+				v-if="session.phase.value === 'start'"
+				:can-resume="session.hasResumableGame.value"
+				:start-text="copy.play.startAction"
+				:resume-aria-text="copy.play.resumeAction"
+				:accent-border-color="STAR_RACER_PALETTE.hillBorder"
+				:accent-text-color="STAR_RACER_PALETTE.hillBorder"
+				@start="beginStarRacer"
+				@resume="resumeStarRacer"
+			>
+				<p class="prompt-line">{{ copy.play.taglinePrimary }}</p>
+				<p class="prompt-line">{{ copy.play.taglineSecondary }}</p>
+			</GameStartScreen>
+
+			<!-- Strictly Three Pedal Controls During Active Play -->
+			<template v-else-if="session.phase.value === 'playing'">
+				<div v-if="preferences.showHopControl" class="pedal-cluster is-left">
+					<PedalArrow
+						action="hop"
+						:aria-label="copy.play.hopAria"
+						:is-pressed="isHopPressed"
+						@press-start="beginHopPress"
+						@press-end="endHopPress"
+					/>
+				</div>
+
+				<div class="pedal-cluster is-right">
+					<PedalArrow
+						action="reverse"
+						:aria-label="copy.play.reverseAria"
+						:is-pressed="isReversePressed"
+						@press-start="beginReversePress"
+						@press-end="endReversePress"
+					/>
+					<PedalArrow
+						action="forward"
+						:aria-label="copy.play.forwardAria"
+						:is-pressed="isForwardPressed"
+						@press-start="beginForwardPress"
+						@press-end="endForwardPress"
+					/>
+				</div>
+			</template>
+
+			<!-- Stage Complete Celebration -->
+			<div v-else class="center-panel celebration-panel" role="status">
+				<p v-if="settings.playerName" class="player-shoutout">
+					{{ formatText(copy.play.wellDonePlayer, {name: settings.playerName}) }}
+				</p>
+				<h2 class="level-complete-title">
+					{{ formatText(copy.play.levelCompleteTitle, {level: session.level.value}) }}
+				</h2>
+				<p class="prompt-line">{{ copy.play.levelCompleteSubtitle }}</p>
+			</div>
+		</div>
+	</GameHud>
+</template>
+
+<!--suppress CssUnresolvedCustomProperty -->
+<style scoped>
+.star-racer-stage {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(180deg, var(--star-racer-sky-top) 0%, var(--star-racer-sky-bottom) 100%);
+	color: #ffffff;
+	overflow: hidden;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.track-canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	z-index: 2;
+}
+
+.hud-pill {
+	color: #ffffff;
+	padding: 0.45rem 1.05rem;
+	border: 3px solid var(--star-racer-hill-border);
+	border-bottom-width: 5px;
+	border-radius: 999px;
+	background: var(--star-racer-badge-overlay);
+	font-size: 0.96rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.pedal-cluster {
+	position: absolute;
+	bottom: max(1.25rem, env(safe-area-inset-bottom, 1.25rem));
+	z-index: 7;
+	display: flex;
+	align-items: center;
+	gap: clamp(0.85rem, 2.2vw, 1.45rem);
+}
+
+.pedal-cluster.is-left {
+	left: max(1.25rem, env(safe-area-inset-left, 1.25rem));
+}
+
+.pedal-cluster.is-right {
+	right: max(1.25rem, env(safe-area-inset-right, 1.25rem));
+}
+
+.center-panel {
+	position: relative;
+	z-index: 6;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1.25rem;
+	padding: 1.5rem;
+	max-width: 26rem;
+	text-align: center;
+}
+
+.prompt-line {
+	margin: 0;
+	font-size: 1.3rem;
+	font-weight: 700;
+	line-height: 1.35;
+	text-shadow: 0 2px 0 rgba(15, 23, 42, 0.35);
+}
+
+.player-shoutout {
+	margin: 0;
+	font-size: 1.35rem;
+	font-weight: 800;
+	text-shadow: 0 2px 0 rgba(15, 23, 42, 0.35);
+}
+
+.level-complete-title {
+	margin: 0;
+	font-size: clamp(2rem, 5vw, 2.75rem);
+	font-weight: 900;
+	text-shadow: 0 4px 0 rgba(15, 23, 42, 0.35);
+}
+</style>

@@ -5,17 +5,21 @@ import {resetPopItScores} from '@/game/pop-it/composable/usePopItSession'
 import {POP_IT_GAME_ID, POP_IT_LOCALES} from '@/game/pop-it/locale'
 import {resetSpeedTapScores} from '@/game/speed-tap/composable/useSpeedTapSession'
 import {SPEED_TAP_GAME_ID, SPEED_TAP_LOCALES} from '@/game/speed-tap/locale'
+import {resetStarRacerScores} from '@/game/star-racer/composable/useStarRacerSession'
+import {STAR_RACER_GAME_ID, STAR_RACER_LOCALES} from '@/game/star-racer/locale'
 import type {RegisteredGame} from '@/type/game'
 import type {LobbyGameEntry} from '@/type/lobby'
 
 registerGameLocale(SPEED_TAP_GAME_ID, SPEED_TAP_LOCALES)
 registerGameLocale(POP_IT_GAME_ID, POP_IT_LOCALES)
+registerGameLocale(STAR_RACER_GAME_ID, STAR_RACER_LOCALES)
 
 /**
  * Import the game tile images
  */
 import speedTapTileImage from '@/assets/game/speed-tap.jpg'
 import popItTileImage from '@/assets/game/pop-it.jpg'
+import starRacerTileImage from '@/assets/game/star-racer.jpg'
 
 /**
  * Add active mini-games here. Each entry automatically appears in the lobby
@@ -37,6 +41,14 @@ export const REGISTERED_GAMES: ReadonlyArray<RegisteredGame> = Array.of<Register
 		imageUrl: popItTileImage,
 		resetScores: resetPopItScores,
 		component: () => import('@/game/pop-it/PopIt.vue'),
+	},
+	{
+		id: STAR_RACER_GAME_ID,
+		accentColor: '#38bdf8',
+		borderColor: '#0369a1',
+		imageUrl: starRacerTileImage,
+		resetScores: resetStarRacerScores,
+		component: () => import('@/game/star-racer/StarRacer.vue'),
 	},
 )
 

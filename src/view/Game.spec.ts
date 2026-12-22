@@ -48,10 +48,9 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 	})
 
 	function advanceFrame(timestampMilliseconds: number): void {
-		const firstEntry = scheduledFrames.entries().next()
-		if(!firstEntry.done) {
-			const [identifier, callback] = firstEntry.value
-			scheduledFrames.delete(identifier)
+		const currentBatch = Array.from(scheduledFrames.values())
+		scheduledFrames.clear()
+		for(const callback of currentBatch) {
 			callback(timestampMilliseconds)
 		}
 	}
@@ -123,6 +122,7 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 	it('pauses playtime countdown when the document becomes hidden', async() => {
 		const session = useParentalSession()
 		session.setGameplayActive(true)
+		await flushPromises()
 		await mountGameStage()
 		let simulatedHidden = false
 		vi.spyOn(document, 'hidden', 'get').mockImplementation(() => simulatedHidden)

@@ -176,8 +176,20 @@ onUnmounted(() => {
 
 			<!-- Start Screen -->
 			<div v-if="session.phase.value === 'start'" class="center-panel">
-				<p class="prompt-line">{{ copy.play.taglinePrimary }}</p>
-				<p class="prompt-line">{{ copy.play.taglineSecondary }}</p>
+				<p class="prompt-line">
+					{{
+						preferences.gameMode === 'bubbles'
+							? copy.play.bubblesTaglinePrimary
+							: copy.play.balloonsTaglinePrimary
+					}}
+				</p>
+				<p class="prompt-line">
+					{{
+						preferences.gameMode === 'bubbles'
+							? copy.play.bubblesTaglineSecondary
+							: copy.play.balloonsTaglineSecondary
+					}}
+				</p>
 				<button type="button" class="start-action" @click="beginPopItGame">
 					{{ copy.play.startAction }}
 				</button>

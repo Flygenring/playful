@@ -29,8 +29,10 @@ export interface PopItLocale extends GameLocaleEntry {
 		progressBadge: string
 		scoreBadge: string
 		bestScore: string
-		taglinePrimary: string
-		taglineSecondary: string
+		balloonsTaglinePrimary: string
+		balloonsTaglineSecondary: string
+		bubblesTaglinePrimary: string
+		bubblesTaglineSecondary: string
 		startAction: string
 		levelCompleteTitle: string
 		levelCompleteSubtitle: string

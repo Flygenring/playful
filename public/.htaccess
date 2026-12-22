@@ -7,7 +7,7 @@
 	Header always set Referrer-Policy "strict-origin-when-cross-origin"
 
 	# Never cache index.html or the service worker so new deployments activate immediately
-	<FilesMatch "^(index\.html|sw\.js)$">
+    <FilesMatch "^(index\.html|worker\.js)$">
 		Header set Cache-Control "no-cache, no-store, must-revalidate"
 		Header set Pragma "no-cache"
 		Header set Expires "0"

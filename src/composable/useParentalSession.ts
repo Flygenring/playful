@@ -110,7 +110,7 @@ function persistSessionState(): void {
 	}
 }
 
-watch(parentalSettings, persistSettings, {deep: true})
+watch(parentalSettings, persistSettings, {deep: true, immediate: true})
 
 /**
  * Formats a duration in seconds as a zero-padded `MM:SS` string.

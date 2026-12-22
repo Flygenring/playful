@@ -1,5 +1,6 @@
 import {fileURLToPath, URL} from 'node:url'
-import {defineConfig} from 'vite'
+import {readFileSync} from 'node:fs'
+import {defineConfig, type Plugin} from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 const VIEW_CHUNK_MODULES = Array.of(
@@ -13,9 +14,39 @@ const CONTROL_CHUNK_MODULES = Array.of(
 	'/src/component/control/SettingsGear.vue',
 )
 
+function serviceWorkerManifestPlugin(): Plugin {
+	return {
+		name: 'playful-sw-manifest',
+		apply: 'build',
+		generateBundle(_options, bundle) {
+			const packageJson = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+				version?: string
+			}
+			const buildTag = `${packageJson.version ?? '0.0.0'}-${Date.now()}`
+			const emittedFiles = Object.keys(bundle)
+				.filter((fileName) => !fileName.endsWith('.map'))
+				.map((fileName) => `./${fileName}`)
+
+			const precacheList = Array.from(
+				new Set(['./', './index.html', './manifest.webmanifest', './favicon.ico', ...emittedFiles]),
+			)
+
+			const swSource = readFileSync(new URL('./public/worker.js', import.meta.url), 'utf8')
+				.replace("'playful-offline-v1'", `'playful-offline-${buildTag}'`)
+				.replace('self.__PRECACHE_MANIFEST', JSON.stringify(precacheList))
+
+			this.emitFile({
+				type: 'asset',
+				fileName: 'worker.js',
+				source: swSource,
+			})
+		},
+	}
+}
+
 export default defineConfig({
 	base: './',
-	plugins: [vue()],
+	plugins: [vue(), serviceWorkerManifestPlugin()],
 	resolve: {
 		alias: {
 			'@': fileURLToPath(new URL('./src', import.meta.url)),

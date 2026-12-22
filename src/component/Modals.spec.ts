@@ -1,5 +1,5 @@
-import {mount} from '@vue/test-utils'
-import {beforeEach, describe, expect, it} from 'vitest'
+import {mount, type VueWrapper} from '@vue/test-utils'
+import {afterEach, beforeEach, describe, expect, it} from 'vitest'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {DEFAULT_PARENTAL_SETTINGS} from '@/constant/defaultSettings'
 import {SECONDS_PER_MINUTE} from '@/constant/time'
@@ -8,12 +8,25 @@ import ModalHelp from './ModalHelp.vue'
 import ModalSettingsGeneral from './ModalSettingsGeneral.vue'
 import ModalSettingsParental from './ModalSettingsParental.vue'
 
+const trackedWrappers = new Array<VueWrapper>()
+
+function trackWrapper<Wrapper extends VueWrapper>(wrapper: Wrapper): Wrapper {
+	trackedWrappers.push(wrapper)
+	return wrapper
+}
+
+afterEach(() => {
+	while(trackedWrappers.length > 0) {
+		trackedWrappers.pop()?.unmount()
+	}
+})
+
 describe('ModalBase', () => {
 	it('dismisses ModalBase on backdrop tap or Escape key when dismissible is enabled', async() => {
-		const wrapper = mount(ModalBase, {
+		const wrapper = trackWrapper(mount(ModalBase, {
 			props: {ariaLabel: 'Sample Dialog'},
 			slots: {default: '<p>Modal content</p>'},
-		})
+		}))
 
 		await wrapper.find('.modal-card').trigger('click')
 		expect(wrapper.emitted('closed')).toBeUndefined()
@@ -26,13 +39,13 @@ describe('ModalBase', () => {
 	})
 
 	it('blocks backdrop tap and Escape key dismissal when dismissible is false', async() => {
-		const wrapper = mount(ModalBase, {
+		const wrapper = trackWrapper(mount(ModalBase, {
 			props: {
 				ariaLabel: 'Locked Dialog',
 				dismissible: false,
 			},
 			slots: {default: '<p>Locked content</p>'},
-		})
+		}))
 
 		await wrapper.find('.modal-overlay').trigger('click')
 		window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
@@ -45,6 +58,7 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 	beforeEach(() => {
 		localStorage.clear()
 		const session = useParentalSession()
+		session.resetParentalSettings()
 		session.settings.playerName = DEFAULT_PARENTAL_SETTINGS.playerName
 		session.settings.isMuted = DEFAULT_PARENTAL_SETTINGS.isMuted
 		session.settings.reducedMotion = DEFAULT_PARENTAL_SETTINGS.reducedMotion
@@ -55,7 +69,7 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 
 	it('toggles sound mute and gentle animations in ModalSettingsGeneral', async() => {
 		const session = useParentalSession()
-		const wrapper = mount(ModalSettingsGeneral)
+		const wrapper = trackWrapper(mount(ModalSettingsGeneral))
 
 		const muteButton = wrapper.find('button.action-trigger.variant-outline')
 		expect(session.settings.isMuted).toBe(false)
@@ -76,7 +90,7 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 		session.advanceActivePlaytime(120)
 		expect(session.remainingPlaySeconds.value).toBe(15 * SECONDS_PER_MINUTE - 120)
 
-		const wrapper = mount(ModalSettingsParental)
+		const wrapper = trackWrapper(mount(ModalSettingsParental))
 		expect(wrapper.find('.session-status-badge').exists()).toBe(true)
 
 		// Restart playtime timer restores full 15 minutes
@@ -98,7 +112,7 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 		localStorage.setItem('playful.speedTap.highScore.5.v1', '42')
 		localStorage.setItem('playful.speedTap.highScore.30.v1', '120')
 
-		const wrapper = mount(ModalSettingsParental)
+		const wrapper = trackWrapper(mount(ModalSettingsParental))
 		const resetScoresAction = wrapper.findAll('button.action-trigger.variant-secondary').at(0)!
 
 		expect(resetScoresAction.text()).toBe('Reset Saved Scores')
@@ -112,7 +126,7 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 
 	it('offers a Title Case suggestion when the entered player name differs from Title Case', async() => {
 		const session = useParentalSession()
-		const wrapper = mount(ModalSettingsParental)
+		const wrapper = trackWrapper(mount(ModalSettingsParental))
 		const nameInput = wrapper.get('#parental-player-name-input')
 
 		await nameInput.setValue('anna-marie')
@@ -127,14 +141,14 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 	})
 
 	it('closes when tapping the backdrop outside the card but stays open when tapping inside', async() => {
-		const generalWrapper = mount(ModalSettingsGeneral)
+		const generalWrapper = trackWrapper(mount(ModalSettingsGeneral))
 		await generalWrapper.find('.modal-card').trigger('click')
 		expect(generalWrapper.emitted('closed')).toBeUndefined()
 
 		await generalWrapper.find('.settings-overlay').trigger('click')
 		expect(generalWrapper.emitted('closed')).toHaveLength(1)
 
-		const parentalWrapper = mount(ModalSettingsParental)
+		const parentalWrapper = trackWrapper(mount(ModalSettingsParental))
 		await parentalWrapper.find('.modal-card').trigger('click')
 		expect(parentalWrapper.emitted('closed')).toBeUndefined()
 
@@ -143,27 +157,26 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 	})
 
 	it('closes when pressing the Escape key', async() => {
-		const generalWrapper = mount(ModalSettingsGeneral)
+		const generalWrapper = trackWrapper(mount(ModalSettingsGeneral))
 		window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
 		expect(generalWrapper.emitted('closed')).toHaveLength(1)
-		generalWrapper.unmount()
 
-		const parentalWrapper = mount(ModalSettingsParental)
+		const parentalWrapper = trackWrapper(mount(ModalSettingsParental))
 		window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
 		expect(parentalWrapper.emitted('closed')).toHaveLength(1)
-		parentalWrapper.unmount()
 	})
 })
 
 describe('ModalSettingsParental language selector', () => {
 	beforeEach(() => {
 		localStorage.clear()
-		const {settings} = useParentalSession()
-		settings.locale = 'en-GB'
+		const session = useParentalSession()
+		session.resetParentalSettings()
+		session.settings.locale = 'en-GB'
 	})
 
 	it('switches active locale to da-DK and updates parental modal copy immediately', async() => {
-		const wrapper = mount(ModalSettingsParental)
+		const wrapper = trackWrapper(mount(ModalSettingsParental))
 		const {settings} = useParentalSession()
 
 		expect(wrapper.text()).toContain('Grown-Up Settings')
@@ -183,14 +196,15 @@ describe('ModalSettingsParental language selector', () => {
 describe('ModalHelp', () => {
 	beforeEach(() => {
 		localStorage.clear()
-		const {settings} = useParentalSession()
-		settings.locale = 'en-GB'
-		settings.hiddenGameIds = new Array<string>()
+		const session = useParentalSession()
+		session.resetParentalSettings()
+		session.settings.locale = 'en-GB'
+		session.settings.hiddenGameIds = new Array<string>()
 	})
 
 	it('switches between About, Help, and Games tabs and previews Danish without mutating parental settings', async() => {
 		const {settings} = useParentalSession()
-		const wrapper = mount(ModalHelp)
+		const wrapper = trackWrapper(mount(ModalHelp))
 
 		expect(wrapper.text()).toContain('About Playful')
 		expect(wrapper.text()).toContain('How to Use Playful')

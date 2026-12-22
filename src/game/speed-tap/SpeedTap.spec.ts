@@ -27,6 +27,7 @@ describe('SpeedTap Mini-Game', () => {
 		})
 
 		const parentalSession = useParentalSession()
+		parentalSession.resetParentalSettings()
 		parentalSession.settings.isMuted = true
 		parentalSession.settings.reducedMotion = true
 

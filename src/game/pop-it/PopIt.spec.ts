@@ -13,6 +13,7 @@ describe('PopIt Mini-Game', () => {
 	beforeEach(() => {
 		localStorage.clear()
 		const parentalSession = useParentalSession()
+		parentalSession.resetParentalSettings()
 		parentalSession.settings.locale = 'en-GB'
 		parentalSession.settings.isMuted = true
 		parentalSession.settings.reducedMotion = true

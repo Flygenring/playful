@@ -6,17 +6,21 @@
 	Header always set X-Content-Type-Options "nosniff"
 	Header always set Referrer-Policy "strict-origin-when-cross-origin"
 
-	# Never cache index.html so new deployments load updated chunk hashes immediately
-	<FilesMatch "^index\.html$">
+	# Never cache index.html or the service worker so new deployments activate immediately
+	<FilesMatch "^(index\.html|sw\.js)$">
 		Header set Cache-Control "no-cache, no-store, must-revalidate"
 		Header set Pragma "no-cache"
 		Header set Expires "0"
 	</FilesMatch>
 
-	# Cache only Vite's content-hashed build assets aggressively
-	<If "%{REQUEST_URI} =~ m#/assets/#">
+	# Cache content-hashed JS and CSS chunks under /assets/ aggressively
+	<If "%{REQUEST_URI} =~ m#/assets/[^/]+-[a-zA-Z0-9_-]+\.(js|css)$#">
 		Header set Cache-Control "public, max-age=31536000, immutable"
 	</If>
+	# Unhashed fonts and game tile images revalidate daily
+	<ElseIf "%{REQUEST_URI} =~ m#/assets/(font|game)/#">
+		Header set Cache-Control "public, max-age=86400, must-revalidate"
+	</ElseIf>
 	<ElseIf "%{REQUEST_URI} =~ m#\.(ico|webmanifest|png|svg)$#">
 		Header set Cache-Control "public, max-age=3600, must-revalidate"
 	</ElseIf>

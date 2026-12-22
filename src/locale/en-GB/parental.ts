@@ -20,6 +20,12 @@ export const PARENTAL: LocaleDictionary['parental'] = {
 			message: 'Great playing! Let us rest our eyes and stretch for a while.',
 			remaining: 'Next play session in {formatted}',
 		},
+		night: {
+			title: 'Time for Sleep!',
+			message: 'The games are resting for the night. Come back in the morning!',
+			opensAt: 'Games open again at {time}',
+			parentOverride: 'Grown-Up Unlock',
+		},
 		parentOverride: 'Grown-Up Unlock',
 	},
 	settings: {
@@ -46,6 +52,12 @@ export const PARENTAL: LocaleDictionary['parental'] = {
 				evening: 'Evening',
 				night: 'Night',
 			},
+		},
+		nightRestriction: {
+			title: 'Night-Time Play Lock',
+			description: 'Pause all games automatically during bedtime hours',
+			startLabel: 'Bedtime starts',
+			endLabel: 'Morning opens',
 		},
 		requireOverride: 'Require sum to unlock break early',
 		soundEffects: {

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import {computed, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
-import CooldownOverlay from '@/component/CooldownOverlay.vue'
 import SettingsGear from '@/component/SettingsGear.vue'
+import CooldownOverlay from '@/component/CooldownOverlay.vue'
+import NightOverlay from '@/component/NightOverlay.vue'
 import {useGameLoop} from '@/composable/useGameLoop'
 import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
@@ -19,6 +20,7 @@ const {messages, formatText} = useLocale()
 const {
 	remainingPlaySeconds,
 	hasTimeLimit,
+	isNightRestricted,
 	isCooldownActive,
 	isGameplayActive,
 	isGamePaused,
@@ -155,7 +157,10 @@ onMounted(() => {
 			<slot/>
 		</div>
 
-		<CooldownOverlay v-if="isCooldownActive"/>
+		<Teleport to="body">
+			<NightOverlay v-if="isNightRestricted"/>
+			<CooldownOverlay v-else-if="isCooldownActive"/>
+		</Teleport>
 	</section>
 </template>
 

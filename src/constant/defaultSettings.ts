@@ -13,6 +13,10 @@ export const BACKDROP_THEME_OPTIONS: ReadonlyArray<BackdropThemePreference> = Ar
 	'evening',
 	'night',
 )
+
+export const NIGHT_START_TIME = '19:30'
+export const NIGHT_END_TIME = '07:00'
+
 export const SESSION_LIMIT_OPTIONS_MINUTES = Array.of(0, 10, 15, 20, 30, 45, 60)
 export const COOLDOWN_DURATION_OPTIONS_MINUTES = Array.of(5, 10, 15, 30)
 
@@ -28,10 +32,13 @@ export const DEFAULT_PARENTAL_SETTINGS: ParentalSettings = {
 	locale: 'en-GB',
 	playerName: '',
 	backdropTheme: 'auto',
-	hiddenGameIds: new Array<string>(),
+	hiddenGameIds: [],
 	isMuted: false,
 	reducedMotion: false,
 	sessionLimitMinutes: 20,
-	cooldownDurationMinutes: 10,
+	cooldownDurationMinutes: 5,
 	requireChallengeForCooldownOverride: true,
+	nightRestrictionEnabled: false,
+	nightStartTime: NIGHT_START_TIME,
+	nightEndTime: NIGHT_END_TIME,
 }

@@ -3,6 +3,7 @@ import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import ProceduralBackdrop from '@/component/ProceduralBackdrop.vue'
 import HelpTrigger from '@/component/HelpTrigger.vue'
+import NightOverlay from '@/component/NightOverlay.vue'
 import SettingsGear from '@/component/SettingsGear.vue'
 import ScrollArrow from '@/component/lobby/ScrollArrow.vue'
 import GameTileCard from '@/component/lobby/GameTileCard.vue'
@@ -35,7 +36,7 @@ import {ROUTE_NAMES} from '@/router/routes'
 
 const router = useRouter()
 const {messages, formatText} = useLocale()
-const {settings} = useParentalSession()
+const {settings, isNightRestricted, refreshCooldownClock} = useParentalSession()
 const {playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 const {lobbyGames} = useGameRegistry()
 
@@ -200,9 +201,11 @@ function stepLobbyBackdrop(timestampMilliseconds: number): void {
 }
 
 onMounted(() => {
+	refreshCooldownClock()
 	animationFrameId = window.requestAnimationFrame(stepLobbyBackdrop)
 	hourPollIntervalId = window.setInterval(() => {
 		currentHour.value = new Date().getHours()
+		refreshCooldownClock()
 	}, MILLISECONDS_PER_MINUTE)
 })
 
@@ -290,6 +293,10 @@ onUnmounted(() => {
 				/>
 			</div>
 		</section>
+
+		<Teleport to="body">
+			<NightOverlay v-if="isNightRestricted"/>
+		</Teleport>
 	</main>
 </template>
 

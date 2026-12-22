@@ -115,6 +115,12 @@ export interface LocaleDictionary {
 				message: string
 				remaining: string
 			}
+			night: {
+				title: string
+				message: string
+				opensAt: string
+				parentOverride: string
+			}
 			parentOverride: string
 		}
 		settings: {
@@ -132,6 +138,12 @@ export interface LocaleDictionary {
 			backdropTheme: {
 				title: string
 				options: Record<BackdropThemePreference, string>
+			}
+			nightRestriction: {
+				title: string
+				description: string
+				startLabel: string
+				endLabel: string
 			}
 			requireOverride: string
 			soundEffects: {

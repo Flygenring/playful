@@ -1,6 +1,8 @@
 import {computed, reactive, ref, watch} from 'vue'
 import {
 	BACKDROP_THEME_OPTIONS,
+	NIGHT_END_TIME,
+	NIGHT_START_TIME,
 	DEFAULT_PARENTAL_SETTINGS,
 	detectBrowserLocale,
 	STORAGE_KEY_PARENTAL_SETTINGS,
@@ -13,9 +15,39 @@ import type {BackdropThemePreference} from '@/type/graphics'
 import type {SupportedLocale} from '@/type/locale'
 import type {ParentalSettings, PersistedSessionState} from '@/type/parental'
 
+const TIME_STRING_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/
+const DEFAULT_NIGHT_START_MINUTES = 19 * SECONDS_PER_MINUTE + 30
+const DEFAULT_NIGHT_END_MINUTES = 7 * SECONDS_PER_MINUTE
+
 export interface StoredDataEntry {
 	key: string
 	value: unknown
+}
+
+export function parseTimeToMinutes(timeValue: string, fallbackMinutes: number): number {
+	const match = TIME_STRING_PATTERN.exec(timeValue.trim())
+	if(!match) {
+		return fallbackMinutes
+	}
+	const hours = Number(match[1])
+	const minutes = Number(match[2])
+	return hours * SECONDS_PER_MINUTE + minutes
+}
+
+export function isTimeWithinNightWindow(
+	currentMinutes: number,
+	startMinutes: number,
+	endMinutes: number,
+): boolean {
+	if(startMinutes === endMinutes) {
+		return false
+	}
+	if(startMinutes > endMinutes) {
+		// Overnight range (e.g. 19:30 -> 07:00)
+		return currentMinutes >= startMinutes || currentMinutes < endMinutes
+	}
+	// Same-day range (e.g. 13:00 -> 15:00)
+	return currentMinutes >= startMinutes && currentMinutes < endMinutes
 }
 
 export function collectStoredApplicationData(): Array<StoredDataEntry> {
@@ -77,6 +109,15 @@ function loadSettingsFromStorage(): ParentalSettings {
 			? (parsed.backdropTheme as BackdropThemePreference)
 			: DEFAULT_PARENTAL_SETTINGS.backdropTheme
 
+		const storedNightStart =
+			typeof parsed.nightStartTime === 'string' && TIME_STRING_PATTERN.test(parsed.nightStartTime)
+				? parsed.nightStartTime
+				: NIGHT_START_TIME
+		const storedNightEnd =
+			typeof parsed.nightEndTime === 'string' && TIME_STRING_PATTERN.test(parsed.nightEndTime)
+				? parsed.nightEndTime
+				: NIGHT_END_TIME
+
 		return {
 			locale: storedLocale,
 			playerName:
@@ -101,6 +142,11 @@ function loadSettingsFromStorage(): ParentalSettings {
 				parsed.requireChallengeForCooldownOverride ??
 				DEFAULT_PARENTAL_SETTINGS.requireChallengeForCooldownOverride,
 			),
+			nightRestrictionEnabled: Boolean(
+				parsed.nightRestrictionEnabled ?? DEFAULT_PARENTAL_SETTINGS.nightRestrictionEnabled,
+			),
+			nightStartTime: storedNightStart,
+			nightEndTime: storedNightEnd,
 		}
 	} catch {
 		return {...DEFAULT_PARENTAL_SETTINGS, locale: detectedLocale}
@@ -113,6 +159,7 @@ const cooldownEndsAtTimestamp = ref<number | null>(null)
 const currentTimestamp = ref<number>(Date.now())
 const activeModalCount = ref<number>(0)
 const isGameplayActive = ref<boolean>(false)
+const isNightOverrideActive = ref<boolean>(false)
 
 function loadSessionStateFromStorage(): void {
 	try {
@@ -160,6 +207,17 @@ function persistSessionState(): void {
 
 watch(parentalSettings, persistSettings, {deep: true, immediate: true})
 
+watch(
+	() => [
+		parentalSettings.nightRestrictionEnabled,
+		parentalSettings.nightStartTime,
+		parentalSettings.nightEndTime,
+	],
+	() => {
+		isNightOverrideActive.value = false
+	},
+)
+
 /**
  * Formats a duration in seconds as a zero-padded `MM:SS` string.
  */
@@ -172,7 +230,7 @@ export function formatDurationSeconds(totalSeconds: number): string {
 
 /**
  * Provides singleton reactive state for parental settings, active playtime countdowns,
- * modal pause tracking, and cooldown break locks persisted locally in `localStorage`.
+ * bedtime restrictions, modal pause tracking, and cooldown break locks persisted locally in `localStorage`.
  */
 export function useParentalSession() {
 	const hasTimeLimit = computed(() => parentalSettings.sessionLimitMinutes > 0)
@@ -186,8 +244,23 @@ export function useParentalSession() {
 	})
 
 	const isCooldownActive = computed(() => cooldownRemainingSeconds.value > 0)
+
+	const isInNightWindow = computed(() => {
+		if(!parentalSettings.nightRestrictionEnabled) {
+			return false
+		}
+		const now = new Date(currentTimestamp.value)
+		const currentMinutes = now.getHours() * SECONDS_PER_MINUTE + now.getMinutes()
+		const startMinutes = parseTimeToMinutes(parentalSettings.nightStartTime, DEFAULT_NIGHT_START_MINUTES)
+		const endMinutes = parseTimeToMinutes(parentalSettings.nightEndTime, DEFAULT_NIGHT_END_MINUTES)
+		return isTimeWithinNightWindow(currentMinutes, startMinutes, endMinutes)
+	})
+
+	const isNightRestricted = computed(() => isInNightWindow.value && !isNightOverrideActive.value)
 	const isModalOpen = computed(() => activeModalCount.value > 0)
-	const isGamePaused = computed(() => isCooldownActive.value || isModalOpen.value)
+	const isGamePaused = computed(
+		() => isCooldownActive.value || isNightRestricted.value || isModalOpen.value,
+	)
 
 	const isCautionZone = computed(
 		() =>
@@ -205,15 +278,22 @@ export function useParentalSession() {
 			remainingPlaySeconds.value <= SESSION_WARNING_THRESHOLD_SECONDS,
 	)
 
-	function advanceActivePlaytime(deltaSeconds: number): void {
+	function syncWallClock(): void {
 		currentTimestamp.value = Date.now()
+
+		if(!isInNightWindow.value && isNightOverrideActive.value) {
+			isNightOverrideActive.value = false
+		}
 
 		if(cooldownEndsAtTimestamp.value !== null && currentTimestamp.value >= cooldownEndsAtTimestamp.value) {
 			resetPlaytimeSession()
-			return
 		}
+	}
 
-		if(!hasTimeLimit.value || isCooldownActive.value) {
+	function advanceActivePlaytime(deltaSeconds: number): void {
+		syncWallClock()
+
+		if(!hasTimeLimit.value || isCooldownActive.value || isNightRestricted.value) {
 			return
 		}
 
@@ -223,15 +303,11 @@ export function useParentalSession() {
 			cooldownEndsAtTimestamp.value =
 				Date.now() + parentalSettings.cooldownDurationMinutes * MILLISECONDS_PER_MINUTE
 		}
-
 		persistSessionState()
 	}
 
 	function refreshCooldownClock(): void {
-		currentTimestamp.value = Date.now()
-		if(cooldownEndsAtTimestamp.value !== null && currentTimestamp.value >= cooldownEndsAtTimestamp.value) {
-			resetPlaytimeSession()
-		}
+		syncWallClock()
 	}
 
 	function resetPlaytimeSession(): void {
@@ -240,7 +316,12 @@ export function useParentalSession() {
 		persistSessionState()
 	}
 
+	function overrideNightRestriction(): void {
+		isNightOverrideActive.value = true
+	}
+
 	function resetParentalSettings(): void {
+		isNightOverrideActive.value = false
 		Object.assign(parentalSettings, {
 			...DEFAULT_PARENTAL_SETTINGS,
 			locale: detectBrowserLocale(),
@@ -291,6 +372,7 @@ export function useParentalSession() {
 		cooldownRemainingSeconds,
 		hasTimeLimit,
 		isCooldownActive,
+		isNightRestricted,
 		isModalOpen,
 		isGameplayActive,
 		isGamePaused,
@@ -299,6 +381,7 @@ export function useParentalSession() {
 		advanceActivePlaytime,
 		refreshCooldownClock,
 		resetPlaytimeSession,
+		overrideNightRestriction,
 		resetParentalSettings,
 		updateSessionLimitMinutes,
 		registerOpenModal,

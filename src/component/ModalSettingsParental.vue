@@ -175,6 +175,35 @@ function formatCooldownOption(minutes: number): string {
 				:options="COOLDOWN_DURATION_OPTIONS_MINUTES"
 				:format-option="formatCooldownOption"
 			/>
+			<Toggle
+				v-model="settings.nightRestrictionEnabled"
+				:title="messages.parental.settings.nightRestriction.title"
+				:description="messages.parental.settings.nightRestriction.description"
+			/>
+
+			<div v-if="settings.nightRestrictionEnabled" class="night-time-range-row">
+				<label class="time-field">
+					<span class="time-field-label">
+						{{ messages.parental.settings.nightRestriction.startLabel }}
+					</span>
+					<input
+						v-model="settings.nightStartTime"
+						type="time"
+						class="time-input"
+					/>
+				</label>
+
+				<label class="time-field">
+					<span class="time-field-label">
+						{{ messages.parental.settings.nightRestriction.endLabel }}
+					</span>
+					<input
+						v-model="settings.nightEndTime"
+						type="time"
+						class="time-input"
+					/>
+				</label>
+			</div>
 
 			<Toggle
 				v-model="settings.requireChallengeForCooldownOverride"
@@ -307,6 +336,39 @@ function formatCooldownOption(minutes: number): string {
 	padding: 0.7rem 0.9rem;
 	border-radius: 0.85rem;
 	background: #f8fafc;
+}
+
+.night-time-range-row {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+	padding: 0.75rem 0.9rem;
+	border-radius: 0.85rem;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+}
+
+.time-field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+}
+
+.time-field-label {
+	font-size: 0.84rem;
+	font-weight: 700;
+	color: #334155;
+}
+
+.time-input {
+	padding: 0.45rem 0.65rem;
+	border: 2px solid #cbd5e1;
+	border-radius: 0.6rem;
+	background: #ffffff;
+	color: #0f172a;
+	font-family: inherit;
+	font-size: 0.95rem;
+	font-weight: 700;
 }
 
 .setting-title {

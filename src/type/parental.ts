@@ -18,6 +18,9 @@ export interface ParentalSettings {
 	sessionLimitMinutes: number
 	cooldownDurationMinutes: number
 	requireChallengeForCooldownOverride: boolean
+	nightRestrictionEnabled: boolean
+	nightStartTime: string
+	nightEndTime: string
 }
 
 export interface PersistedSessionState {

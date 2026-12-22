@@ -20,6 +20,12 @@ export const PARENTAL: LocaleDictionary['parental'] = {
 			message: 'Godt spillet! Lad os hvile øjnene og strække benene lidt.',
 			remaining: 'Næste spilletid om {formatted}',
 		},
+		night: {
+			title: 'Tid til at sove!',
+			message: 'Spillene sover nu. Kom tilbage i morgen!',
+			opensAt: 'Spillene åbner igen kl. {time}',
+			parentOverride: 'Voksen-oplåsning',
+		},
 		parentOverride: 'Voksen-oplåsning',
 	},
 	settings: {
@@ -46,6 +52,12 @@ export const PARENTAL: LocaleDictionary['parental'] = {
 				evening: 'Aften',
 				night: 'Nat',
 			},
+		},
+		nightRestriction: {
+			title: 'Natspærre',
+			description: 'Sæt alle spil på pause automatisk i sengetiden',
+			startLabel: 'Sengetid starter',
+			endLabel: 'Åbner om morgenen',
 		},
 		requireOverride: 'Kræv regnestykke for at afslutte pause tidligt',
 		soundEffects: {

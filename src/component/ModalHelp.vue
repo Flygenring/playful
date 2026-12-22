@@ -1,25 +1,39 @@
 <script setup lang="ts">
-import {computed, ref} from 'vue'
+import {computed, onMounted, ref} from 'vue'
 import ModalBase from '@/component/ModalBase.vue'
+import ParentalGate from '@/component/ParentalGate.vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
 import {useLocale} from '@/composable/useLocale'
-import {useParentalSession} from '@/composable/useParentalSession'
+import {
+	clearAllPlayfulStorageKeys,
+	collectStoredApplicationData,
+	useParentalSession,
+	type StoredDataEntry,
+} from '@/composable/useParentalSession'
 import {SUPPORTED_LOCALES} from '@/constant/defaultSettings'
-import {REGISTERED_GAMES} from '@/game/registry'
+import {
+	PROJECT_ISSUES_URL,
+	PROJECT_NEW_GAME_GUIDE_URL,
+	PROJECT_REPOSITORY_URL,
+	PROJECT_TRANSLATION_GUIDE_URL,
+} from '@/constant/interface'
+import {REGISTERED_GAMES, resetAllGameScores} from '@/game/registry'
 import {DANISH_DICTIONARY} from '@/locale/da-DK'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import type {LocaleDictionary, SupportedLocale} from '@/type/locale'
 
-type HelpTabKey = 'about' | 'help' | 'games'
+type HelpTabKey = 'about' | 'help' | 'games' | 'technical'
+type OfflineReadinessState = 'checking' | 'ready' | 'unavailable'
+type ResetActionKey = 'scores' | 'settings' | 'all'
 
-const HELP_TABS: ReadonlyArray<HelpTabKey> = Array.of('about', 'help', 'games')
+const HELP_TABS: ReadonlyArray<HelpTabKey> = Array.of('about', 'help', 'games', 'technical')
 
 const emit = defineEmits<{
 	closed: []
 }>()
 
 const {activeLocale, formatText, resolveGameTitle, resolveGameDescription} = useLocale()
-const {isGameVisibleInLobby, toggleGameLobbyVisibility} = useParentalSession()
+const {isGameVisibleInLobby, toggleGameLobbyVisibility, resetParentalSettings} = useParentalSession()
 
 /**
  * Local preview locale so users can read the guide in another language
@@ -28,6 +42,18 @@ const {isGameVisibleInLobby, toggleGameLobbyVisibility} = useParentalSession()
 const previewLocale = ref<SupportedLocale>(activeLocale.value)
 const activeTab = ref<HelpTabKey>('about')
 const failedThumbnailIds = ref<Set<string>>(new Set())
+
+const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0'
+const offlineState = ref<OfflineReadinessState>('checking')
+const areExternalLinksUnlocked = ref(false)
+const isLinksGateOpen = ref(false)
+const isStorageViewerOpen = ref(false)
+const storedEntries = ref<Array<StoredDataEntry>>(new Array<StoredDataEntry>())
+const completedResets = ref<Set<ResetActionKey>>(new Set())
+
+const deployedAppUrl = computed(() =>
+	typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : './',
+)
 
 const previewDictionary = computed<LocaleDictionary>(() =>
 	previewLocale.value === 'da-DK' ? DANISH_DICTIONARY : ENGLISH_BRITISH_DICTIONARY,
@@ -55,6 +81,33 @@ const gameSummaries = computed(() =>
 	}),
 )
 
+const externalProjectLinks = computed(() =>
+	Array.of(
+		{label: helpCopy.value.technical.links.deployedApp, href: deployedAppUrl.value},
+		{label: helpCopy.value.technical.links.repository, href: PROJECT_REPOSITORY_URL},
+		{label: helpCopy.value.technical.links.issues, href: PROJECT_ISSUES_URL},
+		{label: helpCopy.value.technical.links.newGameGuide, href: PROJECT_NEW_GAME_GUIDE_URL},
+		{label: helpCopy.value.technical.links.translationGuide, href: PROJECT_TRANSLATION_GUIDE_URL},
+	),
+)
+
+function refreshStoredEntries(): void {
+	storedEntries.value = collectStoredApplicationData()
+}
+
+async function detectOfflineReadiness(): Promise<void> {
+	if(typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+		offlineState.value = 'unavailable'
+		return
+	}
+	try {
+		const registration = await navigator.serviceWorker.getRegistration()
+		offlineState.value = registration?.active || navigator.serviceWorker.controller ? 'ready' : 'unavailable'
+	} catch {
+		offlineState.value = 'unavailable'
+	}
+}
+
 function markThumbnailFailed(gameId: string): void {
 	const nextFailedIds = new Set(failedThumbnailIds.value)
 	nextFailedIds.add(gameId)
@@ -64,6 +117,41 @@ function markThumbnailFailed(gameId: string): void {
 function formatCompactLocale(localeCode: SupportedLocale): string {
 	return localeCode === 'da-DK' ? 'DA' : 'EN'
 }
+
+function handleResetScores(): void {
+	resetAllGameScores()
+	completedResets.value = new Set(completedResets.value).add('scores')
+	refreshStoredEntries()
+}
+
+function handleResetSettings(): void {
+	resetParentalSettings()
+	completedResets.value = new Set(completedResets.value).add('settings')
+	refreshStoredEntries()
+}
+
+function handleResetAll(): void {
+	clearAllPlayfulStorageKeys()
+	resetAllGameScores()
+	resetParentalSettings()
+	completedResets.value = new Set(['scores', 'settings', 'all'])
+	refreshStoredEntries()
+}
+
+function unlockExternalLinks(): void {
+	isLinksGateOpen.value = false
+	areExternalLinksUnlocked.value = true
+}
+
+function toggleStorageViewer(): void {
+	refreshStoredEntries()
+	isStorageViewerOpen.value = !isStorageViewerOpen.value
+}
+
+onMounted(() => {
+	refreshStoredEntries()
+	void detectOfflineReadiness()
+})
 </script>
 
 <template>
@@ -147,7 +235,7 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 				</dl>
 			</section>
 
-			<section v-else class="help-section">
+			<section v-else-if="activeTab === 'games'" class="help-section">
 				<h3 class="section-heading">{{ helpCopy.games.heading }}</h3>
 				<p class="section-summary">{{ helpCopy.games.summary }}</p>
 				<ul class="games-list">
@@ -195,6 +283,120 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 					</li>
 				</ul>
 			</section>
+
+			<template v-else>
+				<section class="help-section">
+					<h3 class="section-heading">{{ helpCopy.technical.versionHeading }}</h3>
+					<div class="tech-status-grid">
+						<span class="tech-badge is-version">
+							{{ formatText(helpCopy.technical.versionLabel, {version: appVersion}) }}
+						</span>
+						<span
+							class="tech-badge"
+							:class="offlineState === 'ready' ? 'is-ready' : 'is-offline-muted'"
+							role="status"
+						>
+							{{
+								offlineState === 'ready'
+									? helpCopy.technical.offlineReady
+									: offlineState === 'checking'
+										? helpCopy.technical.offlineChecking
+										: helpCopy.technical.offlineUnavailable
+							}}
+						</span>
+					</div>
+				</section>
+
+				<section class="help-section">
+					<h3 class="section-heading">{{ helpCopy.technical.linksHeading }}</h3>
+					<ul v-if="areExternalLinksUnlocked" class="tech-links-list">
+						<li v-for="link in externalProjectLinks" :key="link.href">
+							<a
+								:href="link.href"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="tech-external-link"
+							>
+								{{ link.label }} ↗
+							</a>
+						</li>
+					</ul>
+					<div v-else class="locked-links-row">
+						<p class="section-summary">{{ helpCopy.technical.linksLockedHint }}</p>
+						<ActionTrigger variant="outline" @activate="isLinksGateOpen = true">
+							{{ helpCopy.technical.unlockLinksAction }}
+						</ActionTrigger>
+					</div>
+				</section>
+
+				<section class="help-section">
+					<h3 class="section-heading">{{ helpCopy.technical.resetHeading }}</h3>
+					<div class="reset-actions-row">
+						<ActionTrigger
+							variant="secondary"
+							:disabled="completedResets.has('scores')"
+							@activate="handleResetScores"
+						>
+							{{
+								completedResets.has('scores')
+									? helpCopy.technical.resetDoneLabel
+									: helpCopy.technical.resetScoresAction
+							}}
+						</ActionTrigger>
+
+						<ActionTrigger
+							variant="secondary"
+							:disabled="completedResets.has('settings')"
+							@activate="handleResetSettings"
+						>
+							{{
+								completedResets.has('settings')
+									? helpCopy.technical.resetDoneLabel
+									: helpCopy.technical.resetSettingsAction
+							}}
+						</ActionTrigger>
+
+						<ActionTrigger
+							variant="outline"
+							:disabled="completedResets.has('all')"
+							@activate="handleResetAll"
+						>
+							{{
+								completedResets.has('all')
+									? helpCopy.technical.resetDoneLabel
+									: helpCopy.technical.resetAllAction
+							}}
+						</ActionTrigger>
+					</div>
+				</section>
+
+				<section class="help-section">
+					<div class="storage-header-row">
+						<h3 class="section-heading">{{ helpCopy.technical.storageHeading }}</h3>
+						<ActionTrigger variant="secondary" @activate="toggleStorageViewer">
+							{{
+								isStorageViewerOpen
+									? helpCopy.technical.hideStorageAction
+									: formatText(helpCopy.technical.viewStorageAction, {count: storedEntries.length})
+							}}
+						</ActionTrigger>
+					</div>
+
+					<div v-if="isStorageViewerOpen" class="storage-viewer">
+						<p v-if="storedEntries.length === 0" class="section-summary">
+							{{ helpCopy.technical.storageEmpty }}
+						</p>
+						<div
+							v-for="entry in storedEntries"
+							:key="entry.key"
+							class="storage-entry-card"
+						>
+							<strong class="storage-entry-key">{{ entry.key }}</strong>
+							<pre class="storage-entry-json">{{ JSON.stringify(entry.value, null, 2) }}</pre>
+						</div>
+					</div>
+				</section>
+			</template>
 		</div>
 
 		<footer class="help-footer">
@@ -202,6 +404,12 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 				{{ helpCopy.close }}
 			</ActionTrigger>
 		</footer>
+
+		<ParentalGate
+			v-if="isLinksGateOpen"
+			@unlocked="unlockExternalLinks"
+			@cancelled="isLinksGateOpen = false"
+		/>
 	</ModalBase>
 </template>
 
@@ -256,21 +464,21 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 
 .help-tabs {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 0.35rem;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 0.3rem;
 	padding: 0.25rem;
 	border-radius: 0.85rem;
 	background: #e2e8f0;
 }
 
 .help-tab {
-	min-height: 2.45rem;
-	padding: 0.4rem 0.65rem;
+	min-height: 2.4rem;
+	padding: 0.35rem 0.45rem;
 	border: none;
 	border-radius: 0.65rem;
 	background: transparent;
 	color: #475569;
-	font-size: 0.9rem;
+	font-size: 0.84rem;
 	font-weight: 800;
 	cursor: pointer;
 	transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
@@ -295,7 +503,7 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 .help-section {
 	display: flex;
 	flex-direction: column;
-	gap: 0.45rem;
+	gap: 0.5rem;
 	padding: 0.85rem 1rem;
 	border-radius: 0.9rem;
 	background: #f8fafc;
@@ -468,6 +676,103 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 
 .lobby-visibility-switch.is-checked .lobby-visibility-thumb {
 	transform: translateX(0.92rem);
+}
+
+.tech-status-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.tech-badge {
+	padding: 0.35rem 0.75rem;
+	border-radius: 999px;
+	font-size: 0.84rem;
+	font-weight: 700;
+}
+
+.tech-badge.is-version {
+	background: #e0f2fe;
+	color: #0369a1;
+}
+
+.tech-badge.is-ready {
+	background: #dcfce7;
+	color: #15803d;
+}
+
+.tech-badge.is-offline-muted {
+	background: #e2e8f0;
+	color: #475569;
+}
+
+.locked-links-row,
+.storage-header-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+}
+
+.tech-links-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+}
+
+.tech-external-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.45rem 0.75rem;
+	border-radius: 0.65rem;
+	background: #ffffff;
+	border: 1px solid #cbd5e1;
+	color: #0369a1;
+	font-size: 0.88rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.reset-actions-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.storage-viewer {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	margin-top: 0.25rem;
+}
+
+.storage-entry-card {
+	padding: 0.55rem 0.75rem;
+	border-radius: 0.65rem;
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+}
+
+.storage-entry-key {
+	display: block;
+	font-size: 0.8rem;
+	font-weight: 700;
+	color: #0369a1;
+	margin-bottom: 0.25rem;
+}
+
+.storage-entry-json {
+	margin: 0;
+	font-size: 0.76rem;
+	line-height: 1.35;
+	color: #334155;
+	white-space: pre-wrap;
+	word-break: break-word;
 }
 
 .help-footer {

@@ -13,6 +13,52 @@ import type {BackdropThemePreference} from '@/type/graphics'
 import type {SupportedLocale} from '@/type/locale'
 import type {ParentalSettings, PersistedSessionState} from '@/type/parental'
 
+export interface StoredDataEntry {
+	key: string
+	value: unknown
+}
+
+export function collectStoredApplicationData(): Array<StoredDataEntry> {
+	const entries = new Array<StoredDataEntry>()
+	try {
+		for(let index = 0; index < localStorage.length; index += 1) {
+			const key = localStorage.key(index)
+			if(!key || !key.startsWith('playful.')) {
+				continue
+			}
+			const rawValue = localStorage.getItem(key)
+			if(rawValue === null) {
+				continue
+			}
+			try {
+				entries.push({key, value: JSON.parse(rawValue)})
+			} catch {
+				entries.push({key, value: rawValue})
+			}
+		}
+	} catch {
+		// Ignore storage access errors in restricted browsing modes
+	}
+	return entries.sort((first, second) => first.key.localeCompare(second.key))
+}
+
+export function clearAllPlayfulStorageKeys(): void {
+	try {
+		const keysToRemove = new Array<string>()
+		for(let index = 0; index < localStorage.length; index += 1) {
+			const key = localStorage.key(index)
+			if(key?.startsWith('playful.')) {
+				keysToRemove.push(key)
+			}
+		}
+		for(const key of keysToRemove) {
+			localStorage.removeItem(key)
+		}
+	} catch {
+		// Ignore storage access errors
+	}
+}
+
 function loadSettingsFromStorage(): ParentalSettings {
 	const detectedLocale = detectBrowserLocale()
 	try {
@@ -190,6 +236,15 @@ export function useParentalSession() {
 		persistSessionState()
 	}
 
+	function resetParentalSettings(): void {
+		Object.assign(parentalSettings, {
+			...DEFAULT_PARENTAL_SETTINGS,
+			locale: detectBrowserLocale(),
+			hiddenGameIds: new Array<string>(),
+		})
+		resetPlaytimeSession()
+	}
+
 	function updateSessionLimitMinutes(minutes: number): void {
 		parentalSettings.sessionLimitMinutes = minutes
 		resetPlaytimeSession()
@@ -225,6 +280,7 @@ export function useParentalSession() {
 		advanceActivePlaytime,
 		refreshCooldownClock,
 		resetPlaytimeSession,
+		resetParentalSettings,
 		updateSessionLimitMinutes,
 		isGameVisibleInLobby,
 		toggleGameLobbyVisibility,

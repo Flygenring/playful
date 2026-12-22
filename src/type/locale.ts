@@ -30,6 +30,7 @@ export interface LocaleDictionary {
 				about: string
 				help: string
 				games: string
+				technical: string
 			}
 			howToUse: {
 				heading: string
@@ -51,6 +52,33 @@ export interface LocaleDictionary {
 					name: string
 					steps: string
 				}>
+			}
+			technical: {
+				versionHeading: string
+				versionLabel: string
+				offlineHeading: string
+				offlineReady: string
+				offlineChecking: string
+				offlineUnavailable: string
+				linksHeading: string
+				linksLockedHint: string
+				unlockLinksAction: string
+				links: {
+					deployedApp: string
+					repository: string
+					issues: string
+					newGameGuide: string
+					translationGuide: string
+				}
+				resetHeading: string
+				resetScoresAction: string
+				resetSettingsAction: string
+				resetAllAction: string
+				resetDoneLabel: string
+				storageHeading: string
+				viewStorageAction: string
+				hideStorageAction: string
+				storageEmpty: string
 			}
 			close: string
 		}

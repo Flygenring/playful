@@ -3,6 +3,10 @@ import {readFileSync} from 'node:fs'
 import {defineConfig, type Plugin} from 'vite'
 import vue from '@vitejs/plugin-vue'
 
+const packageJson = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+	version?: string
+}
+
 const VIEW_CHUNK_MODULES = Array.of(
 	'/src/view/Home.vue',
 	'/src/view/Game.vue',
@@ -19,9 +23,6 @@ function serviceWorkerManifestPlugin(): Plugin {
 		name: 'playful-sw-manifest',
 		apply: 'build',
 		generateBundle(_options, bundle) {
-			const packageJson = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
-				version?: string
-			}
 			const buildTag = `${packageJson.version ?? '0.0.0'}-${Date.now()}`
 			const emittedFiles = Object.keys(bundle)
 				.filter((fileName) => !fileName.endsWith('.map'))
@@ -46,6 +47,9 @@ function serviceWorkerManifestPlugin(): Plugin {
 
 export default defineConfig({
 	base: './',
+	define: {
+		__APP_VERSION__: JSON.stringify(packageJson.version ?? '0.0.0'),
+	},
 	plugins: [vue(), serviceWorkerManifestPlugin()],
 	resolve: {
 		alias: {

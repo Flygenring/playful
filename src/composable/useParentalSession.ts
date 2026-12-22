@@ -111,6 +111,8 @@ const parentalSettings = reactive<ParentalSettings>(loadSettingsFromStorage())
 const remainingPlaySeconds = ref<number>(parentalSettings.sessionLimitMinutes * SECONDS_PER_MINUTE)
 const cooldownEndsAtTimestamp = ref<number | null>(null)
 const currentTimestamp = ref<number>(Date.now())
+const activeModalCount = ref<number>(0)
+const isGameplayActive = ref<boolean>(false)
 
 function loadSessionStateFromStorage(): void {
 	try {
@@ -170,7 +172,7 @@ export function formatDurationSeconds(totalSeconds: number): string {
 
 /**
  * Provides singleton reactive state for parental settings, active playtime countdowns,
- * and cooldown break locks persisted locally in `localStorage`.
+ * modal pause tracking, and cooldown break locks persisted locally in `localStorage`.
  */
 export function useParentalSession() {
 	const hasTimeLimit = computed(() => parentalSettings.sessionLimitMinutes > 0)
@@ -184,6 +186,8 @@ export function useParentalSession() {
 	})
 
 	const isCooldownActive = computed(() => cooldownRemainingSeconds.value > 0)
+	const isModalOpen = computed(() => activeModalCount.value > 0)
+	const isGamePaused = computed(() => isCooldownActive.value || isModalOpen.value)
 
 	const isCautionZone = computed(
 		() =>
@@ -250,6 +254,18 @@ export function useParentalSession() {
 		resetPlaytimeSession()
 	}
 
+	function registerOpenModal(): void {
+		activeModalCount.value += 1
+	}
+
+	function unregisterOpenModal(): void {
+		activeModalCount.value = Math.max(0, activeModalCount.value - 1)
+	}
+
+	function setGameplayActive(active: boolean): void {
+		isGameplayActive.value = active
+	}
+
 	function isGameVisibleInLobby(gameId: string): boolean {
 		return !parentalSettings.hiddenGameIds.includes(gameId)
 	}
@@ -275,6 +291,9 @@ export function useParentalSession() {
 		cooldownRemainingSeconds,
 		hasTimeLimit,
 		isCooldownActive,
+		isModalOpen,
+		isGameplayActive,
+		isGamePaused,
 		isWarningZone,
 		isCautionZone,
 		advanceActivePlaytime,
@@ -282,6 +301,9 @@ export function useParentalSession() {
 		resetPlaytimeSession,
 		resetParentalSettings,
 		updateSessionLimitMinutes,
+		registerOpenModal,
+		unregisterOpenModal,
+		setGameplayActive,
 		isGameVisibleInLobby,
 		toggleGameLobbyVisibility,
 		formatDurationSeconds,

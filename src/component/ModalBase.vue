@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {onMounted, onUnmounted} from 'vue'
+import {useParentalSession} from '@/composable/useParentalSession'
 
 const props = withDefaults(
 	defineProps<{
@@ -18,6 +19,8 @@ const emit = defineEmits<{
 	closed: []
 }>()
 
+const {registerOpenModal, unregisterOpenModal} = useParentalSession()
+
 function dismissOnBackdropTap(): void {
 	if(props.dismissible) {
 		emit('closed')
@@ -31,10 +34,12 @@ function dismissOnEscapeKey(event: KeyboardEvent): void {
 }
 
 onMounted(() => {
+	registerOpenModal()
 	window.addEventListener('keydown', dismissOnEscapeKey)
 })
 
 onUnmounted(() => {
+	unregisterOpenModal()
 	window.removeEventListener('keydown', dismissOnEscapeKey)
 })
 </script>

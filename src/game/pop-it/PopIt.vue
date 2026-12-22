@@ -54,9 +54,8 @@ const session = usePopItSession(stageDimensions, {
 })
 
 watch(isOptionsModalOpen, (isOpen) => {
-	if(isOpen && session.phase.value !== 'start') {
+	if(isOpen) {
 		activeDragPointerIds.value.clear()
-		session.cancelToStart()
 	}
 })
 

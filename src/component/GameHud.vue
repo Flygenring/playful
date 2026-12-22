@@ -10,7 +10,7 @@ import {useSoundEffects} from '@/composable/useSoundEffects'
 import {GAME_HUD_PALETTE} from '@/constant/colorTheme'
 import {ROUTE_NAMES} from '@/router/routes'
 
-const props = defineProps<{
+defineProps<{
 	gameId: string
 }>()
 
@@ -20,6 +20,8 @@ const {
 	remainingPlaySeconds,
 	hasTimeLimit,
 	isCooldownActive,
+	isGameplayActive,
+	isGamePaused,
 	isCautionZone,
 	isWarningZone,
 	advanceActivePlaytime,
@@ -28,8 +30,10 @@ const {
 } = useParentalSession()
 const {playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
+const isPlaytimePaused = computed(() => !isGameplayActive.value || isGamePaused.value)
+
 const {startLoop} = useGameLoop({
-	isExternallyPaused: isCooldownActive,
+	isExternallyPaused: isPlaytimePaused,
 	onFrame: (deltaSeconds) => {
 		advanceActivePlaytime(deltaSeconds)
 	},

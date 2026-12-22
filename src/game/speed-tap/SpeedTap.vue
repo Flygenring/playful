@@ -46,9 +46,8 @@ const session = useSpeedTapSession({
 })
 
 watch(isOptionsModalOpen, (isOpen) => {
-	if(isOpen && (session.phase.value === 'playing' || session.phase.value === 'countdown')) {
+	if(isOpen) {
 		activePointerIdentifiers.value.clear()
-		session.cancelRound()
 	}
 })
 

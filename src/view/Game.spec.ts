@@ -31,6 +31,7 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 		const session = useParentalSession()
 		session.settings.locale = 'en-GB'
 		session.settings.cooldownDurationMinutes = 5
+		session.setGameplayActive(false)
 		session.updateSessionLimitMinutes(2)
 	})
 
@@ -39,6 +40,7 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 			mountedWrapper.unmount()
 			mountedWrapper = null
 		}
+		useParentalSession().setGameplayActive(false)
 		vi.useRealTimers()
 		vi.restoreAllMocks()
 		Object.defineProperty(document, 'hidden', {value: false, configurable: true})
@@ -70,19 +72,24 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 		return {wrapper: mountedWrapper, router}
 	}
 
-	it('advances active playtime across frames, shows warning pill under 60s, and opens CooldownOverlay at zero', async() => {
+	it('advances active playtime only while gameplay is active, pauses during modals, and opens CooldownOverlay at zero', async() => {
 		const session = useParentalSession()
 		const {wrapper} = await mountGameStage()
 
-		// Starts in caution zone (120s <= 300s threshold)
+		// Playtime does not count down before gameplay starts
+		advanceFrame(1000)
+		advanceFrame(1100)
+		expect(session.remainingPlaySeconds.value).toBe(2 * SECONDS_PER_MINUTE)
+
+		// Start active gameplay (120s <= 300s threshold -> caution zone)
+		session.setGameplayActive(true)
+		await flushPromises()
 		expect(wrapper.find('.playtime-badge').classes()).toContain('is-caution')
 
-		// Establish baseline timestamp
-		advanceFrame(1000)
-
-		// Advance 80 seconds (120s -> 40s remaining, inside 60s warning zone)
+		// Establish baseline timestamp and advance 80 seconds (120s -> 40s remaining)
+		advanceFrame(1200)
 		for(let step = 1; step <= 800; step += 1) {
-			advanceFrame(1000 + step * 100)
+			advanceFrame(1200 + step * 100)
 		}
 		await flushPromises()
 
@@ -92,9 +99,18 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 		expect(badge.text()).toBe(`${Math.ceil(session.remainingPlaySeconds.value)}s`)
 		expect(wrapper.find('.cooldown-overlay').exists()).toBe(false)
 
+		// Opening a modal pauses playtime countdown
+		session.registerOpenModal()
+		await flushPromises()
+		advanceFrame(90000)
+		expect(session.remainingPlaySeconds.value).toBeCloseTo(40, 1)
+		session.unregisterOpenModal()
+		await flushPromises()
+
 		// Exhaust remaining 40 seconds plus one extra tick to clear floating-point epsilon
-		for(let step = 801; step <= 1201; step += 1) {
-			advanceFrame(1000 + step * 100)
+		advanceFrame(90100)
+		for(let step = 1; step <= 401; step += 1) {
+			advanceFrame(90100 + step * 100)
 		}
 		await flushPromises()
 
@@ -105,6 +121,7 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 
 	it('pauses playtime countdown when the document becomes hidden', async() => {
 		const session = useParentalSession()
+		session.setGameplayActive(true)
 		await mountGameStage()
 		let simulatedHidden = false
 		vi.spyOn(document, 'hidden', 'get').mockImplementation(() => simulatedHidden)
@@ -130,6 +147,7 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 
 		expect(pushSpy).toHaveBeenCalledWith({name: ROUTE_NAMES.home})
 	})
+
 	it('allows opening General Settings and Parental Gate from the in-game header gear', async() => {
 		const {wrapper} = await mountGameStage()
 		const gearTrigger = wrapper.get('button.gear-trigger-action')

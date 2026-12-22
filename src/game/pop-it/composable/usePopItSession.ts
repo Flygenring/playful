@@ -1,4 +1,4 @@
-import {computed, ref, watch, type Ref} from 'vue'
+import {computed, onUnmounted, ref, watch, type Ref} from 'vue'
 import {useGameLoop} from '@/composable/useGameLoop'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {useSoundEffects} from '@/composable/useSoundEffects'
@@ -42,7 +42,7 @@ export function usePopItSession(
 	callbacks: PopItSessionCallbacks,
 ) {
 	const {preferences} = usePopItSettings()
-	const {isCooldownActive} = useParentalSession()
+	const {isGamePaused, setGameplayActive} = useParentalSession()
 	const {playRisingPop, playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
 	const phase = ref<PopItPhase>('start')
@@ -57,6 +57,18 @@ export function usePopItSession(
 
 	let nextEntityId = 1
 	let levelCompleteTimer = 0
+
+	watch(
+		phase,
+		(currentPhase) => {
+			setGameplayActive(currentPhase === 'playing')
+		},
+		{immediate: true},
+	)
+
+	onUnmounted(() => {
+		setGameplayActive(false)
+	})
 
 	watch(
 		() => preferences.gameMode,
@@ -186,7 +198,7 @@ export function usePopItSession(
 	}
 
 	const {startLoop, stopLoop} = useGameLoop({
-		isExternallyPaused: isCooldownActive,
+		isExternallyPaused: isGamePaused,
 		onFrame: (deltaSeconds) => {
 			if(phase.value === 'level-complete') {
 				levelCompleteTimer += deltaSeconds

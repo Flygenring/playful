@@ -1,4 +1,4 @@
-import {computed, ref, watch} from 'vue'
+import {computed, onUnmounted, ref, watch} from 'vue'
 import {useGameLoop} from '@/composable/useGameLoop'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {useSoundEffects} from '@/composable/useSoundEffects'
@@ -35,7 +35,7 @@ export interface SpeedTapCallbacks {
 export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 	const {preferences} = useSpeedTapSettings()
 	const {copy} = useSpeedTapLocale()
-	const {isCooldownActive} = useParentalSession()
+	const {isGamePaused, setGameplayActive} = useParentalSession()
 	const {playRisingPop, playCountdownTone, playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
 	const isUnlimited = computed(() => preferences.durationSeconds <= 0)
@@ -53,6 +53,18 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 	const countdownStepElapsed = ref(0)
 	const isNewRecord = ref(false)
 
+	watch(
+		phase,
+		(currentPhase) => {
+			setGameplayActive(currentPhase === 'playing' || currentPhase === 'countdown')
+		},
+		{immediate: true},
+	)
+
+	onUnmounted(() => {
+		setGameplayActive(false)
+	})
+
 	function loadHighScore(): void {
 		try {
 			highScore.value = Number(localStorage.getItem(highScoreStorageKey.value)) || 0
@@ -65,7 +77,9 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 		highScoreStorageKey,
 		() => {
 			loadHighScore()
-			if(phase.value === 'start') {
+			if(phase.value !== 'start') {
+				cancelRound()
+			} else {
 				remainingSeconds.value = roundDurationSeconds.value
 				elapsedSeconds.value = 0
 			}
@@ -114,7 +128,7 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 	})
 
 	const {startLoop, stopLoop} = useGameLoop({
-		isExternallyPaused: isCooldownActive,
+		isExternallyPaused: isGamePaused,
 		onFrame: (deltaSeconds) => {
 			if(phase.value === 'countdown') {
 				countdownStepElapsed.value += deltaSeconds
@@ -141,7 +155,7 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 			if(remainingSeconds.value <= 0) {
 				finishRound()
 			}
-		}
+		},
 	})
 
 	function beginActivePlay(): void {

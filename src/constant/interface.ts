@@ -44,5 +44,5 @@ export const LOBBY_SWIPE_MAX_DRAG_PIXELS = 140
  */
 export const PROJECT_REPOSITORY_URL = 'https://github.com/Flygenring/playful'
 export const PROJECT_ISSUES_URL = 'https://github.com/Flygenring/playful/issues?q=sort%3Aupdated-desc+is%3Aissue+state%3Aopen+'
-export const PROJECT_NEW_GAME_GUIDE_URL = 'https://github.com/Flygenring/playful/blob/main/CONTRIBUTING.md'
-export const PROJECT_TRANSLATION_GUIDE_URL = 'https://github.com/Flygenring/playful/blob/main/CONTRIBUTING.md'
+export const PROJECT_NEW_GAME_GUIDE_URL = 'https://github.com/Flygenring/playful/blob/main/CONTRIBUTING.md#adding-a-new-mini-game'
+export const PROJECT_TRANSLATION_GUIDE_URL = 'https://github.com/Flygenring/playful/blob/main/CONTRIBUTING.md#adding-a-new-language'

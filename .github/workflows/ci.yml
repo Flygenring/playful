@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -16,36 +16,45 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     # Prevent infinite loops when the bot pushes the bumped package.json
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
     env:
       NODE_COMPILE_CACHE: node_modules/.cache/node-compile-cache
     steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/setup@v3
         with:
           version: 12.26.0
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 26.14
+          runtime: node@26.14
+          cache: true
 
-      - name: Cache Node compile cache
-        uses: actions/cache@v5
-        with:
-          path: node_modules/.cache/node-compile-cache
-          key: node-compile-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-
-      - run: pnpm install --frozen-lockfile
       - run: pnpm run test:typecheck
       - run: pnpm run test:run
 
       - name: Increment version and push
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
+          BEFORE_SHA: ${{ github.event.before }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
+          CURRENT_VERSION=$(node -p "require('./package.json').version")
+          PREVIOUS_VERSION=""
+
+          if [[ -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            git fetch --no-tags --depth=1 origin "$BEFORE_SHA" 2>/dev/null || true
+            PREVIOUS_VERSION=$(git show "${BEFORE_SHA}:package.json" 2>/dev/null | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{console.log(JSON.parse(d).version||'')}catch{}})")
+          fi
+
+          if [[ -n "$PREVIOUS_VERSION" && "$CURRENT_VERSION" != "$PREVIOUS_VERSION" ]]; then
+            echo "Version manually changed ($PREVIOUS_VERSION -> $CURRENT_VERSION); skipping auto-bump."
+            exit 0
+          fi
+
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           if [[ "$COMMIT_MSG" == "[feature]"* ]]; then
             pnpm version minor -m "chore: bump version to %s [skip ci]"
@@ -59,7 +68,7 @@ jobs:
 
       - name: Upload dist artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: site-dist
           path: dist/
@@ -70,7 +79,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: site-dist
           path: dist/

@@ -1,31 +1,31 @@
+import {CONFETTI_SHAPE_PALETTE} from '@/constant/confetti'
 import {
-	ACTIVE_BALLOON_LEVEL_OFFSET,
+	ACTIVE_TARGET_LEVEL_OFFSET,
 	BALLOON_SIZE_CONFIGURATIONS,
-	BALLOONS_PER_LEVEL_MULTIPLIER,
 	BUBBLE_SIZE_CONFIGURATIONS,
 	FINALE_BALLOON_CONFIGURATION,
 	FINALE_BUBBLE_CONFIGURATION,
 	GENTLE_SPEED_MULTIPLIER,
 	LEVEL_SPEED_SCALING_PER_LEVEL,
 	MAXIMUM_LEVEL_SPEED_MULTIPLIER,
-} from '../constant/balloon'
-import {CONFETTI_SHAPE_PALETTE} from '../constant/confetti'
-import {BALLOON_COLOR_SWATCHES, FINALE_BALLOON_SWATCH} from '../constant/palette'
-import type {BalloonEntity, BalloonSizeTier, BubbleEntity} from '../types'
+	TARGETS_PER_LEVEL_MULTIPLIER,
+} from '../constant/entity'
+import {FINALE_TARGET_SWATCH, TARGET_COLOR_SWATCHES} from '../constant/palette'
+import type {BalloonEntity, BubbleEntity, TargetSizeTier} from '../types'
 
-const STANDARD_SIZE_TIERS: ReadonlyArray<Exclude<BalloonSizeTier, 'finale'>> = Array.of(
+const STANDARD_SIZE_TIERS: ReadonlyArray<Exclude<TargetSizeTier, 'finale'>> = Array.of(
 	'small',
 	'medium',
 	'large',
 )
 
 export function computeLevelQuota(level: number): number {
-	return Math.max(1, level) * BALLOONS_PER_LEVEL_MULTIPLIER
+	return Math.max(1, level) * TARGETS_PER_LEVEL_MULTIPLIER
 }
 
-export function computeTargetActiveBalloons(level: number): number {
+export function computeTargetActiveCount(level: number): number {
 	const quota = computeLevelQuota(level)
-	return Math.min(level + ACTIVE_BALLOON_LEVEL_OFFSET, quota - 1)
+	return Math.min(level + ACTIVE_TARGET_LEVEL_OFFSET, quota - 1)
 }
 
 export function computeLevelSpeedMultiplier(level: number, gentleSpeed: boolean): number {
@@ -57,8 +57,8 @@ export function createStandardBalloon(
 	const tierIndex = Math.floor(Math.random() * STANDARD_SIZE_TIERS.length)
 	const sizeTier = STANDARD_SIZE_TIERS.at(tierIndex) ?? 'medium'
 	const configuration = BALLOON_SIZE_CONFIGURATIONS[sizeTier]
-	const swatchIndex = Math.floor(Math.random() * BALLOON_COLOR_SWATCHES.length)
-	const color = BALLOON_COLOR_SWATCHES.at(swatchIndex) ?? BALLOON_COLOR_SWATCHES[0]!
+	const swatchIndex = Math.floor(Math.random() * TARGET_COLOR_SWATCHES.length)
+	const color = TARGET_COLOR_SWATCHES.at(swatchIndex) ?? TARGET_COLOR_SWATCHES[0]!
 
 	const horizontalMargin = configuration.radius + 24
 	const safeWidth = Math.max(horizontalMargin * 2 + 10, viewportWidth)
@@ -102,7 +102,7 @@ export function createFinaleBalloon(
 		sizeTier: 'finale',
 		points: FINALE_BALLOON_CONFIGURATION.points,
 		radius: FINALE_BALLOON_CONFIGURATION.radius,
-		color: FINALE_BALLOON_SWATCH,
+		color: FINALE_TARGET_SWATCH,
 		confettiDots: createInnerConfettiDots(
 			FINALE_BALLOON_CONFIGURATION.confettiDotCount,
 			FINALE_BALLOON_CONFIGURATION.radius,

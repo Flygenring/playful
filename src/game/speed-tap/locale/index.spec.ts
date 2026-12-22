@@ -1,45 +1,9 @@
-import {describe, expect, it} from 'vitest'
-import {SPEED_TAP_DANISH} from './da-DK'
-import {SPEED_TAP_ENGLISH_BRITISH} from './en-GB'
-
-interface StringLeaf {
-	path: string
-	value: string
-}
-
-function collectStringLeaves(node: unknown, prefix = ''): Array<StringLeaf> {
-	if(typeof node === 'object' && node !== null) {
-		return Object.entries(node as Record<string, unknown>).flatMap((entry) => {
-			const [key, child] = entry
-			const nextPath = prefix ? `${prefix}.${key}` : key
-			return collectStringLeaves(child, nextPath)
-		})
-	}
-	return Array.of<StringLeaf>({path: prefix, value: String(node)})
-}
-
-function extractTokens(template: string): Array<string> {
-	const matches = template.match(/\{[a-zA-Z0-9_]+\}/g) ?? new Array<string>()
-	return Array.from(matches).sort()
-}
+import {describe, it} from 'vitest'
+import {assertGameLocaleParity} from '@/locale/localeParityHelper'
+import {SPEED_TAP_LOCALES} from './index'
 
 describe('Speed Tap per-game locales', () => {
 	it('keeps en-GB and da-DK keys and interpolation placeholders in parity', () => {
-		const englishLeaves = collectStringLeaves(SPEED_TAP_ENGLISH_BRITISH)
-		const danishLeaves = collectStringLeaves(SPEED_TAP_DANISH)
-
-		expect(danishLeaves.map((leaf) => leaf.path)).toEqual(
-			englishLeaves.map((leaf) => leaf.path),
-		)
-
-		for(let index = 0; index < englishLeaves.length; index += 1) {
-			const englishLeaf = englishLeaves.at(index)
-			const danishLeaf = danishLeaves.at(index)
-			expect(englishLeaf?.value.trim().length).toBeGreaterThan(0)
-			expect(danishLeaf?.value.trim().length).toBeGreaterThan(0)
-			expect(extractTokens(danishLeaf?.value ?? '')).toEqual(
-				extractTokens(englishLeaf?.value ?? ''),
-			)
-		}
+		assertGameLocaleParity(SPEED_TAP_LOCALES)
 	})
 })

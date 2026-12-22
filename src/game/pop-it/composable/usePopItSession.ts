@@ -5,26 +5,24 @@ import {useParentalSession} from '@/composable/useParentalSession'
 import {useSoundEffects} from '@/composable/useSoundEffects'
 import {
 	BALLOON_HITBOX_MULTIPLIER,
+	BUBBLE_CONFETTI_BURST_COUNT,
 	BUBBLE_HITBOX_MULTIPLIER,
+	FINALE_CONFETTI_BURST_COUNT,
 	INITIAL_LEVEL,
 	LEVEL_CELEBRATION_DURATION_SECONDS,
-	STORAGE_KEY_POP_IT_HIGH_SCORE,
-} from '../constant/balloon'
-import {
-	BUBBLE_CONFETTI_BURST_COUNT,
-	FINALE_CONFETTI_BURST_COUNT,
 	STANDARD_CONFETTI_BURST_COUNT,
-} from '../constant/confetti'
+	STORAGE_KEY_POP_IT_HIGH_SCORE,
+} from '../constant/entity'
 import {
 	computeLevelQuota,
-	computeTargetActiveBalloons,
+	computeTargetActiveCount,
 	createFinaleBalloon,
 	createFinaleBubble,
 	createSoapBubble,
 	createStandardBalloon,
-} from '../engine/balloonSpawner'
+} from '../engine/spawner'
 import {POP_IT_GAME_ID} from '../locale'
-import type {BalloonEntity, BubbleEntity, PopItGameMode, PopItPhase} from '../types'
+import type {BalloonEntity, BubbleEntity, FloatingTarget, PopItGameMode, PopItPhase} from '../types'
 import {usePopItSettings} from './usePopItSettings'
 
 export function resetPopItScores(): void {
@@ -137,97 +135,81 @@ export function usePopItSession(
 	const isFinaleStage = computed(() => poppedInLevel.value >= standardTargetsNeeded.value)
 	const isBubblesMode = computed(() => preferences.gameMode === 'bubbles')
 
+	function replenishEntities<Target extends FloatingTarget>(
+		entities: Array<Target>,
+		createFinale: () => Target,
+		createStandard: () => Target,
+	): void {
+		if(isFinaleStage.value) {
+			const hasFinale = entities.some((item) => item.sizeTier === 'finale')
+			if(!hasFinale && poppedInLevel.value < levelQuota.value) {
+				entities.push(createFinale())
+			}
+			return
+		}
+
+		const targetCount = computeTargetActiveCount(level.value)
+		const remainingStandardToPop = standardTargetsNeeded.value - poppedInLevel.value
+		const desiredOnScreen = Math.min(targetCount, remainingStandardToPop)
+
+		while(entities.length < desiredOnScreen) {
+			entities.push(createStandard())
+		}
+	}
+
 	function replenishTargets(): void {
 		const {width, height} = stageDimensions.value
 
 		if(isBubblesMode.value) {
-			if(isFinaleStage.value) {
-				const hasFinale = bubbles.value.some((item) => item.sizeTier === 'finale')
-				if(!hasFinale && poppedInLevel.value < levelQuota.value) {
-					bubbles.value.push(createFinaleBubble(nextEntityId++, width, height, preferences.gentleSpeed))
-				}
-				return
-			}
-
-			const targetCount = computeTargetActiveBalloons(level.value)
-			const remainingStandardToPop = standardTargetsNeeded.value - poppedInLevel.value
-			const desiredOnScreen = Math.min(targetCount, remainingStandardToPop)
-
-			while(bubbles.value.length < desiredOnScreen) {
-				bubbles.value.push(
-					createSoapBubble(nextEntityId++, width, height, level.value, preferences.gentleSpeed),
-				)
-			}
-			return
-		}
-
-		if(isFinaleStage.value) {
-			const hasFinale = balloons.value.some((item) => item.sizeTier === 'finale')
-			if(!hasFinale && poppedInLevel.value < levelQuota.value) {
-				balloons.value.push(createFinaleBalloon(nextEntityId++, width, height, preferences.gentleSpeed))
-			}
-			return
-		}
-
-		const targetCount = computeTargetActiveBalloons(level.value)
-		const remainingStandardToPop = standardTargetsNeeded.value - poppedInLevel.value
-		const desiredOnScreen = Math.min(targetCount, remainingStandardToPop)
-
-		while(balloons.value.length < desiredOnScreen) {
-			balloons.value.push(
-				createStandardBalloon(nextEntityId++, width, height, level.value, preferences.gentleSpeed),
+			replenishEntities(
+				bubbles.value,
+				() => createFinaleBubble(nextEntityId++, width, height, preferences.gentleSpeed),
+				() => createSoapBubble(nextEntityId++, width, height, level.value, preferences.gentleSpeed),
 			)
+			return
 		}
+
+		replenishEntities(
+			balloons.value,
+			() => createFinaleBalloon(nextEntityId++, width, height, preferences.gentleSpeed),
+			() => createStandardBalloon(nextEntityId++, width, height, level.value, preferences.gentleSpeed),
+		)
+	}
+
+	function advanceFloatingList<Target extends FloatingTarget>(
+		entities: Array<Target>,
+		stageWidth: number,
+		exitHeightMultiplier: number,
+		deltaSeconds: number,
+	): void {
+		for(let index = entities.length - 1; index >= 0; index -= 1) {
+			const entity = entities.at(index)
+			if(!entity) {
+				continue
+			}
+			entity.y -= entity.velocityY * deltaSeconds
+			entity.swayPhase += entity.swayFrequency * deltaSeconds
+			const minX = entity.radius + 12
+			const maxX = Math.max(minX, stageWidth - entity.radius - 12)
+			const rawX = entity.baseX + Math.sin(entity.swayPhase) * entity.swayAmplitude
+			entity.x = Math.min(maxX, Math.max(minX, rawX))
+			if(entity.y + entity.radius * exitHeightMultiplier < 0) {
+				entities.splice(index, 1)
+				replenishTargets()
+			}
+		}
+
 	}
 
 	function stepEntities(deltaSeconds: number): void {
-		const {width, height} = stageDimensions.value
+		const {width} = stageDimensions.value
 
-		for(let index = balloons.value.length - 1; index >= 0; index -= 1) {
-			const balloon = balloons.value.at(index)
-			if(!balloon) {
-				continue
-			}
-			balloon.y -= balloon.velocityY * deltaSeconds
-			balloon.swayPhase += balloon.swayFrequency * deltaSeconds
-			const minX = balloon.radius + 12
-			const maxX = Math.max(minX, width - balloon.radius - 12)
-			const rawX = balloon.baseX + Math.sin(balloon.swayPhase) * balloon.swayAmplitude
-			balloon.x = Math.min(maxX, Math.max(minX, rawX))
-
-			if(balloon.y + balloon.radius * 1.4 < 0) {
-				if(balloon.sizeTier === 'finale') {
-					balloon.y = height + balloon.radius + 20
-				} else {
-					balloons.value.splice(index, 1)
-					comboCount.value = 0
-				}
-			}
+		if(isBubblesMode.value) {
+			advanceFloatingList(bubbles.value, width, 1.2, deltaSeconds)
+			return
 		}
 
-		for(let index = bubbles.value.length - 1; index >= 0; index -= 1) {
-			const bubble = bubbles.value.at(index)
-			if(!bubble) {
-				continue
-			}
-			bubble.y -= bubble.velocityY * deltaSeconds
-			bubble.swayPhase += bubble.swayFrequency * deltaSeconds
-			const minX = bubble.radius + 12
-			const maxX = Math.max(minX, width - bubble.radius - 12)
-			const rawX = bubble.baseX + Math.sin(bubble.swayPhase) * bubble.swayAmplitude
-			bubble.x = Math.min(maxX, Math.max(minX, rawX))
-
-			if(bubble.y + bubble.radius * 1.2 < 0) {
-				if(bubble.sizeTier === 'finale') {
-					bubble.y = height + bubble.radius + 20
-				} else {
-					bubbles.value.splice(index, 1)
-					comboCount.value = 0
-				}
-			}
-		}
-
-		replenishTargets()
+		advanceFloatingList(balloons.value, width, 1.5, deltaSeconds)
 	}
 
 	const {startLoop, stopLoop} = useGameLoop({
@@ -303,48 +285,25 @@ export function usePopItSession(
 		bubbles.value = new Array<BubbleEntity>()
 	}
 
-	function popBalloonAtIndex(index: number): void {
-		const balloon = balloons.value.at(index)
-		if(!balloon) {
+	function popEntityAtIndex<Target extends FloatingTarget>(
+		entities: Array<Target>,
+		index: number,
+		standardBurstCount: number,
+	): void {
+		const entity = entities.at(index)
+		if(!entity) {
 			return
 		}
 
-		balloons.value.splice(index, 1)
+		entities.splice(index, 1)
 		poppedInLevel.value += 1
-		score.value += balloon.points
+		score.value += entity.points
 		comboCount.value += 1
 		saveHighScoreIfBeaten(score.value)
 
-		const isFinale = balloon.sizeTier === 'finale'
-		const particleCount = isFinale ? FINALE_CONFETTI_BURST_COUNT : STANDARD_CONFETTI_BURST_COUNT
-		callbacks.onPopConfetti(balloon.x, balloon.y, particleCount)
-
-		if(isFinale) {
-			playSynthesizedTone('celebrate')
-			phase.value = 'level-complete'
-			levelCompleteTimer = 0
-			return
-		}
-
-		playRisingPop(comboCount.value)
-		replenishTargets()
-	}
-
-	function popBubbleAtIndex(index: number): void {
-		const bubble = bubbles.value.at(index)
-		if(!bubble) {
-			return
-		}
-
-		bubbles.value.splice(index, 1)
-		poppedInLevel.value += 1
-		score.value += bubble.points
-		comboCount.value += 1
-		saveHighScoreIfBeaten(score.value)
-
-		const isFinale = bubble.sizeTier === 'finale'
-		const particleCount = isFinale ? FINALE_CONFETTI_BURST_COUNT : BUBBLE_CONFETTI_BURST_COUNT
-		callbacks.onPopConfetti(bubble.x, bubble.y, particleCount)
+		const isFinale = entity.sizeTier === 'finale'
+		const particleCount = isFinale ? FINALE_CONFETTI_BURST_COUNT : standardBurstCount
+		callbacks.onPopConfetti(entity.x, entity.y, particleCount)
 
 		if(isFinale) {
 			playSynthesizedTone('celebrate')
@@ -374,7 +333,7 @@ export function usePopItSession(
 			}
 			const distance = Math.hypot(localX - balloon.x, localY - balloon.y)
 			if(distance <= balloon.radius * BALLOON_HITBOX_MULTIPLIER) {
-				popBalloonAtIndex(index)
+				popEntityAtIndex(balloons.value, index, STANDARD_CONFETTI_BURST_COUNT)
 				return
 			}
 		}
@@ -392,7 +351,7 @@ export function usePopItSession(
 			}
 			const distance = Math.hypot(localX - bubble.x, localY - bubble.y)
 			if(distance <= bubble.radius * BUBBLE_HITBOX_MULTIPLIER) {
-				popBubbleAtIndex(index)
+				popEntityAtIndex(bubbles.value, index, BUBBLE_CONFETTI_BURST_COUNT)
 			}
 		}
 	}

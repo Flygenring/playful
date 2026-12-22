@@ -6,7 +6,7 @@ Thank you for helping expand **Playful**! Every contribution must preserve our c
 
 ## Code & Naming Conventions
 
-* **Code & Filenames**: American English (`color`, `initialize`, `behavior`), full descriptive names without unnecessary abbreviations, and no repeating parent folder names (e.g. `src/game/pop-it/constant/balloon.ts`).
+* **Code & Filenames**: American English (`color`, `initialize`, `behavior`), full descriptive names without unnecessary abbreviations, and no repeating parent folder names (e.g. `src/game/pop-it/constant/entity.ts`).
 * **UI Copy & Documentation**: British English (`colour`, `initialise`, `behaviour`).
 * **Zero Magic Numbers**: Extract all durations, speeds, dimensions, and thresholds into typed `constant/` files.
 * **Architecture Map**: Whenever you add, rename, or remove files, update `ARCHITECTURE.md` in the same pull request.

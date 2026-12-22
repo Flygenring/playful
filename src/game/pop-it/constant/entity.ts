@@ -1,4 +1,4 @@
-import type {BalloonSizeTier, PopItGameMode, PopItPreferences} from '../types'
+import type {PopItGameMode, PopItPreferences, TargetSizeTier} from '../types'
 
 export const STORAGE_KEY_POP_IT_PREFERENCES = 'playful.popIt.preferences.v1'
 export const STORAGE_KEY_POP_IT_HIGH_SCORE = 'playful.popIt.highScore.v1'
@@ -6,8 +6,8 @@ export const STORAGE_KEY_POP_IT_HIGH_SCORE = 'playful.popIt.highScore.v1'
 export const POP_IT_GAME_MODES: ReadonlyArray<PopItGameMode> = Array.of('balloons', 'bubbles')
 
 export const INITIAL_LEVEL = 1
-export const BALLOONS_PER_LEVEL_MULTIPLIER = 15
-export const ACTIVE_BALLOON_LEVEL_OFFSET = 3
+export const TARGETS_PER_LEVEL_MULTIPLIER = 15
+export const ACTIVE_TARGET_LEVEL_OFFSET = 3
 export const LEVEL_CELEBRATION_DURATION_SECONDS = 1.6
 
 export const BALLOON_HITBOX_MULTIPLIER = 1.15
@@ -16,8 +16,12 @@ export const GENTLE_SPEED_MULTIPLIER = 0.65
 export const LEVEL_SPEED_SCALING_PER_LEVEL = 0.05
 export const MAXIMUM_LEVEL_SPEED_MULTIPLIER = 1.65
 
+export const STANDARD_CONFETTI_BURST_COUNT = 6
+export const FINALE_CONFETTI_BURST_COUNT = 26
+export const BUBBLE_CONFETTI_BURST_COUNT = 3
+
 export const BALLOON_SIZE_CONFIGURATIONS: Record<
-	Exclude<BalloonSizeTier, 'finale'>,
+	Exclude<TargetSizeTier, 'finale'>,
 	{
 		readonly radius: number
 		readonly points: number
@@ -57,7 +61,7 @@ export const FINALE_BALLOON_CONFIGURATION = {
 } as const
 
 export const BUBBLE_SIZE_CONFIGURATIONS: Record<
-	Exclude<BalloonSizeTier, 'finale'>,
+	Exclude<TargetSizeTier, 'finale'>,
 	{
 		readonly radius: number
 		readonly points: number

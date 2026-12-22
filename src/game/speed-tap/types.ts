@@ -21,22 +21,6 @@ export interface SpeedTapPalette {
 	cardOverlay: string
 }
 
-export interface ConfettiParticle {
-	x: number
-	y: number
-	velocityX: number
-	velocityY: number
-	rotation: number
-	rotationSpeed: number
-	swayPhase: number
-	swaySpeed: number
-	scale: number
-	opacity: number
-	fadeRate: number
-	shapeIndex: number
-	color: string
-}
-
 export interface MilestoneRank {
 	title: string
 	detail: string

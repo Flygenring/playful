@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import {computed, ref, watch} from 'vue'
+import ConfettiCanvas from '@/component/ConfettiCanvas.vue'
 import GameHud from '@/component/GameHud.vue'
+import GameOptionsTrigger from '@/component/control/GameOptionsTrigger.vue'
 import type {GameStageProps} from '@/type/game'
 import ActiveRound from '@/game/speed-tap/component/ActiveRound.vue'
-import ConfettiCanvas from '@/game/speed-tap/component/ConfettiCanvas.vue'
 import CountdownScreen from '@/game/speed-tap/component/CountdownScreen.vue'
 import ResultsSummary from '@/game/speed-tap/component/ResultsSummary.vue'
 import RoundOptionsModal from '@/game/speed-tap/component/RoundOptionsModal.vue'
@@ -12,6 +13,9 @@ import {useSpeedTapSession} from '@/game/speed-tap/composable/useSpeedTapSession
 import {useSpeedTapSettings} from '@/game/speed-tap/composable/useSpeedTapSettings'
 import {SPEED_TAP_PALETTE} from '@/game/speed-tap/constant/palette'
 import {useSpeedTapLocale} from './locale'
+
+const TAP_CONFETTI_BURST_COUNT = 5
+const TAP_CONFETTI_UPWARD_SPREAD = 1.9
 
 defineProps<GameStageProps>()
 
@@ -30,17 +34,27 @@ const session = useSpeedTapSession({
 			return
 		}
 		if(clientX !== undefined && clientY !== undefined) {
-			confettiCanvasReference.value?.burstAt(clientX, clientY)
+			confettiCanvasReference.value?.burstAt(
+				clientX,
+				clientY,
+				TAP_CONFETTI_BURST_COUNT,
+				TAP_CONFETTI_UPWARD_SPREAD,
+			)
 			return
 		}
 		const centerCoordinates = activeRoundReference.value?.getTargetCenter()
 		if(centerCoordinates) {
-			confettiCanvasReference.value?.burstAt(centerCoordinates.x, centerCoordinates.y)
+			confettiCanvasReference.value?.burstAt(
+				centerCoordinates.x,
+				centerCoordinates.y,
+				TAP_CONFETTI_BURST_COUNT,
+				TAP_CONFETTI_UPWARD_SPREAD,
+			)
 		}
 	},
 	onRecordCelebration() {
 		if(preferences.showConfetti) {
-			confettiCanvasReference.value?.celebrateRecord()
+			confettiCanvasReference.value?.celebrateSides()
 		}
 	},
 })
@@ -127,22 +141,12 @@ function closeRoundOptions(): void {
 				}}
 			</div>
 
-			<button
-				type="button"
-				class="options-trigger"
+			<GameOptionsTrigger
 				:aria-label="copy.settings.openOptionsAria"
-				@click="openRoundOptions"
-				@pointerdown.stop
-			>
-				<svg class="sliders-icon" viewBox="0 0 24 24" aria-hidden="true">
-					<line x1="4" y1="6" x2="20" y2="6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-					<circle cx="9" cy="6" r="2.5" fill="currentColor"/>
-					<line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-					<circle cx="15" cy="12" r="2.5" fill="currentColor"/>
-					<line x1="4" y1="18" x2="20" y2="18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-					<circle cx="10" cy="18" r="2.5" fill="currentColor"/>
-				</svg>
-			</button>
+				:border-color="SPEED_TAP_PALETTE.accentBorder"
+				:text-color="SPEED_TAP_PALETTE.targetText"
+				@activate="openRoundOptions"
+			/>
 		</template>
 
 		<div
@@ -228,31 +232,6 @@ function closeRoundOptions(): void {
 	background: var(--speed-tap-card-overlay);
 	font-size: 1rem;
 	font-weight: 700;
-}
-
-.options-trigger {
-	width: 2.65rem;
-	height: 2.65rem;
-	border: 3px solid var(--speed-tap-border);
-	border-bottom-width: 5px;
-	border-radius: 999px;
-	background: var(--speed-tap-target-surface);
-	color: var(--speed-tap-target-text);
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	cursor: pointer;
-	touch-action: manipulation;
-	transition: transform 130ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.options-trigger:active {
-	transform: scale(0.92) translateY(2px);
-}
-
-.sliders-icon {
-	width: 1.35rem;
-	height: 1.35rem;
 }
 
 .play-arena {

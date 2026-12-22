@@ -1,45 +1,10 @@
-import {describe, expect, it} from 'vitest'
-import {POP_IT_DANISH} from './da-DK'
-import {POP_IT_ENGLISH_BRITISH} from './en-GB'
-
-interface StringLeaf {
-	path: string
-	value: string
-}
-
-function collectStringLeaves(node: unknown, prefix = ''): Array<StringLeaf> {
-	if(typeof node === 'object' && node !== null) {
-		return Object.entries(node as Record<string, unknown>).flatMap((entry) => {
-			const [key, child] = entry
-			const nextPath = prefix ? `${prefix}.${key}` : key
-			return collectStringLeaves(child, nextPath)
-		})
-	}
-	return Array.of<StringLeaf>({path: prefix, value: String(node)})
-}
-
-function extractTokens(template: string): Array<string> {
-	const matches = template.match(/\{[a-zA-Z0-9_]+\}/g) ?? new Array<string>()
-	return Array.from(matches).sort()
-}
+import {describe, it} from 'vitest'
+import {assertGameLocaleParity} from '@/locale/localeParityHelper'
+import {POP_IT_LOCALES} from './index'
 
 describe('Pop It per-game locales', () => {
 	it('keeps en-GB and da-DK keys and interpolation placeholders in parity', () => {
-		const englishLeaves = collectStringLeaves(POP_IT_ENGLISH_BRITISH)
-		const danishLeaves = collectStringLeaves(POP_IT_DANISH)
-
-		expect(danishLeaves.map((leaf) => leaf.path)).toEqual(
-			englishLeaves.map((leaf) => leaf.path),
-		)
-
-		for(let index = 0; index < englishLeaves.length; index += 1) {
-			const englishLeaf = englishLeaves.at(index)
-			const danishLeaf = danishLeaves.at(index)
-			expect(englishLeaf?.value.trim().length).toBeGreaterThan(0)
-			expect(danishLeaf?.value.trim().length).toBeGreaterThan(0)
-			expect(extractTokens(danishLeaf?.value ?? '')).toEqual(
-				extractTokens(englishLeaf?.value ?? ''),
-			)
-		}
+		assertGameLocaleParity(POP_IT_LOCALES)
 	})
 })
+

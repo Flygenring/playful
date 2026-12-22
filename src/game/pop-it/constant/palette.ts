@@ -1,4 +1,4 @@
-import type {BalloonColorSwatch, PopItPalette} from '../types'
+import type {PopItPalette, TargetColorSwatch} from '../types'
 
 export const POP_IT_PALETTE: PopItPalette = {
 	backdropTop: '#22c55e',
@@ -10,7 +10,7 @@ export const POP_IT_PALETTE: PopItPalette = {
 	cardOverlay: 'rgba(20, 83, 45, 0.24)',
 }
 
-export const BALLOON_COLOR_SWATCHES: ReadonlyArray<BalloonColorSwatch> = Array.of(
+export const TARGET_COLOR_SWATCHES: ReadonlyArray<TargetColorSwatch> = Array.of(
 	{fill: '#ef4444', highlight: '#fca5a5', border: '#7f1d1d'},
 	{fill: '#facc15', highlight: '#fef08a', border: '#713f12'},
 	{fill: '#a855f7', highlight: '#e9d5ff', border: '#581c87'},
@@ -18,7 +18,7 @@ export const BALLOON_COLOR_SWATCHES: ReadonlyArray<BalloonColorSwatch> = Array.o
 	{fill: '#fb923c', highlight: '#fed7aa', border: '#7c2d12'},
 )
 
-export const FINALE_BALLOON_SWATCH: BalloonColorSwatch = {
+export const FINALE_TARGET_SWATCH: TargetColorSwatch = {
 	fill: '#ec4899',
 	highlight: '#fbcfe8',
 	border: '#831843',

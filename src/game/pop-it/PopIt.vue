@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
+import ConfettiCanvas from '@/component/ConfettiCanvas.vue'
 import GameHud from '@/component/GameHud.vue'
+import GameStartScreen from '@/component/GameStartScreen.vue'
+import GameOptionsTrigger from '@/component/control/GameOptionsTrigger.vue'
 import {useParentalSession} from '@/composable/useParentalSession'
 import type {GameStageProps} from '@/type/game'
 import BalloonItem from './component/BalloonItem.vue'
 import BubbleItem from './component/BubbleItem.vue'
-import ConfettiCanvas from './component/ConfettiCanvas.vue'
 import PopItOptionsModal from './component/PopItOptionsModal.vue'
 import {usePopItSession} from './composable/usePopItSession'
 import {usePopItSettings} from './composable/usePopItSettings'
@@ -147,22 +149,12 @@ onUnmounted(() => {
 				}}
 			</div>
 
-			<button
-				type="button"
-				class="options-trigger"
+			<GameOptionsTrigger
 				:aria-label="copy.settings.openOptionsAria"
-				@click="isOptionsModalOpen = true"
-				@pointerdown.stop
-			>
-				<svg class="sliders-icon" viewBox="0 0 24 24" aria-hidden="true">
-					<line x1="4" y1="6" x2="20" y2="6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-					<circle cx="9" cy="6" r="2.5" fill="currentColor"/>
-					<line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-					<circle cx="15" cy="12" r="2.5" fill="currentColor"/>
-					<line x1="4" y1="18" x2="20" y2="18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-					<circle cx="10" cy="18" r="2.5" fill="currentColor"/>
-				</svg>
-			</button>
+				:border-color="POP_IT_PALETTE.accentBorder"
+				:text-color="POP_IT_PALETTE.surfaceText"
+				@activate="isOptionsModalOpen = true"
+			/>
 		</template>
 
 		<div
@@ -180,45 +172,31 @@ onUnmounted(() => {
 			</Teleport>
 
 			<!-- Start Screen -->
-			<div v-if="session.phase.value === 'start'" class="center-panel">
-				<button
-					v-if="session.hasResumableGame.value"
-					type="button"
-					class="resume-orb"
-					:aria-label="copy.play.resumeAction"
-					@click="resumePopItGame"
-				>
-					<svg viewBox="0 0 100 100" class="resume-play-svg" aria-hidden="true">
-						<polygon
-							points="38,24 78,50 38,76"
-							fill="#ffffff"
-							stroke="#0f766e"
-							stroke-width="6"
-							stroke-linejoin="round"
-						/>
-					</svg>
-				</button>
-
-				<template v-else>
-					<p class="prompt-line">
-						{{
-							preferences.gameMode === 'bubbles'
-								? copy.play.bubblesTaglinePrimary
-								: copy.play.balloonsTaglinePrimary
-						}}
-					</p>
-					<p class="prompt-line">
-						{{
-							preferences.gameMode === 'bubbles'
-								? copy.play.bubblesTaglineSecondary
-								: copy.play.balloonsTaglineSecondary
-						}}
-					</p>
-					<button type="button" class="start-action" @click="beginPopItGame">
-						{{ copy.play.startAction }}
-					</button>
-				</template>
-			</div>
+			<GameStartScreen
+				v-if="session.phase.value === 'start'"
+				:can-resume="session.hasResumableGame.value"
+				:start-text="copy.play.startAction"
+				:resume-aria-text="copy.play.resumeAction"
+				:accent-border-color="POP_IT_PALETTE.accentBorder"
+				:accent-text-color="POP_IT_PALETTE.surfaceText"
+				@start="beginPopItGame"
+				@resume="resumePopItGame"
+			>
+				<p class="prompt-line">
+					{{
+						preferences.gameMode === 'bubbles'
+							? copy.play.bubblesTaglinePrimary
+							: copy.play.balloonsTaglinePrimary
+					}}
+				</p>
+				<p class="prompt-line">
+					{{
+						preferences.gameMode === 'bubbles'
+							? copy.play.bubblesTaglineSecondary
+							: copy.play.balloonsTaglineSecondary
+					}}
+				</p>
+			</GameStartScreen>
 
 			<!-- Active Floating Entities -->
 			<template v-else-if="session.phase.value === 'playing'">
@@ -278,31 +256,6 @@ onUnmounted(() => {
 	white-space: nowrap;
 }
 
-.options-trigger {
-	width: 2.65rem;
-	height: 2.65rem;
-	border: 3px solid var(--pop-it-border);
-	border-bottom-width: 5px;
-	border-radius: 999px;
-	background: var(--pop-it-surface);
-	color: var(--pop-it-surface-text);
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	cursor: pointer;
-	touch-action: manipulation;
-	transition: transform 130ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.options-trigger:active {
-	transform: scale(0.92) translateY(2px);
-}
-
-.sliders-icon {
-	width: 1.35rem;
-	height: 1.35rem;
-}
-
 .center-panel {
 	position: relative;
 	z-index: 6;
@@ -335,67 +288,5 @@ onUnmounted(() => {
 	font-size: clamp(2rem, 5vw, 2.75rem);
 	font-weight: 900;
 	text-shadow: 0 4px 0 rgba(20, 83, 45, 0.3);
-}
-
-.start-action {
-	padding: 0.95rem 2.75rem;
-	border: 4px solid var(--pop-it-border);
-	border-bottom-width: 8px;
-	border-radius: 999px;
-	background: var(--pop-it-surface);
-	color: var(--pop-it-surface-text);
-	font-size: 1.25rem;
-	font-weight: 900;
-	cursor: pointer;
-	touch-action: manipulation;
-	box-shadow: 0 10px 22px rgba(15, 23, 42, 0.2);
-	transition: transform 110ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.start-action:active {
-	transform: scale(0.94) translateY(3px);
-}
-
-.resume-orb {
-	position: relative;
-	width: 13.5rem;
-	height: 13.5rem;
-	padding: 0;
-	border: 6px solid #115e59;
-	border-bottom-width: 12px;
-	border-radius: 50%;
-	background: radial-gradient(circle at 35% 24%, #99f6e4 0%, #2dd4bf 36%, #0d9488 100%);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	cursor: pointer;
-	touch-action: manipulation;
-	box-shadow: 0 16px 32px rgba(15, 23, 42, 0.28),
-	inset 0 8px 14px rgba(255, 255, 255, 0.65);
-	transition: transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.resume-orb::after {
-	content: '';
-	position: absolute;
-	top: 1.15rem;
-	left: 2.6rem;
-	width: 4.5rem;
-	height: 2rem;
-	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.45);
-	transform: rotate(-24deg);
-	pointer-events: none;
-}
-
-.resume-orb:active {
-	transform: scale(0.93) translateY(4px);
-}
-
-.resume-play-svg {
-	width: 6.25rem;
-	height: 6.25rem;
-	overflow: visible;
-	filter: drop-shadow(0 4px 0 rgba(15, 23, 42, 0.24));
 }
 </style>

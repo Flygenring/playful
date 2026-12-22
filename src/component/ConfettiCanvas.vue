@@ -2,8 +2,12 @@
 import {onMounted, onUnmounted, ref} from 'vue'
 import {useGameLoop} from '@/composable/useGameLoop'
 import {useParentalSession} from '@/composable/useParentalSession'
-import {spawnPopBurst, stepConfettiFrame} from '../engine/confetti'
-import type {ConfettiParticle} from '../types'
+import {
+	spawnCannonCelebration,
+	spawnRadialBurst,
+	stepConfettiFrame,
+	type ConfettiParticle,
+} from '@/engine/confetti'
 
 const {settings} = useParentalSession()
 const canvasReference = ref<HTMLCanvasElement | null>(null)
@@ -39,11 +43,19 @@ function syncCanvasDimensions(): void {
 	}
 }
 
-function burstAt(originX: number, originY: number, count?: number): void {
+function burstAt(originX: number, originY: number, count?: number, spreadRadians?: number): void {
 	if(settings.reducedMotion) {
 		return
 	}
-	spawnPopBurst(particles, originX, originY, count)
+	spawnRadialBurst(particles, originX, originY, count, spreadRadians)
+	startLoop()
+}
+
+function celebrateSides(totalCount?: number): void {
+	if(settings.reducedMotion) {
+		return
+	}
+	spawnCannonCelebration(particles, window.innerWidth, window.innerHeight, totalCount)
 	startLoop()
 }
 
@@ -59,6 +71,7 @@ onUnmounted(() => {
 
 defineExpose({
 	burstAt,
+	celebrateSides,
 })
 </script>
 

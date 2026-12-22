@@ -4,7 +4,7 @@ import {createAppRouter} from '@/router'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {useGameResume} from '@/composable/useGameResume'
 import {usePopItSettings} from './composable/usePopItSettings'
-import {computeTargetActiveBalloons} from './engine/balloonSpawner'
+import {computeTargetActiveCount} from './engine/spawner'
 import PopIt from './PopIt.vue'
 
 describe('PopIt Mini-Game', () => {
@@ -48,9 +48,9 @@ describe('PopIt Mini-Game', () => {
 	}
 
 	it('maintains min(level + 3, (15 * level) - 1) active balloons on start', async() => {
-		expect(computeTargetActiveBalloons(1)).toBe(4)
-		expect(computeTargetActiveBalloons(2)).toBe(5)
-		expect(computeTargetActiveBalloons(10)).toBe(13)
+		expect(computeTargetActiveCount(1)).toBe(4)
+		expect(computeTargetActiveCount(2)).toBe(5)
+		expect(computeTargetActiveCount(10)).toBe(13)
 
 		const wrapper = mountPopIt()
 		await wrapper.get('button.start-action').trigger('click')

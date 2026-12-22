@@ -9,7 +9,7 @@ defineProps<{
 <template>
 	<div class="bubble-entity" :style="{
 			width: `${bubble.radius * 2}px`,
-			height: `${bubble.radius * 2.55}px`,
+			height: `${bubble.radius * 2}px`,
 			transform: `translate3d(${bubble.x - bubble.radius}px, ${bubble.y - bubble.radius}px, 0)`,
 		}"
 	>

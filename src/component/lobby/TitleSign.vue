@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {LOBBY_TITLE_SIGN_PALETTE} from '@/constant/colorTheme'
 import type {TitleSignProps} from '@/type/lobby'
 
 defineProps<TitleSignProps>()
@@ -8,70 +9,134 @@ defineProps<TitleSignProps>()
 	<div class="title-sign-wrapper">
 		<svg
 			class="title-sign-svg"
-			viewBox="0 0 340 130"
+			viewBox="0 0 360 132"
 			role="img"
 			:aria-label="title"
 		>
-			<!-- Hanging Ropes -->
-			<line x1="64" y1="0" x2="64" y2="34" stroke="#92400e" stroke-width="6" stroke-linecap="round"/>
-			<line x1="276" y1="0" x2="276" y2="34" stroke="#92400e" stroke-width="6" stroke-linecap="round"/>
-
-			<!-- Drop Shadow -->
-			<rect x="14" y="34" width="316" height="84" rx="18" fill="rgba(15, 23, 42, 0.22)"/>
-
-			<!-- Main Sign Body -->
-			<rect x="10" y="28" width="316" height="84" rx="18" fill="#d97706" stroke="#78350f" stroke-width="5"/>
-
-			<!-- Inner Highlight -->
-			<rect x="18" y="36" width="300" height="68" rx="12" fill="#f59e0b"/>
-
-			<!-- Subtle Wood Grain Lines -->
-			<path
-				d="M 34 52 Q 110 46 190 54 T 298 50"
-				fill="none"
-				stroke="#d97706"
-				stroke-width="3"
+			<!-- Hanging Ropes Anchored to Top Edge -->
+			<line
+				x1="72"
+				y1="0"
+				x2="72"
+				y2="34"
+				:stroke="LOBBY_TITLE_SIGN_PALETTE.frameBorder"
+				stroke-width="6.5"
 				stroke-linecap="round"
-				opacity="0.55"
 			/>
-			<path
-				d="M 42 90 Q 140 96 220 88 T 292 92"
-				fill="none"
-				stroke="#d97706"
-				stroke-width="3"
+			<line
+				x1="288"
+				y1="0"
+				x2="288"
+				y2="28"
+				:stroke="LOBBY_TITLE_SIGN_PALETTE.frameBorder"
+				stroke-width="6.5"
 				stroke-linecap="round"
-				opacity="0.55"
 			/>
 
-			<!-- Corner Brass Rivets -->
-			<circle cx="34" cy="48" r="6" fill="#fef08a" stroke="#78350f" stroke-width="2.5"/>
-			<circle cx="302" cy="48" r="6" fill="#fef08a" stroke="#78350f" stroke-width="2.5"/>
-			<circle cx="34" cy="92" r="6" fill="#fef08a" stroke="#78350f" stroke-width="2.5"/>
-			<circle cx="302" cy="92" r="6" fill="#fef08a" stroke="#78350f" stroke-width="2.5"/>
+			<g transform="rotate(-2.2 180 72)">
+				<!-- Chunky Ground Drop Shadow -->
+				<rect
+					x="16"
+					y="32"
+					width="330"
+					height="86"
+					rx="34"
+					fill="rgba(15, 23, 42, 0.24)"
+				/>
 
-			<!-- Sign Title Typography -->
-			<text
-				x="168"
-				y="85"
-				text-anchor="middle"
-				fill="#ffffff"
-				stroke="#78350f"
-				stroke-width="5"
-				stroke-linejoin="round"
-				paint-order="stroke"
-				font-size="42"
-				font-weight="700"
-				letter-spacing="10"
-			>
-				{{ title }}
-			</text>
+				<!-- Outer Sky-Blue Bouncy Frame -->
+				<rect
+					x="12"
+					y="24"
+					width="330"
+					height="86"
+					rx="34"
+					:fill="LOBBY_TITLE_SIGN_PALETTE.frameFill"
+					:stroke="LOBBY_TITLE_SIGN_PALETTE.frameBorder"
+					stroke-width="6.5"
+				/>
+
+				<!-- Inner Cream Plaque Face -->
+				<rect
+					x="22"
+					y="33"
+					width="310"
+					height="68"
+					rx="26"
+					:fill="LOBBY_TITLE_SIGN_PALETTE.faceFill"
+					:stroke="LOBBY_TITLE_SIGN_PALETTE.frameBorder"
+					stroke-width="4"
+				/>
+
+				<!-- Top Specular Gloss -->
+				<path
+					d="M 48 29 L 138 29"
+					fill="none"
+					:stroke="LOBBY_TITLE_SIGN_PALETTE.frameHighlight"
+					stroke-width="4.5"
+					stroke-linecap="round"
+				/>
+
+				<!-- Left & Right Playful Pennant Flags -->
+				<polygon
+					points="42,24 62,24 52,41"
+					:fill="LOBBY_TITLE_SIGN_PALETTE.pennantCoral"
+					:stroke="LOBBY_TITLE_SIGN_PALETTE.frameBorder"
+					stroke-width="3.5"
+					stroke-linejoin="round"
+				/>
+				<polygon
+					points="298,24 318,24 308,41"
+					:fill="LOBBY_TITLE_SIGN_PALETTE.pennantMint"
+					:stroke="LOBBY_TITLE_SIGN_PALETTE.frameBorder"
+					stroke-width="3.5"
+					stroke-linejoin="round"
+				/>
+
+				<!-- Left Golden Star Badge -->
+				<polygon
+					transform="translate(34, 67) rotate(-10) scale(0.76)"
+					points="0,-24 7,-8 24,-6 11,6 15,23 0,14 -15,23 -11,6 -24,-6 -7,-8"
+					:fill="LOBBY_TITLE_SIGN_PALETTE.starFill"
+					:stroke="LOBBY_TITLE_SIGN_PALETTE.starBorder"
+					stroke-width="5"
+					stroke-linejoin="round"
+				/>
+
+				<!-- Right Golden Star Badge -->
+				<polygon
+					transform="translate(326, 67) rotate(12) scale(0.76)"
+					points="0,-24 7,-8 24,-6 11,6 15,23 0,14 -15,23 -11,6 -24,-6 -7,-8"
+					:fill="LOBBY_TITLE_SIGN_PALETTE.starFill"
+					:stroke="LOBBY_TITLE_SIGN_PALETTE.starBorder"
+					stroke-width="5"
+					stroke-linejoin="round"
+				/>
+
+				<!-- Bouncy Title Typography -->
+				<text
+					x="180"
+					y="82"
+					text-anchor="middle"
+					:fill="LOBBY_TITLE_SIGN_PALETTE.textFill"
+					:stroke="LOBBY_TITLE_SIGN_PALETTE.textStroke"
+					stroke-width="7.5"
+					stroke-linejoin="round"
+					paint-order="stroke"
+					font-size="42"
+					font-weight="700"
+					letter-spacing="7"
+				>
+					{{ title }}
+				</text>
+			</g>
 		</svg>
 	</div>
 </template>
 
 <style scoped>
 .title-sign-wrapper {
-	width: clamp(13rem, 26vw, 19.5rem);
+	width: clamp(13.5rem, 27vw, 20.5rem);
 	user-select: none;
 	pointer-events: none;
 }

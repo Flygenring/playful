@@ -24,7 +24,7 @@ afterEach(() => {
 describe('ModalBase', () => {
 	it('dismisses ModalBase on backdrop tap or Escape key when dismissible is enabled', async() => {
 		const wrapper = trackWrapper(mount(ModalBase, {
-			props: {ariaLabel: 'Sample Dialog'},
+			props: {title: 'Sample Dialog', closeAriaText: 'Close dialog'},
 			slots: {default: '<p>Modal content</p>'},
 		}))
 
@@ -36,12 +36,15 @@ describe('ModalBase', () => {
 
 		window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
 		expect(wrapper.emitted('closed')).toHaveLength(2)
+
+		await wrapper.find('button.dismiss-action').trigger('click')
+		expect(wrapper.emitted('closed')).toHaveLength(3)
 	})
 
 	it('blocks backdrop tap and Escape key dismissal when dismissible is false', async() => {
 		const wrapper = trackWrapper(mount(ModalBase, {
 			props: {
-				ariaLabel: 'Locked Dialog',
+				title: 'Locked Dialog',
 				dismissible: false,
 			},
 			slots: {default: '<p>Locked content</p>'},

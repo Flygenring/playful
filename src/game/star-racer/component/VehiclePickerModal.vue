@@ -31,23 +31,11 @@ function chooseVehicle(vehicleId: RacerVehicleType): void {
 		class="vehicle-picker-overlay"
 		max-width="32rem"
 		:z-index="950"
-		:aria-label="copy.vehiclePicker.title"
+		:title="copy.vehiclePicker.title"
+		:title-color="STAR_RACER_PALETTE.hillBorder"
+		:close-aria-text="copy.vehiclePicker.closeAria"
 		@closed="emit('closed')"
 	>
-		<header class="picker-header">
-			<h2 class="picker-title" :style="{color: STAR_RACER_PALETTE.hillBorder}">
-				{{ copy.vehiclePicker.title }}
-			</h2>
-			<button
-				type="button"
-				class="dismiss-action"
-				:aria-label="copy.vehiclePicker.closeAria"
-				@click="emit('closed')"
-			>
-				✕
-			</button>
-		</header>
-
 		<div class="vehicle-grid">
 			<button
 				v-for="vehicle in STAR_RACER_VEHICLES"
@@ -78,31 +66,6 @@ function chooseVehicle(vehicleId: RacerVehicleType): void {
 </template>
 
 <style scoped>
-.picker-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	padding-bottom: 0.75rem;
-	border-bottom: 1px solid #e2e8f0;
-}
-
-.picker-title {
-	margin: 0;
-	font-size: 1.25rem;
-	font-weight: 800;
-}
-
-.dismiss-action {
-	width: 2.25rem;
-	height: 2.25rem;
-	border: none;
-	border-radius: 999px;
-	background: #f1f5f9;
-	color: #475569;
-	font-weight: 800;
-	cursor: pointer;
-}
-
 .vehicle-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));

@@ -20,21 +20,10 @@ function toggleMuteState(): void {
 <template>
 	<ModalBase
 		class="settings-overlay"
-		:aria-label="messages.user.settings.title"
+		:title="messages.user.settings.title"
+		:close-aria-text="messages.parental.settings.close"
 		@closed="emit('closed')"
 	>
-		<header class="settings-header">
-			<h2 class="settings-title">{{ messages.user.settings.title }}</h2>
-			<button
-				type="button"
-				class="dismiss-action"
-				:aria-label="messages.parental.settings.close"
-				@click="emit('closed')"
-			>
-				✕
-			</button>
-		</header>
-
 		<div class="settings-list">
 			<div class="setting-row">
 				<span class="setting-title">{{ messages.parental.settings.soundEffects.title }}</span>
@@ -53,34 +42,6 @@ function toggleMuteState(): void {
 </template>
 
 <style scoped>
-.settings-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
-	padding-bottom: 0.55rem;
-	border-bottom: 1px solid #e2e8f0;
-}
-
-.settings-title {
-	margin: 0;
-	font-size: 1.2rem;
-	font-weight: 800;
-}
-
-.dismiss-action {
-	flex-shrink: 0;
-	width: 2rem;
-	height: 2rem;
-	border: none;
-	border-radius: 999px;
-	background: #f1f5f9;
-	color: #475569;
-	font-size: 0.95rem;
-	font-weight: 800;
-	cursor: pointer;
-}
-
 .settings-list {
 	display: flex;
 	flex-direction: column;

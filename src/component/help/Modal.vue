@@ -51,41 +51,31 @@ function unlockExternalLinks(): void {
 	<ModalBase
 		class="help-overlay"
 		max-width="34rem"
-		:aria-label="helpCopy.title"
+		:title="helpCopy.title"
+		:close-aria-text="helpCopy.close"
 		@closed="emit('closed')"
 	>
-		<header class="help-header">
-			<h2 class="help-title">{{ helpCopy.title }}</h2>
-			<div class="help-header-actions">
-				<div
-					class="compact-locale-switch"
-					role="radiogroup"
-					:aria-label="helpCopy.languageAria"
-				>
-					<button
-						v-for="localeCode in SUPPORTED_LOCALES"
-						:key="localeCode"
-						type="button"
-						role="radio"
-						class="locale-pill"
-						:aria-checked="previewLocale === localeCode"
-						:aria-label="previewDictionary.parental.settings.language.options[localeCode]"
-						:class="{'is-selected': previewLocale === localeCode}"
-						@click="previewLocale = localeCode"
-					>
-						{{ formatCompactLocale(localeCode) }}
-					</button>
-				</div>
+		<template #header-extra>
+			<div
+				class="compact-locale-switch"
+				role="radiogroup"
+				:aria-label="helpCopy.languageAria"
+			>
 				<button
+					v-for="localeCode in SUPPORTED_LOCALES"
+					:key="localeCode"
 					type="button"
-					class="dismiss-action"
-					:aria-label="helpCopy.close"
-					@click="emit('closed')"
+					role="radio"
+					class="locale-pill"
+					:aria-checked="previewLocale === localeCode"
+					:aria-label="previewDictionary.parental.settings.language.options[localeCode]"
+					:class="{'is-selected': previewLocale === localeCode}"
+					@click="previewLocale = localeCode"
 				>
-					✕
+					{{ formatCompactLocale(localeCode) }}
 				</button>
 			</div>
-		</header>
+		</template>
 
 		<nav class="help-tabs" role="tablist" :aria-label="helpCopy.title">
 			<button
@@ -131,39 +121,6 @@ function unlockExternalLinks(): void {
 	font-family: var(--font-family-utility), system-ui;
 	font-size: var(--font-size-utility);
 	letter-spacing: normal;
-}
-
-.help-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
-}
-
-.help-title {
-	margin: 0;
-	font-size: 1.2rem;
-	font-weight: 800;
-	color: #0f172a;
-}
-
-.help-header-actions {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.5rem;
-}
-
-.dismiss-action {
-	flex-shrink: 0;
-	width: 2rem;
-	height: 2rem;
-	border: none;
-	border-radius: 999px;
-	background: #f1f5f9;
-	color: #475569;
-	font-size: 0.95rem;
-	font-weight: 800;
-	cursor: pointer;
 }
 
 .compact-locale-switch {

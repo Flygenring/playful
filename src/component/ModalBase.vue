@@ -7,11 +7,17 @@ const props = withDefaults(
 		dismissible?: boolean
 		maxWidth?: string
 		zIndex?: number
+		title?: string
+		titleColor?: string
+		closeAriaText?: string
 	}>(),
 	{
 		dismissible: true,
 		maxWidth: '28rem',
 		zIndex: 1000,
+		title: undefined,
+		titleColor: '#0f172a',
+		closeAriaText: undefined,
 	},
 )
 
@@ -49,10 +55,26 @@ onUnmounted(() => {
 		class="modal-overlay"
 		role="dialog"
 		aria-modal="true"
+		:aria-label="title"
 		:style="{zIndex}"
 		@click.self="dismissOnBackdropTap"
 	>
 		<div class="modal-card" :style="{maxWidth}">
+			<header v-if="title" class="modal-header">
+				<div class="modal-title-group">
+					<h2 class="modal-title" :style="{color: titleColor}">{{ title }}</h2>
+					<slot name="header-extra"/>
+				</div>
+				<button
+					v-if="dismissible"
+					type="button"
+					class="dismiss-action"
+					:aria-label="closeAriaText"
+					@click="emit('closed')"
+				>
+					✕
+				</button>
+			</header>
 			<slot/>
 		</div>
 	</div>
@@ -82,6 +104,42 @@ onUnmounted(() => {
 	gap: 0.85rem;
 	overflow: hidden;
 	box-shadow: 0 22px 44px rgba(15, 23, 42, 0.28);
+}
+
+.modal-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding-bottom: 0.65rem;
+	border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-title-group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.45rem 0.65rem;
+	min-width: 0;
+}
+
+.modal-title {
+	margin: 0;
+	font-size: 1.22rem;
+	font-weight: 800;
+}
+
+.dismiss-action {
+	flex-shrink: 0;
+	width: 2.1rem;
+	height: 2.1rem;
+	border: none;
+	border-radius: 999px;
+	background: #f1f5f9;
+	color: #475569;
+	font-size: 0.95rem;
+	font-weight: 800;
+	cursor: pointer;
 }
 
 @media (max-width: 520px) {

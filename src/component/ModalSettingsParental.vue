@@ -84,29 +84,19 @@ function formatCooldownOption(minutes: number): string {
 <template>
 	<ModalBase
 		class="settings-overlay"
-		:aria-label="messages.parental.settings.title"
+		:title="messages.parental.settings.title"
+		:close-aria-text="messages.parental.settings.close"
 		@closed="closeSettingsModal"
 	>
-		<header class="settings-header">
-			<div class="header-title-group">
-				<h2 class="settings-title">{{ messages.parental.settings.title }}</h2>
-				<span v-if="hasTimeLimit" class="session-status-badge">
-					{{
-						formatText(messages.parental.session.play.remaining, {
-							formatted: formatDurationSeconds(remainingPlaySeconds),
-						})
-					}}
-				</span>
-			</div>
-			<button
-				type="button"
-				class="dismiss-action"
-				:aria-label="messages.parental.settings.close"
-				@click="closeSettingsModal"
-			>
-				✕
-			</button>
-		</header>
+		<template #header-extra>
+			<span v-if="hasTimeLimit" class="session-status-badge">
+				{{
+					formatText(messages.parental.session.play.remaining, {
+						formatted: formatDurationSeconds(remainingPlaySeconds),
+					})
+				}}
+			</span>
+		</template>
 
 		<div class="settings-list">
 			<div class="name-setting-block">
@@ -246,29 +236,6 @@ function formatCooldownOption(minutes: number): string {
 	letter-spacing: normal;
 }
 
-.settings-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
-	padding-bottom: 0.55rem;
-	border-bottom: 1px solid #e2e8f0;
-}
-
-.header-title-group {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.45rem 0.65rem;
-	min-width: 0;
-}
-
-.settings-title {
-	margin: 0;
-	font-size: 1.2rem;
-	font-weight: 800;
-}
-
 .session-status-badge {
 	padding: 0.2rem 0.65rem;
 	border-radius: 999px;
@@ -276,19 +243,6 @@ function formatCooldownOption(minutes: number): string {
 	color: #0369a1;
 	font-size: 0.8rem;
 	font-weight: 700;
-}
-
-.dismiss-action {
-	flex-shrink: 0;
-	width: 2rem;
-	height: 2rem;
-	border: none;
-	border-radius: 999px;
-	background: #f1f5f9;
-	color: #475569;
-	font-size: 0.95rem;
-	font-weight: 800;
-	cursor: pointer;
 }
 
 .settings-list {

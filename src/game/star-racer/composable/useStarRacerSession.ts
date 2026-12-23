@@ -23,7 +23,9 @@ import {
 	SLOPE_GRAVITY_INFLUENCE,
 	SMOKE_FADE_RATE_PER_SECOND,
 	SMOKE_INITIAL_RADIUS_PIXELS,
-	SMOKE_RISE_SPEED_PIXELS_PER_SECOND,
+	SMOKE_INITIAL_RISE_SPEED_PIXELS_PER_SECOND,
+	SMOKE_LINGER_RISE_SPEED_PIXELS_PER_SECOND,
+	SMOKE_RISE_DECELERATION_RATE,
 	SMOKE_SPAWN_INTERVAL_SECONDS,
 	STAR_DESPAWN_BEHIND_PIXELS,
 	STAR_SPAWN_AHEAD_PIXELS,
@@ -292,6 +294,7 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 				continue
 			}
 			puff.worldY -= puff.riseSpeedPixelsPerSecond * deltaSeconds
+			puff.riseSpeedPixelsPerSecond = SMOKE_LINGER_RISE_SPEED_PIXELS_PER_SECOND + (puff.riseSpeedPixelsPerSecond - SMOKE_LINGER_RISE_SPEED_PIXELS_PER_SECOND) * Math.max(0, 1 - SMOKE_RISE_DECELERATION_RATE * deltaSeconds)
 			puff.radius += 10 * deltaSeconds
 			puff.opacity -= SMOKE_FADE_RATE_PER_SECOND * deltaSeconds
 			if(puff.opacity <= 0) {
@@ -331,7 +334,7 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 			worldY,
 			radius: SMOKE_INITIAL_RADIUS_PIXELS,
 			opacity: 0.95,
-			riseSpeedPixelsPerSecond: SMOKE_RISE_SPEED_PIXELS_PER_SECOND,
+			riseSpeedPixelsPerSecond: SMOKE_INITIAL_RISE_SPEED_PIXELS_PER_SECOND,
 		})
 	}
 

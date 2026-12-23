@@ -22,7 +22,7 @@ export interface ExhaustSmokePuff {
 	worldY: number
 	radius: number
 	opacity: number
-	readonly riseSpeedPixelsPerSecond: number
+	riseSpeedPixelsPerSecond: number
 }
 
 export interface RacerCarState {

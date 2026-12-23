@@ -2,7 +2,8 @@ import {nextTick} from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {STORAGE_KEY_PARENTAL_SETTINGS} from '@/constant/defaultSettings'
 import {SECONDS_PER_MINUTE} from '@/constant/time'
-import { formatDurationSeconds, useParentalSession } from './useParentalSession'
+import {formatDurationSeconds} from '@/engine/timeWindow'
+import {useParentalSession} from './useParentalSession'
 
 describe('useParentalSession', () => {
 	beforeEach(() => {

@@ -86,7 +86,7 @@ export function buildVisibleTerrainPath(
 	const leftBoundaryScreenX = -TRACK_HORIZONTAL_OVERSCAN_PIXELS
 	const rightBoundaryScreenX = TRACK_VIEWBOX_WIDTH + TRACK_HORIZONTAL_OVERSCAN_PIXELS
 	const bottomBoundaryScreenY = TRACK_VIEWBOX_HEIGHT + 40
-	const startOffset = leftBoundaryScreenX - (((cameraWorldX + leftBoundaryScreenX) % TRACK_SAMPLE_STEP_PIXELS + TRACK_SAMPLE_STEP_PIXELS) % TRACK_SAMPLE_STEP_PIXELS)
+	const startOffset = leftBoundaryScreenX - ((((cameraWorldX + leftBoundaryScreenX) % TRACK_SAMPLE_STEP_PIXELS) + TRACK_SAMPLE_STEP_PIXELS) % TRACK_SAMPLE_STEP_PIXELS)
 	const startWorldX = cameraWorldX + startOffset
 	const firstY = evaluateTerrainHeight(harmonics, startWorldX)
 	const commands = Array.of(

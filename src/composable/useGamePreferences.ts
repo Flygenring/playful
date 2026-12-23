@@ -1,4 +1,5 @@
 import {reactive, watch} from 'vue'
+import {readStoredJson, writeStoredJson} from '@/engine/storage'
 
 interface PreferenceStore<Preferences extends object> {
 	readonly preferences: Preferences
@@ -22,16 +23,9 @@ export function useGamePreferences<Preferences extends object>(
 	}
 
 	function loadStoredPreferences(): Preferences {
-		try {
-			const rawValue = localStorage.getItem(storageKey)
-			if(!rawValue) {
-				return {...defaults}
-			}
-			const parsed = JSON.parse(rawValue) as Partial<Preferences>
-			return sanitize(parsed)
-		} catch {
-			return {...defaults}
-		}
+		const parsed = readStoredJson<Partial<Preferences>>(storageKey)
+		return parsed ? sanitize(parsed) : {...defaults}
+
 	}
 
 	const preferences = reactive<Preferences>(loadStoredPreferences()) as Preferences
@@ -39,11 +33,7 @@ export function useGamePreferences<Preferences extends object>(
 	watch(
 		preferences,
 		(updatedPreferences) => {
-			try {
-				localStorage.setItem(storageKey, JSON.stringify(updatedPreferences))
-			} catch {
-				// Ignore storage quota errors in restricted browsing modes
-			}
+			writeStoredJson(storageKey, updatedPreferences)
 		},
 		{deep: true},
 	)

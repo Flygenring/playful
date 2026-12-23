@@ -1,8 +1,10 @@
 import {computed, onUnmounted, ref, watch} from 'vue'
 import {useGameLoop} from '@/composable/useGameLoop'
 import {useGameResume} from '@/composable/useGameResume'
+import {useHighScore} from '@/composable/useHighScore'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {useSoundEffects} from '@/composable/useSoundEffects'
+import {removeStoredKey} from '@/engine/storage'
 import {
 	COUNTDOWN_START_VALUE,
 	COUNTDOWN_STEP_SECONDS,
@@ -19,12 +21,8 @@ import type {MilestoneRank, RoundPhase} from '../types'
 import {useSpeedTapSettings} from './useSpeedTapSettings'
 
 export function resetSpeedTapScores(): void {
-	try {
-		for(const duration of ROUND_DURATION_CHOICES_SECONDS) {
-			localStorage.removeItem(`${STORAGE_KEY_SPEED_TAP_HIGH_SCORE_PREFIX}.${duration}.v1`)
-		}
-	} catch {
-		// Ignore storage access errors in restricted browsing modes
+	for(const duration of ROUND_DURATION_CHOICES_SECONDS) {
+		removeStoredKey(`${STORAGE_KEY_SPEED_TAP_HIGH_SCORE_PREFIX}.${duration}.v1`)
 	}
 }
 
@@ -52,6 +50,7 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 	const highScoreStorageKey = computed(
 		() => `${STORAGE_KEY_SPEED_TAP_HIGH_SCORE_PREFIX}.${preferences.durationSeconds}.v1`,
 	)
+	const {highScore, recordScore} = useHighScore(highScoreStorageKey)
 
 	const initialSavedSnapshot = peekGameSnapshot<SpeedTapResumeSnapshot>(SPEED_TAP_GAME_ID)
 	const resumableSnapshot = ref<SpeedTapResumeSnapshot | null>(
@@ -63,7 +62,6 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 
 	const phase = ref<RoundPhase>('start')
 	const score = ref(0)
-	const highScore = ref(0)
 	const remainingSeconds = ref(roundDurationSeconds.value)
 	const elapsedSeconds = ref(0)
 	const countdownValue = ref(COUNTDOWN_START_VALUE)
@@ -90,18 +88,9 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 		}
 	})
 
-	function loadHighScore(): void {
-		try {
-			highScore.value = Number(localStorage.getItem(highScoreStorageKey.value)) || 0
-		} catch {
-			highScore.value = 0
-		}
-	}
-
 	watch(
 		highScoreStorageKey,
 		() => {
-			loadHighScore()
 			if(resumableSnapshot.value && resumableSnapshot.value.durationSeconds !== preferences.durationSeconds) {
 				resumableSnapshot.value = null
 				clearGameSnapshot(SPEED_TAP_GAME_ID)
@@ -180,9 +169,11 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 
 			elapsedSeconds.value += deltaSeconds
 
-			remainingSeconds.value = Math.max(0, roundDurationSeconds.value - elapsedSeconds.value)
-			if(remainingSeconds.value <= 0) {
-				finishRound()
+			if(!isUnlimited.value) {
+				remainingSeconds.value = Math.max(0, roundDurationSeconds.value - elapsedSeconds.value)
+				if(remainingSeconds.value <= 0) {
+					finishRound()
+				}
 			}
 		},
 	})
@@ -258,14 +249,8 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 		phase.value = 'finished'
 		stopLoop()
 
-		if(score.value > highScore.value && !isSuperFastPace.value) {
-			highScore.value = score.value
+		if(!isSuperFastPace.value && recordScore(score.value)) {
 			isNewRecord.value = true
-			try {
-				localStorage.setItem(highScoreStorageKey.value, String(highScore.value))
-			} catch {
-				// Ignore storage quota errors
-			}
 			playSynthesizedTone('celebrate')
 			callbacks.onRecordCelebration()
 		}

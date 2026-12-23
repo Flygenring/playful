@@ -1,8 +1,10 @@
 import {computed, onUnmounted, ref, watch, type Ref} from 'vue'
 import {useGameLoop} from '@/composable/useGameLoop'
 import {useGameResume} from '@/composable/useGameResume'
+import {useHighScore} from '@/composable/useHighScore'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {useSoundEffects} from '@/composable/useSoundEffects'
+import {removeStoredKey} from '@/engine/storage'
 import {
 	BALLOON_HITBOX_MULTIPLIER,
 	BUBBLE_CONFETTI_BURST_COUNT,
@@ -26,11 +28,7 @@ import type {BalloonEntity, BubbleEntity, FloatingTarget, PopItGameMode, PopItPh
 import {usePopItSettings} from './usePopItSettings'
 
 export function resetPopItScores(): void {
-	try {
-		localStorage.removeItem(STORAGE_KEY_POP_IT_HIGH_SCORE)
-	} catch {
-		// Ignore storage access errors in restricted browsing modes
-	}
+	removeStoredKey(STORAGE_KEY_POP_IT_HIGH_SCORE)
 }
 
 export interface PopItSessionCallbacks {
@@ -51,6 +49,7 @@ export function usePopItSession(
 	const {preferences} = usePopItSettings()
 	const {isGamePaused, setGameplayActive} = useParentalSession()
 	const {saveGameSnapshot, peekGameSnapshot, clearGameSnapshot} = useGameResume()
+	const {highScore, recordScore} = useHighScore(STORAGE_KEY_POP_IT_HIGH_SCORE)
 	const {playRisingPop, playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
 	const initialSavedSnapshot = peekGameSnapshot<PopItResumeSnapshot>(POP_IT_GAME_ID)
@@ -65,7 +64,6 @@ export function usePopItSession(
 	const level = ref(INITIAL_LEVEL)
 	const poppedInLevel = ref(0)
 	const score = ref(0)
-	const highScore = ref(loadHighScore())
 	const comboCount = ref(0)
 
 	const balloons = ref<Array<BalloonEntity>>(new Array<BalloonEntity>())
@@ -109,26 +107,6 @@ export function usePopItSession(
 			}
 		},
 	)
-
-	function loadHighScore(): number {
-		try {
-			return Number(localStorage.getItem(STORAGE_KEY_POP_IT_HIGH_SCORE)) || 0
-		} catch {
-			return 0
-		}
-	}
-
-	function saveHighScoreIfBeaten(candidateScore: number): void {
-		if(candidateScore <= highScore.value) {
-			return
-		}
-		highScore.value = candidateScore
-		try {
-			localStorage.setItem(STORAGE_KEY_POP_IT_HIGH_SCORE, String(candidateScore))
-		} catch {
-			// Ignore storage quota errors
-		}
-	}
 
 	const levelQuota = computed(() => computeLevelQuota(level.value))
 	const standardTargetsNeeded = computed(() => Math.max(0, levelQuota.value - 1))
@@ -198,7 +176,6 @@ export function usePopItSession(
 				replenishTargets()
 			}
 		}
-
 	}
 
 	function stepEntities(deltaSeconds: number): void {
@@ -299,7 +276,7 @@ export function usePopItSession(
 		poppedInLevel.value += 1
 		score.value += entity.points
 		comboCount.value += 1
-		saveHighScoreIfBeaten(score.value)
+		recordScore(score.value)
 
 		const isFinale = entity.sizeTier === 'finale'
 		const particleCount = isFinale ? FINALE_CONFETTI_BURST_COUNT : standardBurstCount

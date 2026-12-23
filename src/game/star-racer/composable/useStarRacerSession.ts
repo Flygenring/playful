@@ -1,8 +1,10 @@
 import {computed, onUnmounted, reactive, ref, watch, type Ref} from 'vue'
 import {useGameLoop} from '@/composable/useGameLoop'
 import {useGameResume} from '@/composable/useGameResume'
+import {useHighScore} from '@/composable/useHighScore'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {useSoundEffects} from '@/composable/useSoundEffects'
+import {removeStoredKey} from '@/engine/storage'
 import {
 	ACCELERATION_PIXELS_PER_SECOND_SQ,
 	CAR_COLLISION_CENTER_OFFSET_Y,
@@ -34,17 +36,21 @@ import {
 	UPHILL_MINIMUM_ASSIST_SPEED,
 } from '../constant/physics'
 import {resolveVehicleDefinition} from '../constant/vehicles'
-import {buildVisibleTerrainPath, computeLevelStarQuota, createStarCluster, createTrackHarmonics, evaluateTerrainHeight, evaluateTerrainSlopeAngle, type TrackHarmonic,} from '../engine/trackGenerator'
+import {
+	buildVisibleTerrainPath,
+	computeLevelStarQuota,
+	createStarCluster,
+	createTrackHarmonics,
+	evaluateTerrainHeight,
+	evaluateTerrainSlopeAngle,
+	type TrackHarmonic,
+} from '../engine/trackGenerator'
 import {STAR_RACER_GAME_ID} from '../locale'
 import type {ExhaustSmokePuff, RacerCarState, StarCollectible, StarRacerPhase} from '../types'
 import {useStarRacerSettings} from './useStarRacerSettings'
 
 export function resetStarRacerScores(): void {
-	try {
-		localStorage.removeItem(STORAGE_KEY_STAR_RACER_HIGH_SCORE)
-	} catch {
-		// Ignore storage access errors in restricted browsing modes
-	}
+	removeStoredKey(STORAGE_KEY_STAR_RACER_HIGH_SCORE)
 }
 
 export interface StarRacerSessionCallbacks {
@@ -61,12 +67,12 @@ interface StarRacerResumeSnapshot {
 
 const BASE_TRACK_SEED = 507
 
-export function useStarRacerSession(callbacks: StarRacerSessionCallbacks, screenAnchorRatio: Ref<number> = ref(CAR_SCREEN_ANCHOR_RATIO),
-) {
+export function useStarRacerSession(callbacks: StarRacerSessionCallbacks, screenAnchorRatio: Ref<number> = ref(CAR_SCREEN_ANCHOR_RATIO),) {
 	const {preferences} = useStarRacerSettings()
 	const {settings, isGamePaused, setGameplayActive} = useParentalSession()
 	const {saveGameSnapshot, peekGameSnapshot, clearGameSnapshot} = useGameResume()
 	const {playRisingPop, playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
+	const {highScore, recordScore} = useHighScore(STORAGE_KEY_STAR_RACER_HIGH_SCORE)
 
 	const initialSavedSnapshot = peekGameSnapshot<StarRacerResumeSnapshot>(STAR_RACER_GAME_ID)
 	const resumableSnapshot = ref<StarRacerResumeSnapshot | null>(initialSavedSnapshot)
@@ -76,7 +82,6 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks, screen
 	const level = ref(INITIAL_LEVEL)
 	const starsInLevel = ref(0)
 	const score = ref(0)
-	const highScore = ref(loadHighScore())
 
 	const isReverseHeld = ref(false)
 	const isForwardHeld = ref(false)
@@ -131,26 +136,6 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks, screen
 			})
 		}
 	})
-
-	function loadHighScore(): number {
-		try {
-			return Number(localStorage.getItem(STORAGE_KEY_STAR_RACER_HIGH_SCORE)) || 0
-		} catch {
-			return 0
-		}
-	}
-
-	function saveHighScoreIfBeaten(candidateScore: number): void {
-		if(candidateScore <= highScore.value) {
-			return
-		}
-		highScore.value = candidateScore
-		try {
-			localStorage.setItem(STORAGE_KEY_STAR_RACER_HIGH_SCORE, String(candidateScore))
-		} catch {
-			// Ignore storage quota errors
-		}
-	}
 
 	function clearPedalInputs(): void {
 		isReverseHeld.value = false
@@ -273,7 +258,6 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks, screen
 				car.velocityY = terrainVelocityY
 				car.tiltRadians += (nextSlopeAngle - car.tiltRadians) * Math.min(1, deltaSeconds * 14)
 			}
-
 		} else {
 			car.velocityY += GRAVITY_PIXELS_PER_SECOND_SQ * speedScale * deltaSeconds
 			car.worldY += car.velocityY * deltaSeconds
@@ -295,23 +279,23 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks, screen
 				continue
 			}
 			puff.worldY -= puff.riseSpeedPixelsPerSecond * deltaSeconds
-			puff.riseSpeedPixelsPerSecond = SMOKE_LINGER_RISE_SPEED_PIXELS_PER_SECOND + (puff.riseSpeedPixelsPerSecond - SMOKE_LINGER_RISE_SPEED_PIXELS_PER_SECOND) * Math.max(0, 1 - SMOKE_RISE_DECELERATION_RATE * deltaSeconds)
+			puff.riseSpeedPixelsPerSecond =
+				SMOKE_LINGER_RISE_SPEED_PIXELS_PER_SECOND +
+				(puff.riseSpeedPixelsPerSecond - SMOKE_LINGER_RISE_SPEED_PIXELS_PER_SECOND) *
+				Math.max(0, 1 - SMOKE_RISE_DECELERATION_RATE * deltaSeconds)
 			puff.radius += 10 * deltaSeconds
 			puff.opacity -= SMOKE_FADE_RATE_PER_SECOND * deltaSeconds
 			if(puff.opacity <= 0) {
 				smokePuffs.value.splice(index, 1)
 			}
 		}
-
 		if(preferences.vehicle !== 'tractor' || settings.reducedMotion) {
 			return
 		}
-
 		const isEnginePuffing = car.isBoosting || Math.abs(car.velocityX) > 35
 		if(!isEnginePuffing) {
 			return
 		}
-
 		smokeSpawnTimer += deltaSeconds
 		const interval = car.isBoosting
 			? SMOKE_SPAWN_INTERVAL_SECONDS * 0.72
@@ -320,7 +304,6 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks, screen
 			return
 		}
 		smokeSpawnTimer = 0
-
 		const totalAngle = car.tiltRadians - car.wheeliePitchRadians
 		const cosAngle = Math.cos(totalAngle)
 		const sinAngle = Math.sin(totalAngle)
@@ -328,7 +311,6 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks, screen
 		const scaledLocalY = EXHAUST_LOCAL_Y * CAR_SCALE
 		const worldX = car.worldX + scaledLocalX * cosAngle - scaledLocalY * sinAngle
 		const worldY = car.worldY + scaledLocalX * sinAngle + scaledLocalY * cosAngle
-
 		smokePuffs.value.push({
 			id: nextSmokePuffId++,
 			worldX,
@@ -341,7 +323,6 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks, screen
 
 	function checkStarCollisions(deltaSeconds: number): void {
 		const carCenterY = car.worldY - CAR_COLLISION_CENTER_OFFSET_Y
-
 		for(const star of stars.value) {
 			if(star.collected) {
 				continue
@@ -352,10 +333,9 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks, screen
 				star.collected = true
 				starsInLevel.value += 1
 				score.value += 1
-				saveHighScoreIfBeaten(score.value)
+				recordScore(score.value)
 				playRisingPop(starsInLevel.value)
 				callbacks.onStarCollected(star.worldX, star.worldY)
-
 				if(starsInLevel.value >= levelStarQuota.value) {
 					clearPedalInputs()
 					playSynthesizedTone('celebrate')

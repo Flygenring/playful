@@ -11,6 +11,7 @@ import {
 } from '@/constant/defaultSettings'
 import {SESSION_CAUTION_THRESHOLD_SECONDS, SESSION_WARNING_THRESHOLD_SECONDS} from '@/constant/interface'
 import {MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_MINUTE} from '@/constant/time'
+import {readStoredJson, writeStoredJson} from '@/engine/storage'
 import type {BackdropThemePreference} from '@/type/graphics'
 import type {SupportedLocale} from '@/type/locale'
 import type {ParentalSettings, PersistedSessionState} from '@/type/parental'
@@ -18,11 +19,6 @@ import type {ParentalSettings, PersistedSessionState} from '@/type/parental'
 const TIME_STRING_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/
 const DEFAULT_NIGHT_START_MINUTES = 19 * SECONDS_PER_MINUTE + 30
 const DEFAULT_NIGHT_END_MINUTES = 7 * SECONDS_PER_MINUTE
-
-export interface StoredDataEntry {
-	key: string
-	value: unknown
-}
 
 export function parseTimeToMinutes(timeValue: string, fallbackMinutes: number): number {
 	const match = TIME_STRING_PATTERN.exec(timeValue.trim())
@@ -50,56 +46,14 @@ export function isTimeWithinNightWindow(
 	return currentMinutes >= startMinutes && currentMinutes < endMinutes
 }
 
-export function collectStoredApplicationData(): Array<StoredDataEntry> {
-	const entries = new Array<StoredDataEntry>()
-	try {
-		for(let index = 0; index < localStorage.length; index += 1) {
-			const key = localStorage.key(index)
-			if(!key || !key.startsWith('playful.')) {
-				continue
-			}
-			const rawValue = localStorage.getItem(key)
-			if(rawValue === null) {
-				continue
-			}
-			try {
-				entries.push({key, value: JSON.parse(rawValue)})
-			} catch {
-				entries.push({key, value: rawValue})
-			}
-		}
-	} catch {
-		// Ignore storage access errors in restricted browsing modes
-	}
-	return entries.sort((first, second) => first.key.localeCompare(second.key))
-}
-
-export function clearAllPlayfulStorageKeys(): void {
-	try {
-		const keysToRemove = new Array<string>()
-		for(let index = 0; index < localStorage.length; index += 1) {
-			const key = localStorage.key(index)
-			if(key?.startsWith('playful.')) {
-				keysToRemove.push(key)
-			}
-		}
-		for(const key of keysToRemove) {
-			localStorage.removeItem(key)
-		}
-	} catch {
-		// Ignore storage access errors
-	}
-}
-
 function loadSettingsFromStorage(): ParentalSettings {
 	const detectedLocale = detectBrowserLocale()
-	try {
-		const rawValue = localStorage.getItem(STORAGE_KEY_PARENTAL_SETTINGS)
-		if(!rawValue) {
-			return {...DEFAULT_PARENTAL_SETTINGS, locale: detectedLocale}
-		}
+	const parsed = readStoredJson<Partial<ParentalSettings>>(STORAGE_KEY_PARENTAL_SETTINGS)
+	if(!parsed) {
+		return {...DEFAULT_PARENTAL_SETTINGS, locale: detectedLocale}
+	}
 
-		const parsed = JSON.parse(rawValue) as Partial<ParentalSettings>
+	{
 		const storedLocale = SUPPORTED_LOCALES.includes(parsed.locale as SupportedLocale)
 			? (parsed.locale as SupportedLocale)
 			: detectedLocale
@@ -148,8 +102,6 @@ function loadSettingsFromStorage(): ParentalSettings {
 			nightStartTime: storedNightStart,
 			nightEndTime: storedNightEnd,
 		}
-	} catch {
-		return {...DEFAULT_PARENTAL_SETTINGS, locale: detectedLocale}
 	}
 }
 
@@ -162,20 +114,15 @@ const isGameplayActive = ref<boolean>(false)
 const isNightOverrideActive = ref<boolean>(false)
 
 function loadSessionStateFromStorage(): void {
-	try {
-		const rawValue = localStorage.getItem(STORAGE_KEY_SESSION_STATE)
-		if(!rawValue) {
-			return
-		}
-		const parsed = JSON.parse(rawValue) as Partial<PersistedSessionState>
-		if(typeof parsed.remainingPlaySeconds === 'number') {
-			remainingPlaySeconds.value = Math.max(0, parsed.remainingPlaySeconds)
-		}
-		if(typeof parsed.cooldownEndsAtTimestamp === 'number') {
-			cooldownEndsAtTimestamp.value = parsed.cooldownEndsAtTimestamp
-		}
-	} catch {
-		// Fallback to fresh session defaults
+	const parsed = readStoredJson<Partial<PersistedSessionState>>(STORAGE_KEY_SESSION_STATE)
+	if(!parsed) {
+		return
+	}
+	if(typeof parsed.remainingPlaySeconds === 'number') {
+		remainingPlaySeconds.value = Math.max(0, parsed.remainingPlaySeconds)
+	}
+	if(typeof parsed.cooldownEndsAtTimestamp === 'number') {
+		cooldownEndsAtTimestamp.value = parsed.cooldownEndsAtTimestamp
 	}
 }
 
@@ -185,24 +132,15 @@ function persistSettings(): void {
 	if(typeof document !== 'undefined') {
 		document.documentElement.lang = parentalSettings.locale
 	}
-
-	try {
-		localStorage.setItem(STORAGE_KEY_PARENTAL_SETTINGS, JSON.stringify(parentalSettings))
-	} catch {
-		// Ignore storage quota errors in restricted browsing modes
-	}
+	writeStoredJson(STORAGE_KEY_PARENTAL_SETTINGS, parentalSettings)
 }
 
 function persistSessionState(): void {
-	try {
-		const payload: PersistedSessionState = {
-			remainingPlaySeconds: remainingPlaySeconds.value,
-			cooldownEndsAtTimestamp: cooldownEndsAtTimestamp.value,
-		}
-		localStorage.setItem(STORAGE_KEY_SESSION_STATE, JSON.stringify(payload))
-	} catch {
-		// Ignore storage quota errors
+	const payload: PersistedSessionState = {
+		remainingPlaySeconds: remainingPlaySeconds.value,
+		cooldownEndsAtTimestamp: cooldownEndsAtTimestamp.value,
 	}
+	writeStoredJson(STORAGE_KEY_SESSION_STATE, payload)
 }
 
 watch(parentalSettings, persistSettings, {deep: true, immediate: true})

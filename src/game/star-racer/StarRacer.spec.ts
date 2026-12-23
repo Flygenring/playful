@@ -135,4 +135,20 @@ describe('StarRacer Mini-Game', () => {
 
 		expect(wrapper.text()).not.toContain('0 / 12')
 	})
+
+	it('opens the vehicle picker modal and switches to the tractor when its card is tapped', async() => {
+		const wrapper = mountStarRacer()
+
+		expect(wrapper.find('.track-canvas .racer-car').exists()).toBe(true)
+		expect(wrapper.find('.track-canvas .racer-tractor').exists()).toBe(false)
+
+		await wrapper.get('button.vehicle-trigger').trigger('click')
+		const vehicleCards = wrapper.findAll('button.vehicle-card')
+		expect(vehicleCards).toHaveLength(2)
+
+		await vehicleCards.at(1)!.trigger('click')
+
+		expect(wrapper.find('.track-canvas .racer-car').exists()).toBe(false)
+		expect(wrapper.find('.track-canvas .racer-tractor').exists()).toBe(true)
+	})
 })

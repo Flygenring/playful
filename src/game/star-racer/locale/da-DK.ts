@@ -3,6 +3,15 @@ import type {StarRacerLocale} from './types'
 export const STAR_RACER_DANISH: StarRacerLocale = {
 	title: 'Stjerneræs',
 	description: 'Kør over grønne bakker og saml skinnende guldstjerner.',
+	vehiclePicker: {
+		title: 'Vælg et køretøj',
+		openAria: 'Vælg et køretøj',
+		closeAria: 'Luk køretøjsvælger',
+		names: {
+			car: 'Hurtig bil',
+			tractor: 'Bakketraktor',
+		},
+	},
 	settings: {
 		optionsTitle: 'Indstillinger for Stjerneræs',
 		openOptionsAria: 'Indstillinger for Stjerneræs',

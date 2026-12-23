@@ -9,9 +9,9 @@ import {useParentalSession} from '@/composable/useParentalSession'
 import type {GameStageProps} from '@/type/game'
 import type {BackdropPalette} from '@/type/graphics'
 import PedalArrow from './component/PedalArrow.vue'
-import RaceCar from './component/RaceCar.vue'
 import StarItem from './component/StarItem.vue'
 import StarRacerOptionsModal from './component/StarRacerOptionsModal.vue'
+import VehiclePickerModal from './component/VehiclePickerModal.vue'
 import {useStarRacerSession} from './composable/useStarRacerSession'
 import {useStarRacerSettings} from './composable/useStarRacerSettings'
 import {STAR_RACER_PALETTE} from './constant/palette'
@@ -21,6 +21,7 @@ import {
 	TRACK_VIEWBOX_HEIGHT,
 	TRACK_VIEWBOX_WIDTH,
 } from './constant/physics'
+import {createVehiclePreviewState, resolveVehicleDefinition} from './constant/vehicles'
 import {useStarRacerLocale} from './locale'
 
 defineProps<GameStageProps>()
@@ -30,11 +31,15 @@ const {settings, isGamePaused} = useParentalSession()
 const {preferences} = useStarRacerSettings()
 
 const isOptionsModalOpen = ref(false)
+const isVehiclePickerOpen = ref(false)
 const confettiCanvasReference = ref<InstanceType<typeof ConfettiCanvas> | null>(null)
 const reversePointerIds = ref<Set<number>>(new Set())
 const forwardPointerIds = ref<Set<number>>(new Set())
 const hopPointerIds = ref<Set<number>>(new Set())
 const pressedArrowKeys = ref<Set<string>>(new Set())
+
+const activeVehicle = computed(() => resolveVehicleDefinition(preferences.vehicle))
+const vehiclePreviewState = createVehiclePreviewState()
 
 const isReversePressed = computed(
 	() => reversePointerIds.value.size > 0 || pressedArrowKeys.value.has('ArrowLeft'),
@@ -98,8 +103,8 @@ function clearAllPedalInputs(): void {
 	session.clearPedalInputs()
 }
 
-watch([isOptionsModalOpen, isGamePaused], ([isOpen, isPaused]) => {
-	if(isOpen || isPaused) {
+watch([isOptionsModalOpen, isVehiclePickerOpen, isGamePaused], ([optionsOpen, pickerOpen, isPaused]) => {
+	if(optionsOpen || pickerOpen || isPaused) {
 		clearAllPedalInputs()
 	}
 })
@@ -143,7 +148,12 @@ function endHopPress(event: PointerEvent): void {
 }
 
 function beginArrowKeyPress(event: KeyboardEvent): void {
-	if(session.phase.value !== 'playing' || isOptionsModalOpen.value || isGamePaused.value) {
+	if(
+		session.phase.value !== 'playing' ||
+		isOptionsModalOpen.value ||
+		isVehiclePickerOpen.value ||
+		isGamePaused.value
+	) {
 		return
 	}
 	if(event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'ArrowUp') {
@@ -217,6 +227,22 @@ onUnmounted(() => {
 				{{ formatText(copy.play.bestScore, {score: session.highScore.value}) }}
 			</div>
 
+			<button
+				type="button"
+				class="vehicle-trigger"
+				:aria-label="copy.vehiclePicker.openAria"
+				@click="isVehiclePickerOpen = true"
+				@pointerdown.stop
+			>
+				<svg
+					class="vehicle-trigger-svg"
+					:viewBox="activeVehicle.previewViewBox"
+					aria-hidden="true"
+				>
+					<component :is="activeVehicle.component" :car="vehiclePreviewState" :screen-x="0"/>
+				</svg>
+			</button>
+
 			<GameOptionsTrigger
 				:aria-label="copy.settings.openOptionsAria"
 				:border-color="STAR_RACER_PALETTE.hillBorder"
@@ -256,13 +282,36 @@ onUnmounted(() => {
 					:camera-world-x="session.cameraWorldX.value"
 				/>
 
-				<!-- Red Cartoon Racing Car -->
-				<RaceCar :car="session.car" :screen-x="carScreenX"/>
+				<!-- Rising & Fading World-Space Exhaust Smoke Puffs -->
+				<g
+					v-for="puff in session.smokePuffs.value"
+					:key="`smoke-${puff.id}`"
+					:transform="`translate(${(puff.worldX - session.cameraWorldX.value).toFixed(1)}, ${puff.worldY.toFixed(1)})`"
+					:opacity="Math.max(0, puff.opacity).toFixed(2)"
+					class="exhaust-smoke-puff"
+				>
+					<circle
+						cx="0"
+						cy="0"
+						:r="puff.radius.toFixed(1)"
+						:fill="STAR_RACER_PALETTE.tractorSmoke"
+						:stroke="STAR_RACER_PALETTE.carBorder"
+						stroke-width="4"
+					/>
+				</g>
+
+				<!-- Selected Cartoon Vehicle -->
+				<component :is="activeVehicle.component" :car="session.car" :screen-x="carScreenX"/>
 			</svg>
 
 			<ConfettiCanvas ref="confettiCanvasReference"/>
 
 			<Teleport to="body">
+				<VehiclePickerModal
+					v-if="isVehiclePickerOpen"
+					@closed="isVehiclePickerOpen = false"
+				/>
+
 				<StarRacerOptionsModal
 					v-if="isOptionsModalOpen"
 					@closed="isOptionsModalOpen = false"
@@ -364,6 +413,31 @@ onUnmounted(() => {
 	font-size: 0.96rem;
 	font-weight: 700;
 	white-space: nowrap;
+}
+
+.vehicle-trigger {
+	height: 2.65rem;
+	padding: 0.2rem 0.65rem;
+	border: 3px solid var(--star-racer-hill-border);
+	border-bottom-width: 5px;
+	border-radius: 999px;
+	background: #ffffff;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: transform 130ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.vehicle-trigger:active {
+	transform: scale(0.92) translateY(2px);
+}
+
+.vehicle-trigger-svg {
+	width: 2.5rem;
+	height: 1.75rem;
+	overflow: visible;
 }
 
 .pedal-cluster {

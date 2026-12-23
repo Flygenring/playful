@@ -1,4 +1,4 @@
-import {mount} from '@vue/test-utils'
+import {mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constant/interface'
@@ -6,6 +6,8 @@ import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import SettingsGear from './SettingsGear.vue'
 
 describe('SettingsGear', () => {
+	let mountedWrapper: VueWrapper | null = null
+
 	beforeEach(() => {
 		vi.useFakeTimers()
 		localStorage.clear()
@@ -13,18 +15,23 @@ describe('SettingsGear', () => {
 	})
 
 	afterEach(() => {
+		if(mountedWrapper) {
+			mountedWrapper.unmount()
+			mountedWrapper = null
+		}
 		vi.useRealTimers()
 		vi.restoreAllMocks()
 	})
 
 	function mountTrigger() {
-		return mount(SettingsGear, {
+		mountedWrapper = mount(SettingsGear, {
 			global: {
 				stubs: {
 					Teleport: true,
 				},
 			},
 		})
+		return mountedWrapper
 	}
 
 	it('opens General Settings on a quick primary pointer tap', async() => {

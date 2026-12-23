@@ -3,6 +3,15 @@ import type {StarRacerLocale} from './types'
 export const STAR_RACER_ENGLISH_BRITISH: StarRacerLocale = {
 	title: 'Star Racer',
 	description: 'Drive over rolling green hills and collect shining golden stars.',
+	vehiclePicker: {
+		title: 'Choose a Vehicle',
+		openAria: 'Choose a vehicle',
+		closeAria: 'Close vehicle picker',
+		names: {
+			car: 'Speedy Car',
+			tractor: 'Hill Tractor',
+		},
+	},
 	settings: {
 		optionsTitle: 'Star Racer Options',
 		openOptionsAria: 'Star Racer options',

@@ -41,7 +41,15 @@ export const STAR_ARC_EXTRA_HEIGHT_PIXELS = 195
 export const STAR_SPAWN_AHEAD_PIXELS = 1400
 export const STAR_DESPAWN_BEHIND_PIXELS = 600
 
+export const EXHAUST_LOCAL_X = 36
+export const EXHAUST_LOCAL_Y = -66
+export const SMOKE_SPAWN_INTERVAL_SECONDS = 0.24
+export const SMOKE_RISE_SPEED_PIXELS_PER_SECOND = 68
+export const SMOKE_FADE_RATE_PER_SECOND = 0.85
+export const SMOKE_INITIAL_RADIUS_PIXELS = 11
+
 export const DEFAULT_STAR_RACER_PREFERENCES: StarRacerPreferences = {
+	vehicle: 'car',
 	showHopControl: true,
 	gentleSpeed: false,
 	showConfetti: true,

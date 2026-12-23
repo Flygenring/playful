@@ -1,5 +1,5 @@
-import {beforeEach, describe, expect, it} from 'vitest'
-import {mount} from '@vue/test-utils'
+import {afterEach, beforeEach, describe, expect, it} from 'vitest'
+import {mount, type VueWrapper} from '@vue/test-utils'
 import App from '@/App.vue'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
@@ -7,21 +7,31 @@ import {ROUTE_NAMES} from './routes'
 import router from './index'
 
 describe('App Routing & Navigation', () => {
+	let mountedWrapper: VueWrapper | null = null
+
 	beforeEach(() => {
 		const {settings} = useParentalSession()
 		settings.locale = 'en-GB'
 		settings.hiddenGameIds = new Array<string>()
 	})
 
+	afterEach(() => {
+		if(mountedWrapper) {
+			mountedWrapper.unmount()
+			mountedWrapper = null
+		}
+	})
+
 	it('renders Home lobby by default with placeholder game tiles', async() => {
 		await router.push('/')
 		await router.isReady()
 
-		const wrapper = mount(App, {
+		mountedWrapper = mount(App, {
 			global: {
 				plugins: [router],
 			},
 		})
+		const wrapper = mountedWrapper
 
 		expect(wrapper.text()).toContain(ENGLISH_BRITISH_DICTIONARY.appTitle)
 

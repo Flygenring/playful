@@ -7,10 +7,12 @@ import {
 	ACCELERATION_PIXELS_PER_SECOND_SQ,
 	CAR_COLLISION_CENTER_OFFSET_Y,
 	CAR_COLLISION_RADIUS_PIXELS,
+	CAR_SCALE,
 	CAR_SCREEN_ANCHOR_RATIO,
-	CAR_WHEEL_RADIUS_PIXELS,
 	COAST_DECELERATION_PIXELS_PER_SECOND_SQ,
 	CREST_LAUNCH_THRESHOLD_PIXELS_PER_SECOND,
+	EXHAUST_LOCAL_X,
+	EXHAUST_LOCAL_Y,
 	FORWARD_MAX_SPEED_PIXELS_PER_SECOND,
 	GENTLE_SPEED_SCALE,
 	GRAVITY_PIXELS_PER_SECOND_SQ,
@@ -19,23 +21,20 @@ import {
 	LEVEL_CELEBRATION_DURATION_SECONDS,
 	REVERSE_MAX_SPEED_PIXELS_PER_SECOND,
 	SLOPE_GRAVITY_INFLUENCE,
+	SMOKE_FADE_RATE_PER_SECOND,
+	SMOKE_INITIAL_RADIUS_PIXELS,
+	SMOKE_RISE_SPEED_PIXELS_PER_SECOND,
+	SMOKE_SPAWN_INTERVAL_SECONDS,
 	STAR_DESPAWN_BEHIND_PIXELS,
 	STAR_SPAWN_AHEAD_PIXELS,
 	STORAGE_KEY_STAR_RACER_HIGH_SCORE,
 	TRACK_VIEWBOX_WIDTH,
 	UPHILL_MINIMUM_ASSIST_SPEED,
 } from '../constant/physics'
-import {
-	buildVisibleTerrainPath,
-	computeLevelStarQuota,
-	createStarCluster,
-	createTrackHarmonics,
-	evaluateTerrainHeight,
-	evaluateTerrainSlopeAngle,
-	type TrackHarmonic,
-} from '../engine/trackGenerator'
+import {resolveVehicleDefinition} from '../constant/vehicles'
+import {buildVisibleTerrainPath, computeLevelStarQuota, createStarCluster, createTrackHarmonics, evaluateTerrainHeight, evaluateTerrainSlopeAngle, type TrackHarmonic,} from '../engine/trackGenerator'
 import {STAR_RACER_GAME_ID} from '../locale'
-import type {RacerCarState, StarCollectible, StarRacerPhase} from '../types'
+import type {ExhaustSmokePuff, RacerCarState, StarCollectible, StarRacerPhase} from '../types'
 import {useStarRacerSettings} from './useStarRacerSettings'
 
 export function resetStarRacerScores(): void {
@@ -62,7 +61,7 @@ const BASE_TRACK_SEED = 507
 
 export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 	const {preferences} = useStarRacerSettings()
-	const {isGamePaused, setGameplayActive} = useParentalSession()
+	const {settings, isGamePaused, setGameplayActive} = useParentalSession()
 	const {saveGameSnapshot, peekGameSnapshot, clearGameSnapshot} = useGameResume()
 	const {playRisingPop, playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
@@ -83,6 +82,8 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 	let nextStarId = 1
 	let nextClusterIndex = 0
 	let nextClusterWorldX = 480
+	let nextSmokePuffId = 1
+	let smokeSpawnTimer = 0
 	let levelCompleteTimer = 0
 
 	const car = reactive<RacerCarState>({
@@ -92,11 +93,14 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 		velocityY: 0,
 		wheelRotationRadians: 0,
 		tiltRadians: 0,
+		wheeliePitchRadians: 0,
+		wheeliePitchVelocity: 0,
 		isGrounded: true,
 		isBoosting: false,
 	})
 
 	const stars = ref<Array<StarCollectible>>(new Array<StarCollectible>())
+	const smokePuffs = ref<Array<ExhaustSmokePuff>>(new Array<ExhaustSmokePuff>())
 
 	const levelStarQuota = computed(() => computeLevelStarQuota(level.value))
 	const cameraWorldX = computed(() => car.worldX - TRACK_VIEWBOX_WIDTH * CAR_SCREEN_ANCHOR_RATIO)
@@ -175,6 +179,8 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 	function configureStageTrack(targetLevel: number, startWorldX: number): void {
 		harmonics = createTrackHarmonics(BASE_TRACK_SEED + targetLevel)
 		stars.value = new Array<StarCollectible>()
+		smokePuffs.value = new Array<ExhaustSmokePuff>()
+		smokeSpawnTimer = 0
 		nextClusterIndex = 0
 		nextClusterWorldX = startWorldX + 420
 
@@ -184,6 +190,8 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 		car.velocityY = 0
 		car.wheelRotationRadians = 0
 		car.tiltRadians = evaluateTerrainSlopeAngle(harmonics, startWorldX)
+		car.wheeliePitchRadians = 0
+		car.wheeliePitchVelocity = 0
 		car.isGrounded = true
 		car.isBoosting = false
 
@@ -191,11 +199,12 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 	}
 
 	function stepCarPhysics(deltaSeconds: number): void {
+		const vehicleConfig = resolveVehicleDefinition(preferences.vehicle)
 		const speedScale = preferences.gentleSpeed ? GENTLE_SPEED_SCALE : 1
-		const maxForwardSpeed = FORWARD_MAX_SPEED_PIXELS_PER_SECOND * speedScale
+		const maxForwardSpeed = FORWARD_MAX_SPEED_PIXELS_PER_SECOND * speedScale * vehicleConfig.maxSpeedMultiplier
 		const previousGroundY = car.worldY
 		const maxReverseSpeed = REVERSE_MAX_SPEED_PIXELS_PER_SECOND * speedScale
-		const acceleration = ACCELERATION_PIXELS_PER_SECOND_SQ * speedScale
+		const acceleration = ACCELERATION_PIXELS_PER_SECOND_SQ * speedScale * vehicleConfig.accelerationMultiplier
 		const deceleration = COAST_DECELERATION_PIXELS_PER_SECOND_SQ * speedScale
 
 		const slopeAngle = evaluateTerrainSlopeAngle(harmonics, car.worldX)
@@ -221,10 +230,34 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 		}
 
 		car.worldX = Math.max(0, car.worldX + car.velocityX * deltaSeconds)
-		car.wheelRotationRadians += (car.velocityX * deltaSeconds) / CAR_WHEEL_RADIUS_PIXELS
+		car.wheelRotationRadians += (car.velocityX * deltaSeconds) / vehicleConfig.wheelRadiusPixels
 
 		const groundY = evaluateTerrainHeight(harmonics, car.worldX)
 		const nextSlopeAngle = evaluateTerrainSlopeAngle(harmonics, car.worldX)
+
+		const wheeliePhysics = vehicleConfig.wheelie
+		if(!wheeliePhysics) {
+			car.wheeliePitchRadians = 0
+			car.wheeliePitchVelocity = 0
+		} else {
+			const isHardUphillDrive =
+				car.isGrounded &&
+				isForwardHeld.value &&
+				!isReverseHeld.value &&
+				slopeAngle < -wheeliePhysics.steepSlopeRadians &&
+				car.velocityX < maxForwardSpeed * 0.92
+
+			if(isHardUphillDrive) {
+				const steepnessFactor = Math.min(2.2, (-slopeAngle - wheeliePhysics.steepSlopeRadians) * 4.5)
+				car.wheeliePitchVelocity += wheeliePhysics.torqueRate * steepnessFactor * deltaSeconds
+			} else if(car.wheeliePitchRadians > Math.PI * 0.52) {
+				car.wheeliePitchVelocity += (wheeliePhysics.tippedBackRestRadians - car.wheeliePitchRadians) * 10 * deltaSeconds
+			} else {
+				car.wheeliePitchVelocity -= car.wheeliePitchRadians * wheeliePhysics.restoreStiffness * deltaSeconds
+			}
+			car.wheeliePitchVelocity *= Math.max(0, 1 - deltaSeconds * 5.5)
+			car.wheeliePitchRadians = Math.max(0, Math.min(Math.PI * 0.92, car.wheeliePitchRadians + car.wheeliePitchVelocity * deltaSeconds))
+		}
 
 		if(car.isGrounded) {
 			const terrainVelocityY = deltaSeconds > 0 ? (groundY - previousGroundY) / deltaSeconds : 0
@@ -250,6 +283,56 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 				playSynthesizedTone('gentle-bounce')
 			}
 		}
+	}
+
+	function stepExhaustSmoke(deltaSeconds: number): void {
+		for(let index = smokePuffs.value.length - 1; index >= 0; index -= 1) {
+			const puff = smokePuffs.value.at(index)
+			if(!puff) {
+				continue
+			}
+			puff.worldY -= puff.riseSpeedPixelsPerSecond * deltaSeconds
+			puff.radius += 10 * deltaSeconds
+			puff.opacity -= SMOKE_FADE_RATE_PER_SECOND * deltaSeconds
+			if(puff.opacity <= 0) {
+				smokePuffs.value.splice(index, 1)
+			}
+		}
+
+		if(preferences.vehicle !== 'tractor' || settings.reducedMotion) {
+			return
+		}
+
+		const isEnginePuffing = car.isBoosting || Math.abs(car.velocityX) > 35
+		if(!isEnginePuffing) {
+			return
+		}
+
+		smokeSpawnTimer += deltaSeconds
+		const interval = car.isBoosting
+			? SMOKE_SPAWN_INTERVAL_SECONDS * 0.72
+			: SMOKE_SPAWN_INTERVAL_SECONDS
+		if(smokeSpawnTimer < interval) {
+			return
+		}
+		smokeSpawnTimer = 0
+
+		const totalAngle = car.tiltRadians - car.wheeliePitchRadians
+		const cosAngle = Math.cos(totalAngle)
+		const sinAngle = Math.sin(totalAngle)
+		const scaledLocalX = EXHAUST_LOCAL_X * CAR_SCALE
+		const scaledLocalY = EXHAUST_LOCAL_Y * CAR_SCALE
+		const worldX = car.worldX + scaledLocalX * cosAngle - scaledLocalY * sinAngle
+		const worldY = car.worldY + scaledLocalX * sinAngle + scaledLocalY * cosAngle
+
+		smokePuffs.value.push({
+			id: nextSmokePuffId++,
+			worldX,
+			worldY,
+			radius: SMOKE_INITIAL_RADIUS_PIXELS,
+			opacity: 0.95,
+			riseSpeedPixelsPerSecond: SMOKE_RISE_SPEED_PIXELS_PER_SECOND,
+		})
 	}
 
 	function checkStarCollisions(deltaSeconds: number): void {
@@ -286,6 +369,7 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 		onFrame: (deltaSeconds) => {
 			if(phase.value === 'level-complete') {
 				stepCarPhysics(deltaSeconds)
+				stepExhaustSmoke(deltaSeconds)
 				levelCompleteTimer += deltaSeconds
 				if(levelCompleteTimer >= LEVEL_CELEBRATION_DURATION_SECONDS) {
 					advanceToNextLevel()
@@ -298,6 +382,7 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 			}
 
 			stepCarPhysics(deltaSeconds)
+			stepExhaustSmoke(deltaSeconds)
 			checkStarCollisions(deltaSeconds)
 			if(phase.value === 'playing') {
 				populateAheadStars()
@@ -371,6 +456,8 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 		const terrainVelocityY = Math.min(0, car.velocityX * Math.tan(slopeAngle))
 		car.isGrounded = false
 		car.velocityY = terrainVelocityY + HOP_IMPULSE_PIXELS_PER_SECOND * speedScale
+		car.wheeliePitchRadians = 0
+		car.wheeliePitchVelocity = 0
 		playSynthesizedTone('gentle-bounce')
 	}
 
@@ -386,6 +473,7 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 		isForwardHeld,
 		car,
 		stars,
+		smokePuffs,
 		cameraWorldX,
 		terrainPath,
 		startGame,

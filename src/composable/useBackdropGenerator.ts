@@ -1,4 +1,4 @@
-import { computed, type Ref } from 'vue'
+import {computed, type Ref} from 'vue'
 import {
 	BACKDROP_CLOUD_COUNT,
 	BACKDROP_HILL_EXTENDED_HANDLE_RATIO,
@@ -13,8 +13,8 @@ import {
 	BACKDROP_VIEWBOX_HEIGHT,
 	BACKDROP_VIEWBOX_WIDTH,
 } from '@/constant/interface'
-import { createSeededRandom } from '@/engine/seededRandom'
-import type {BackdropSceneData} from '@/type/graphics'
+import {createSeededRandom} from '@/engine/seededRandom'
+import type {BackdropCow, BackdropSceneData, BackdropTree} from '@/type/graphics'
 
 type SlopeShapeVariant = 'gentle-both' | 'steep-left' | 'steep-right'
 
@@ -23,6 +23,27 @@ const SLOPE_SHAPE_VARIANTS: ReadonlyArray<SlopeShapeVariant> = Array.of(
 	'steep-left',
 	'steep-right',
 )
+
+interface HillRibbonResult {
+	readonly path: string
+	readonly sampleHeightAt: (x: number) => number
+}
+
+function evaluateCubicBezierCoordinate(
+	parameter: number,
+	start: number,
+	firstControl: number,
+	secondControl: number,
+	end: number,
+): number {
+	const inverse = 1 - parameter
+	return (
+		inverse * inverse * inverse * start +
+		3 * inverse * inverse * parameter * firstControl +
+		3 * inverse * parameter * parameter * secondControl +
+		parameter * parameter * end
+	)
+}
 
 function resolveHandleRatios(variant: SlopeShapeVariant): {startRatio: number; endRatio: number} {
 	if(variant === 'steep-left') {
@@ -52,13 +73,13 @@ function buildHillRibbonPath(
 	randomGenerator: () => number,
 	baseHeightRatio: number,
 	amplitudeRatio: number,
-): string {
+): HillRibbonResult {
 	const totalWidth = BACKDROP_VIEWBOX_WIDTH * 2
 	const segmentWidth = totalWidth / (BACKDROP_HILL_SEGMENTS * 2)
 	const baseY = BACKDROP_VIEWBOX_HEIGHT * baseHeightRatio
 	const maxVariance = BACKDROP_VIEWBOX_HEIGHT * amplitudeRatio
 
-	const heights = Array.from({ length: BACKDROP_HILL_SEGMENTS }, () => {
+	const heights = Array.from({length: BACKDROP_HILL_SEGMENTS}, () => {
 		return baseY + (randomGenerator() - 0.5) * maxVariance
 	})
 
@@ -73,7 +94,7 @@ function buildHillRibbonPath(
 	const startY = seamlessHeights.at(0) ?? baseY
 	const commands = Array.of(`M 0 ${BACKDROP_VIEWBOX_HEIGHT}`, `L 0 ${startY.toFixed(1)}`)
 
-	for (let index = 0; index < seamlessHeights.length; index += 1) {
+	for(let index = 0; index < seamlessHeights.length; index += 1) {
 		const currentY = seamlessHeights.at(index) ?? baseY
 		const nextY = seamlessHeights.at((index + 1) % seamlessHeights.length) ?? baseY
 		const variant = seamlessVariants.at(index) ?? 'gentle-both'
@@ -90,7 +111,43 @@ function buildHillRibbonPath(
 	}
 
 	commands.push(`L ${totalWidth} ${BACKDROP_VIEWBOX_HEIGHT}`, 'Z')
-	return commands.join(' ')
+
+	function sampleHeightAt(targetX: number): number {
+		const wrappedX = ((targetX % BACKDROP_VIEWBOX_WIDTH) + BACKDROP_VIEWBOX_WIDTH) % BACKDROP_VIEWBOX_WIDTH
+		const segmentIndex = Math.min(
+			BACKDROP_HILL_SEGMENTS - 1,
+			Math.floor(wrappedX / segmentWidth),
+		)
+		const currentY = seamlessHeights.at(segmentIndex) ?? baseY
+		const nextY = seamlessHeights.at(segmentIndex + 1) ?? baseY
+		const variant = seamlessVariants.at(segmentIndex) ?? 'gentle-both'
+		const {startRatio, endRatio} = resolveHandleRatios(variant)
+
+		const startX = segmentIndex * segmentWidth
+		const endX = (segmentIndex + 1) * segmentWidth
+		const firstControlX = startX + segmentWidth * startRatio
+		const secondControlX = startX + segmentWidth * endRatio
+
+		// Approximate cubic parameter `t` for `targetX` via binary search
+		let low = 0
+		let high = 1
+		for(let step = 0; step < 12; step += 1) {
+			const mid = (low + high) * 0.5
+			const sampleX = evaluateCubicBezierCoordinate(mid, startX, firstControlX, secondControlX, endX)
+			if(sampleX < wrappedX) {
+				low = mid
+			} else {
+				high = mid
+			}
+		}
+		const parameter = (low + high) * 0.5
+		return evaluateCubicBezierCoordinate(parameter, currentY, currentY, nextY, nextY)
+	}
+
+	return {
+		path: commands.join(' '),
+		sampleHeightAt,
+	}
 }
 
 /**
@@ -101,11 +158,11 @@ export function useBackdropGenerator(seed: Ref<number>) {
 	const sceneData = computed<BackdropSceneData>(() => {
 		const randomGenerator = createSeededRandom(seed.value)
 
-		const distantHillPath = buildHillRibbonPath(randomGenerator, 0.54, 0.14)
-		const midgroundHillPath = buildHillRibbonPath(randomGenerator, 0.68, 0.12)
-		const foregroundHillPath = buildHillRibbonPath(randomGenerator, 0.82, 0.08)
+		const distantHill = buildHillRibbonPath(randomGenerator, 0.54, 0.14)
+		const midgroundHill = buildHillRibbonPath(randomGenerator, 0.68, 0.12)
+		const foregroundHill = buildHillRibbonPath(randomGenerator, 0.82, 0.08)
 
-		const clouds = Array.from({ length: BACKDROP_CLOUD_COUNT }, (_, index) => ({
+		const clouds = Array.from({length: BACKDROP_CLOUD_COUNT}, (_, index) => ({
 			id: `cloud-${seed.value}-${index}`,
 			centerX: Math.round(randomGenerator() * BACKDROP_VIEWBOX_WIDTH),
 			centerY: Math.round(BACKDROP_VIEWBOX_HEIGHT * (0.12 + randomGenerator() * 0.24)),
@@ -121,12 +178,54 @@ export function useBackdropGenerator(seed: Ref<number>) {
 			twinkleDelaySeconds: Number((randomGenerator() * BACKDROP_STAR_TWINKLE_CYCLE_SECONDS).toFixed(2)),
 		}))
 
+		const midgroundTrees = new Array<BackdropTree>()
+		for(const [index, slotX] of Array.of(130, 440, 790, 1070).entries()) {
+			const x = slotX + (randomGenerator() - 0.5) * 65
+			const scale = Number((0.64 + randomGenerator() * 0.22).toFixed(2))
+			const y = Number((midgroundHill.sampleHeightAt(x) + 10).toFixed(1))
+			midgroundTrees.push({id: `mid-tree-a-${seed.value}-${index}`, x, y, scale})
+			midgroundTrees.push({id: `mid-tree-b-${seed.value}-${index}`, x: x + BACKDROP_VIEWBOX_WIDTH, y, scale})
+		}
+
+		const midgroundCows = new Array<BackdropCow>()
+		for(const [index, slotX] of Array.of(290, 620, 940).entries()) {
+			const x = slotX + (randomGenerator() - 0.5) * 70
+			const scale = Number((0.76 + randomGenerator() * 0.16).toFixed(2))
+			const facingDirection: 1 | -1 = randomGenerator() > 0.45 ? 1 : -1
+			const y = Number((midgroundHill.sampleHeightAt(x) + 10).toFixed(1))
+			midgroundCows.push({id: `mid-cow-a-${seed.value}-${index}`, x, y, scale, facingDirection})
+			midgroundCows.push({id: `mid-cow-b-${seed.value}-${index}`, x: x + BACKDROP_VIEWBOX_WIDTH, y, scale, facingDirection})
+		}
+
+		const foregroundTrees = new Array<BackdropTree>()
+		for(const [index, slotX] of Array.of(210, 750).entries()) {
+			const x = slotX + (randomGenerator() - 0.5) * 75
+			const scale = Number((0.88 + randomGenerator() * 0.24).toFixed(2))
+			const y = Number((foregroundHill.sampleHeightAt(x) + 12).toFixed(1))
+			foregroundTrees.push({id: `fore-tree-a-${seed.value}-${index}`, x, y, scale})
+			foregroundTrees.push({id: `fore-tree-b-${seed.value}-${index}`, x: x + BACKDROP_VIEWBOX_WIDTH, y, scale})
+		}
+
+		const foregroundCows = new Array<BackdropCow>()
+		for(const [index, slotX] of Array.of(430, 970).entries()) {
+			const x = slotX + (randomGenerator() - 0.5) * 85
+			const scale = Number((0.82 + randomGenerator() * 0.16).toFixed(2))
+			const facingDirection: 1 | -1 = randomGenerator() > 0.45 ? 1 : -1
+			const y = Number((foregroundHill.sampleHeightAt(x) + 14).toFixed(1))
+			foregroundCows.push({id: `fore-cow-a-${seed.value}-${index}`, x, y, scale, facingDirection})
+			foregroundCows.push({id: `fore-cow-b-${seed.value}-${index}`, x: x + BACKDROP_VIEWBOX_WIDTH, y, scale, facingDirection})
+		}
+
 		return {
-			distantHillPath,
-			midgroundHillPath,
-			foregroundHillPath,
+			distantHillPath: distantHill.path,
+			midgroundHillPath: midgroundHill.path,
+			foregroundHillPath: foregroundHill.path,
 			clouds,
 			stars,
+			midgroundTrees,
+			midgroundCows,
+			foregroundTrees,
+			foregroundCows,
 		}
 	})
 

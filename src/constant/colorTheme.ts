@@ -12,6 +12,11 @@ export const TIME_OF_DAY_BACKDROP_PALETTES: Record<TimeOfDay, BackdropPalette> =
 		foregroundHill: '#92c4a4',
 		cloudFill: '#eae5df',
 		accentStar: '#e5d58a',
+		treeTrunk: '#451a03',
+		treeCanopy: '#1e3a8a',
+		cowBody: '#e2e8f0',
+		cowSpot: '#1e293b',
+		cowMuzzle: '#f9a8d4',
 	},
 	day: {
 		skyTop: '#c5d7e0',
@@ -21,6 +26,11 @@ export const TIME_OF_DAY_BACKDROP_PALETTES: Record<TimeOfDay, BackdropPalette> =
 		foregroundHill: '#89c2ac',
 		cloudFill: '#eceeed',
 		accentStar: '#e5d58a',
+		treeTrunk: '#78350f',
+		treeCanopy: '#15803d',
+		cowBody: '#ffffff',
+		cowSpot: '#1e293b',
+		cowMuzzle: '#fbcfe8',
 	},
 	evening: {
 		skyTop: '#6b85a8',
@@ -30,6 +40,11 @@ export const TIME_OF_DAY_BACKDROP_PALETTES: Record<TimeOfDay, BackdropPalette> =
 		foregroundHill: '#3f686a',
 		cloudFill: '#cfc7ad',
 		accentStar: '#e5deaa',
+		treeTrunk: '#78350f',
+		treeCanopy: '#166534',
+		cowBody: '#ffffff',
+		cowSpot: '#1e293b',
+		cowMuzzle: '#fbcfe8',
 	},
 	night: {
 		skyTop: '#242d3d',
@@ -39,8 +54,21 @@ export const TIME_OF_DAY_BACKDROP_PALETTES: Record<TimeOfDay, BackdropPalette> =
 		foregroundHill: '#396f6b',
 		cloudFill: '#b8c0ca',
 		accentStar: '#e5deaa',
+		treeTrunk: '#431407',
+		treeCanopy: '#581c87',
+		cowBody: '#ffedd5',
+		cowSpot: '#3b0764',
+		cowMuzzle: '#f9a8d4',
 	},
 }
+
+export const DEFAULT_BACKDROP_SCENERY_COLORS = {
+	treeTrunk: '#78350f',
+	treeCanopy: '#166534',
+	cowBody: '#ffffff',
+	cowSpot: '#1e293b',
+	cowMuzzle: '#fbcfe8',
+} as const
 
 /**
  * Default sensory-friendly pastel colour theme designed for calm visual contrast.
@@ -124,4 +152,21 @@ export const LOBBY_HELP_PALETTE = {
 	bodyFill: '#38bdf8',
 	bodyHighlight: '#bae6fd',
 	bodyBorder: '#0369a1',
+} as const
+
+
+/**
+ * Tactile cartoon sky-banner colour pairings for the lobby title sign.
+ */
+export const LOBBY_TITLE_SIGN_PALETTE = {
+	frameFill: '#38bdf8',
+	frameHighlight: '#bae6fd',
+	frameBorder: '#0369a1',
+	faceFill: '#ffffff',
+	textFill: '#facc15',
+	textStroke: '#78350f',
+	starFill: '#facc15',
+	starBorder: '#854d0e',
+	pennantCoral: '#fb7185',
+	pennantMint: '#4ade80',
 } as const

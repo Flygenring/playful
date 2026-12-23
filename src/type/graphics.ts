@@ -6,6 +6,11 @@ export interface BackdropPalette {
 	foregroundHill: string
 	cloudFill: string
 	accentStar: string
+	treeTrunk?: string
+	treeCanopy?: string
+	cowBody?: string
+	cowSpot?: string
+	cowMuzzle?: string
 }
 
 export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night'
@@ -44,12 +49,31 @@ export interface StarShape {
 	twinkleDelaySeconds: number
 }
 
+export interface BackdropTree {
+	id: string
+	x: number
+	y: number
+	scale: number
+}
+
+export interface BackdropCow {
+	id: string
+	x: number
+	y: number
+	scale: number
+	facingDirection: 1 | -1
+}
+
 export interface BackdropSceneData {
 	distantHillPath: string
 	midgroundHillPath: string
 	foregroundHillPath: string
 	clouds: Array<CloudShape>
 	stars: Array<StarShape>
+	midgroundTrees: Array<BackdropTree>
+	midgroundCows: Array<BackdropCow>
+	foregroundTrees: Array<BackdropTree>
+	foregroundCows: Array<BackdropCow>
 }
 
 export interface ProceduralBackdropProps {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {ref} from 'vue'
-import ModalHelp from '@/component/ModalHelp.vue'
+import Modal from '@/component/help/Modal.vue'
 import {useLocale} from '@/composable/useLocale'
 import {useSoundEffects} from '@/composable/useSoundEffects'
 import {LOBBY_HELP_PALETTE} from '@/constant/colorTheme'
@@ -92,7 +92,7 @@ function closeHelpModal(): void {
 		</button>
 
 		<Teleport to="body">
-			<ModalHelp v-if="isHelpOpen" @closed="closeHelpModal"/>
+			<Modal v-if="isHelpOpen" @closed="closeHelpModal"/>
 		</Teleport>
 	</div>
 </template>

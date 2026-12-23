@@ -4,7 +4,7 @@ import {useParentalSession} from '@/composable/useParentalSession'
 import {DEFAULT_PARENTAL_SETTINGS} from '@/constant/defaultSettings'
 import {SECONDS_PER_MINUTE} from '@/constant/time'
 import ModalBase from './ModalBase.vue'
-import ModalHelp from './ModalHelp.vue'
+import Modal from './help/Modal.vue'
 import ModalSettingsGeneral from './ModalSettingsGeneral.vue'
 import ModalSettingsParental from './ModalSettingsParental.vue'
 
@@ -193,7 +193,7 @@ describe('ModalSettingsParental language selector', () => {
 	})
 })
 
-describe('ModalHelp', () => {
+describe('Modal', () => {
 	beforeEach(() => {
 		localStorage.clear()
 		const session = useParentalSession()
@@ -204,7 +204,7 @@ describe('ModalHelp', () => {
 
 	it('switches between About, Help, and Games tabs and previews Danish without mutating parental settings', async() => {
 		const {settings} = useParentalSession()
-		const wrapper = trackWrapper(mount(ModalHelp))
+		const wrapper = trackWrapper(mount(Modal))
 
 		expect(wrapper.text()).toContain('About Playful')
 		expect(wrapper.text()).toContain('How to Use Playful')

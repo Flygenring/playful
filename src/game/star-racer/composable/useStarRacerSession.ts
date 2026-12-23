@@ -10,6 +10,7 @@ import {
 	CAR_SCREEN_ANCHOR_RATIO,
 	CAR_WHEEL_RADIUS_PIXELS,
 	COAST_DECELERATION_PIXELS_PER_SECOND_SQ,
+	CREST_LAUNCH_THRESHOLD_PIXELS_PER_SECOND,
 	FORWARD_MAX_SPEED_PIXELS_PER_SECOND,
 	GENTLE_SPEED_SCALE,
 	GRAVITY_PIXELS_PER_SECOND_SQ,
@@ -192,6 +193,7 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 	function stepCarPhysics(deltaSeconds: number): void {
 		const speedScale = preferences.gentleSpeed ? GENTLE_SPEED_SCALE : 1
 		const maxForwardSpeed = FORWARD_MAX_SPEED_PIXELS_PER_SECOND * speedScale
+		const previousGroundY = car.worldY
 		const maxReverseSpeed = REVERSE_MAX_SPEED_PIXELS_PER_SECOND * speedScale
 		const acceleration = ACCELERATION_PIXELS_PER_SECOND_SQ * speedScale
 		const deceleration = COAST_DECELERATION_PIXELS_PER_SECOND_SQ * speedScale
@@ -225,9 +227,17 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 		const nextSlopeAngle = evaluateTerrainSlopeAngle(harmonics, car.worldX)
 
 		if(car.isGrounded) {
-			car.worldY = groundY
-			car.velocityY = 0
-			car.tiltRadians += (nextSlopeAngle - car.tiltRadians) * Math.min(1, deltaSeconds * 14)
+			const terrainVelocityY = deltaSeconds > 0 ? (groundY - previousGroundY) / deltaSeconds : 0
+			if(terrainVelocityY - car.velocityY > CREST_LAUNCH_THRESHOLD_PIXELS_PER_SECOND * speedScale) {
+				car.isGrounded = false
+				car.worldY = previousGroundY + car.velocityY * deltaSeconds
+				car.tiltRadians += (nextSlopeAngle * 0.45 - car.tiltRadians) * Math.min(1, deltaSeconds * 8)
+			} else {
+				car.worldY = groundY
+				car.velocityY = terrainVelocityY
+				car.tiltRadians += (nextSlopeAngle - car.tiltRadians) * Math.min(1, deltaSeconds * 14)
+			}
+
 		} else {
 			car.velocityY += GRAVITY_PIXELS_PER_SECOND_SQ * speedScale * deltaSeconds
 			car.worldY += car.velocityY * deltaSeconds
@@ -357,8 +367,10 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 		}
 		void unlockAudioEngine()
 		const speedScale = preferences.gentleSpeed ? GENTLE_SPEED_SCALE : 1
+		const slopeAngle = evaluateTerrainSlopeAngle(harmonics, car.worldX)
+		const terrainVelocityY = Math.min(0, car.velocityX * Math.tan(slopeAngle))
 		car.isGrounded = false
-		car.velocityY = HOP_IMPULSE_PIXELS_PER_SECOND * speedScale
+		car.velocityY = terrainVelocityY + HOP_IMPULSE_PIXELS_PER_SECOND * speedScale
 		playSynthesizedTone('gentle-bounce')
 	}
 

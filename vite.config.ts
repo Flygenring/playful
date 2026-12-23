@@ -15,7 +15,11 @@ const VIEW_CHUNK_MODULES = Array.of(
 
 const CONTROL_CHUNK_MODULES = Array.of(
 	'/src/component/control/PillSwitch.vue',
-	'/src/component/control/SettingsGear.vue',
+	'/src/component/control/GameOptionsTrigger.vue',
+	'/src/component/SettingsGear.vue',
+	'/src/component/ModalGameOptions.vue',
+	'/src/component/GameStartScreen.vue',
+	'/src/component/ConfettiCanvas.vue',
 )
 
 function serviceWorkerManifestPlugin(): Plugin {

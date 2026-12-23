@@ -82,8 +82,4 @@ defineProps<{
 	overflow: visible;
 	filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.2));
 }
-
-.balloon-entity.is-finale .balloon-svg {
-	filter: drop-shadow(0 10px 16px rgba(15, 23, 42, 0.32));
-}
 </style>

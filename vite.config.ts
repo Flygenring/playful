@@ -7,6 +7,29 @@ const packageJson = JSON.parse(readFileSync(new URL('./package.json', import.met
 	version?: string
 }
 
+const SVG_CHUNK_MODULES = Array.of(
+	'/src/component/svg/CrescentMoon.vue',
+	'/src/component/svg/DirectionArrow.vue',
+	'/src/component/svg/ExitArrow.vue',
+	'/src/component/svg/HelpQuestionMark.vue',
+	'/src/component/svg/PlayTriangle.vue',
+	'/src/component/svg/SceneryCow.vue',
+	'/src/component/svg/SceneryTree.vue',
+	'/src/component/svg/SettingsCog.vue',
+	'/src/component/svg/SlidersIcon.vue',
+)
+
+const MODAL_CHUNK_MODULES = Array.of(
+	'/src/component/modal/ModalBase.vue',
+	'/src/component/modal/GameOptions.vue',
+	'/src/component/modal/ParentalGate.vue',
+	'/src/component/modal/SettingsGeneral.vue',
+	'/src/component/modal/SettingsParental.vue',
+	'/src/component/overlay/Cooldown.vue',
+	'/src/component/overlay/LevelComplete.vue',
+	'/src/component/overlay/NightGuard.vue',
+)
+
 const VIEW_CHUNK_MODULES = Array.of(
 	'/src/view/Home.vue',
 	'/src/view/Game.vue',
@@ -15,9 +38,8 @@ const VIEW_CHUNK_MODULES = Array.of(
 
 const CONTROL_CHUNK_MODULES = Array.of(
 	'/src/component/control/PillSwitch.vue',
-	'/src/component/control/GameOptionsTrigger.vue',
+	'/src/component/TriggerGameOptions.vue',
 	'/src/component/TriggerSettings.vue',
-	'/src/component/GameOptions.vue',
 	'/src/component/GameStartScreen.vue',
 	'/src/component/ConfettiCanvas.vue',
 )
@@ -66,6 +88,14 @@ export default defineConfig({
 			output: {
 				manualChunks: (moduleId) => {
 					const normalisedId = moduleId.split('?')[0]?.replaceAll('\\', '/') ?? ''
+
+					if(SVG_CHUNK_MODULES.some((suffix) => normalisedId.endsWith(suffix))) {
+						return 'assets'
+					}
+
+					if(MODAL_CHUNK_MODULES.some((suffix) => normalisedId.endsWith(suffix))) {
+						return 'modals'
+					}
 
 					if(VIEW_CHUNK_MODULES.some((suffix) => normalisedId.endsWith(suffix))) {
 						return 'views'

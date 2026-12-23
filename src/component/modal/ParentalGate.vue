@@ -62,11 +62,10 @@ function closeGate(): void {
 <template>
 	<ModalBase
 		class="parental-gate-overlay"
-		:aria-label="messages.parental.gate.title"
+		:title="messages.parental.gate.title"
+		:close-aria-text="messages.parental.gate.cancel"
 		@closed="closeGate"
 	>
-		<h2 class="parental-gate-title">{{ messages.parental.gate.title }}</h2>
-
 		<p class="parental-gate-instruction">
 			{{ messages.parental.gate.challenge.instruction }}
 		</p>
@@ -115,17 +114,10 @@ function closeGate(): void {
 	letter-spacing: normal;
 }
 
-.parental-gate-title {
-	margin: 0;
-	font-size: 1.375rem;
-	text-align: center;
-}
-
 .parental-gate-instruction {
 	margin: 0;
 	font-size: 0.95rem;
 	color: #475569;
-	text-align: center;
 }
 
 .challenge-section {

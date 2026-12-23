@@ -3,8 +3,9 @@ import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
 import ConfettiCanvas from '@/component/ConfettiCanvas.vue'
 import GameHud from '@/component/GameHud.vue'
 import GameStartScreen from '@/component/GameStartScreen.vue'
+import LevelComplete from '@/component/overlay/LevelComplete.vue'
 import ProceduralBackdrop from '@/component/ProceduralBackdrop.vue'
-import GameOptionsTrigger from '@/component/control/GameOptionsTrigger.vue'
+import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
 import {useParentalSession} from '@/composable/useParentalSession'
 import type {GameStageProps} from '@/type/game'
 import type {BackdropPalette} from '@/type/graphics'
@@ -28,7 +29,7 @@ import {useStarRacerLocale} from './locale'
 defineProps<GameStageProps>()
 
 const {copy, formatText} = useStarRacerLocale()
-const {settings, isGamePaused} = useParentalSession()
+const {isGamePaused} = useParentalSession()
 const {preferences} = useStarRacerSettings()
 
 const isOptionsModalOpen = ref(false)
@@ -66,7 +67,8 @@ const starRacerBackdropPalette: BackdropPalette = {
 	accentStar: STAR_RACER_PALETTE.starFill,
 }
 
-const session = useStarRacerSession({
+const session = useStarRacerSession(
+	{
 		onStarCollected(worldX, worldY) {
 			if(!preferences.showConfetti || typeof window === 'undefined') {
 				return
@@ -85,7 +87,8 @@ const session = useStarRacerSession({
 			}
 		},
 	},
-	screenAnchorRatio,)
+	screenAnchorRatio,
+)
 const carScreenX = computed(() => TRACK_VIEWBOX_WIDTH * screenAnchorRatio.value)
 
 const paletteVariables = computed(() => ({
@@ -260,7 +263,7 @@ onUnmounted(() => {
 				</svg>
 			</button>
 
-			<GameOptionsTrigger
+			<TriggerGameOptions
 				:aria-label="copy.settings.openOptionsAria"
 				:border-color="STAR_RACER_PALETTE.hillBorder"
 				:text-color="STAR_RACER_PALETTE.hillBorder"
@@ -381,15 +384,13 @@ onUnmounted(() => {
 			</template>
 
 			<!-- Stage Complete Celebration -->
-			<div v-else class="center-panel celebration-panel" role="status">
-				<p v-if="settings.playerName" class="player-shoutout">
-					{{ formatText(copy.play.wellDonePlayer, {name: settings.playerName}) }}
-				</p>
-				<h2 class="level-complete-title">
-					{{ formatText(copy.play.levelCompleteTitle, {level: session.level.value}) }}
-				</h2>
-				<p class="prompt-line">{{ copy.play.levelCompleteSubtitle }}</p>
-			</div>
+			<LevelComplete
+				v-else
+				:title="formatText(copy.play.levelCompleteTitle, {level: session.level.value})"
+				:subtitle="copy.play.levelCompleteSubtitle"
+				:player-greeting-template="copy.play.wellDonePlayer"
+				text-shadow-color="rgba(15, 23, 42, 0.35)"
+			/>
 		</div>
 	</GameHud>
 </template>
@@ -474,37 +475,11 @@ onUnmounted(() => {
 	right: max(1.25rem, env(safe-area-inset-right, 1.25rem));
 }
 
-.center-panel {
-	position: relative;
-	z-index: 6;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 1.25rem;
-	padding: 1.5rem;
-	max-width: 26rem;
-	text-align: center;
-}
-
 .prompt-line {
 	margin: 0;
 	font-size: 1.3rem;
 	font-weight: 700;
 	line-height: 1.35;
 	text-shadow: 0 2px 0 rgba(15, 23, 42, 0.35);
-}
-
-.player-shoutout {
-	margin: 0;
-	font-size: 1.35rem;
-	font-weight: 800;
-	text-shadow: 0 2px 0 rgba(15, 23, 42, 0.35);
-}
-
-.level-complete-title {
-	margin: 0;
-	font-size: clamp(2rem, 5vw, 2.75rem);
-	font-weight: 900;
-	text-shadow: 0 4px 0 rgba(15, 23, 42, 0.35);
 }
 </style>

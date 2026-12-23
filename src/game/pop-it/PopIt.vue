@@ -3,8 +3,8 @@ import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
 import ConfettiCanvas from '@/component/ConfettiCanvas.vue'
 import GameHud from '@/component/GameHud.vue'
 import GameStartScreen from '@/component/GameStartScreen.vue'
-import GameOptionsTrigger from '@/component/control/GameOptionsTrigger.vue'
-import {useParentalSession} from '@/composable/useParentalSession'
+import LevelComplete from '@/component/overlay/LevelComplete.vue'
+import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
 import type {GameStageProps} from '@/type/game'
 import BalloonItem from './component/BalloonItem.vue'
 import BubbleItem from './component/BubbleItem.vue'
@@ -17,7 +17,6 @@ import {usePopItLocale} from './locale'
 defineProps<GameStageProps>()
 
 const {copy, formatText} = usePopItLocale()
-const {settings} = useParentalSession()
 const {preferences} = usePopItSettings()
 
 const isOptionsModalOpen = ref(false)
@@ -149,7 +148,7 @@ onUnmounted(() => {
 				}}
 			</div>
 
-			<GameOptionsTrigger
+			<TriggerGameOptions
 				:aria-label="copy.settings.openOptionsAria"
 				:border-color="POP_IT_PALETTE.accentBorder"
 				:text-color="POP_IT_PALETTE.surfaceText"
@@ -214,15 +213,13 @@ onUnmounted(() => {
 			</template>
 
 			<!-- Level Complete Celebration -->
-			<div v-else class="center-panel celebration-panel" role="status">
-				<p v-if="settings.playerName" class="player-shoutout">
-					{{ formatText(copy.play.wellDonePlayer, {name: settings.playerName}) }}
-				</p>
-				<h2 class="level-complete-title">
-					{{ formatText(copy.play.levelCompleteTitle, {level: session.level.value}) }}
-				</h2>
-				<p class="prompt-line">{{ copy.play.levelCompleteSubtitle }}</p>
-			</div>
+			<LevelComplete
+				v-else
+				:title="formatText(copy.play.levelCompleteTitle, {level: session.level.value})"
+				:subtitle="copy.play.levelCompleteSubtitle"
+				:player-greeting-template="copy.play.wellDonePlayer"
+				text-shadow-color="rgba(20, 83, 45, 0.3)"
+			/>
 		</div>
 	</GameHud>
 </template>
@@ -256,37 +253,11 @@ onUnmounted(() => {
 	white-space: nowrap;
 }
 
-.center-panel {
-	position: relative;
-	z-index: 6;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 1.25rem;
-	padding: 1.5rem;
-	max-width: 26rem;
-	text-align: center;
-}
-
 .prompt-line {
 	margin: 0;
 	font-size: 1.3rem;
 	font-weight: 700;
 	line-height: 1.35;
 	text-shadow: 0 2px 0 rgba(20, 83, 45, 0.28);
-}
-
-.player-shoutout {
-	margin: 0;
-	font-size: 1.35rem;
-	font-weight: 800;
-	text-shadow: 0 2px 0 rgba(20, 83, 45, 0.28);
-}
-
-.level-complete-title {
-	margin: 0;
-	font-size: clamp(2rem, 5vw, 2.75rem);
-	font-weight: 900;
-	text-shadow: 0 4px 0 rgba(20, 83, 45, 0.3);
 }
 </style>

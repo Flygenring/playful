@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PlayTriangle from '@/component/svg/PlayTriangle.vue'
+
 withDefaults(
 	defineProps<{
 		canResume?: boolean
@@ -29,15 +31,9 @@ const emit = defineEmits<{
 			:aria-label="resumeAriaText"
 			@click="emit('resume')"
 		>
-			<svg viewBox="0 0 100 100" class="resume-play-svg" aria-hidden="true">
-				<polygon
-					points="38,24 78,50 38,76"
-					fill="#ffffff"
-					stroke="#0f766e"
-					stroke-width="6"
-					stroke-linejoin="round"
-				/>
-			</svg>
+			<span class="resume-play-slot">
+				<PlayTriangle/>
+			</span>
 		</button>
 
 		<template v-else>
@@ -126,10 +122,9 @@ const emit = defineEmits<{
 	transform: scale(0.93) translateY(4px);
 }
 
-.resume-play-svg {
+.resume-play-slot {
 	width: 6.25rem;
 	height: 6.25rem;
-	overflow: visible;
-	filter: drop-shadow(0 4px 0 rgba(15, 23, 42, 0.24));
+	display: inline-flex;
 }
 </style>

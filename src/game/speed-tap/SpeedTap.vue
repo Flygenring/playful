@@ -2,7 +2,7 @@
 import {computed, ref, watch} from 'vue'
 import ConfettiCanvas from '@/component/ConfettiCanvas.vue'
 import GameHud from '@/component/GameHud.vue'
-import GameOptionsTrigger from '@/component/control/GameOptionsTrigger.vue'
+import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
 import type {GameStageProps} from '@/type/game'
 import ActiveRound from '@/game/speed-tap/component/ActiveRound.vue'
 import CountdownScreen from '@/game/speed-tap/component/CountdownScreen.vue'
@@ -141,7 +141,7 @@ function closeRoundOptions(): void {
 				}}
 			</div>
 
-			<GameOptionsTrigger
+			<TriggerGameOptions
 				:aria-label="copy.settings.openOptionsAria"
 				:border-color="SPEED_TAP_PALETTE.accentBorder"
 				:text-color="SPEED_TAP_PALETTE.targetText"

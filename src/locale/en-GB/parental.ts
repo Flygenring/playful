@@ -77,10 +77,9 @@ export const PARENTAL: LocaleDictionary['parental'] = {
 		cooldown: {
 			duration: 'Break Duration',
 		},
-		resetScores: 'Reset Saved Scores',
+		resetScores: 'Reset Scores',
 		scoresResetConfirmation: 'Scores Cleared',
-		resetSession: 'Restart Playtime Timer',
+		resetSession: 'Restart Play Timer',
 		close: 'Done',
 	},
 }
-

@@ -198,20 +198,17 @@ onMounted(() => {
 .hud-center {
 	flex: 1;
 	min-width: 0;
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	display: flex;
 	align-items: center;
+	justify-content: center;
 	gap: clamp(0.6rem, 1.5vw, 1rem);
 }
 
-.title-plaque {
-	justify-self: center;
-}
-
 .hud-controls {
-	justify-self: center;
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
+	justify-content: center;
 	gap: 0.65rem;
 	pointer-events: auto;
 }
@@ -244,27 +241,6 @@ onMounted(() => {
 	width: 100%;
 	height: 100%;
 	overflow: visible;
-}
-
-.title-plaque {
-	padding: 0.65rem 2rem;
-	border: 4.5px solid var(--hud-title-border);
-	border-bottom-width: 9px;
-	border-radius: 2.25rem / 1.65rem;
-	background: radial-gradient(circle at 50% 22%, var(--hud-title-highlight) 0%, var(--hud-title-fill) 78%);
-	box-shadow: 0 10px 20px rgba(15, 23, 42, 0.24),
-	inset 0 4px 8px rgba(255, 255, 255, 0.45);
-	transform: scale(1.04);
-}
-
-.game-title {
-	display: block;
-	color: #ffffff;
-	font-size: clamp(1.35rem, 2.8vw, 1.85rem);
-	font-weight: 700;
-	-webkit-text-stroke: 4px var(--hud-title-border);
-	paint-order: stroke fill;
-	text-shadow: 0 3px 0 var(--hud-title-border);
 }
 
 .playtime-badge {
@@ -336,24 +312,32 @@ onMounted(() => {
 
 @media (orientation: portrait), (max-width: 720px) {
 	.hud {
-		align-items: flex-start;
-		gap: 0.45rem;
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 0.5rem 0.5rem;
+	}
+
+	.hud-left {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	.hud-right {
+		grid-column: 3;
+		grid-row: 1;
+		justify-self: end;
 	}
 
 	.hud-center {
-		grid-template-columns: minmax(0, 1fr);
-		justify-items: center;
-		gap: 0.5rem;
+		grid-column: 1 / -1;
+		grid-row: 2;
+		width: 100%;
 	}
 
 	.exit-trigger {
 		width: clamp(4.5rem, 15vw, 6.25rem);
 		height: clamp(3.35rem, 8vh, 4.75rem);
-	}
-
-	.title-plaque {
-		padding: 0.45rem 1.25rem;
-		transform: none;
 	}
 
 	.playtime-badge {

@@ -163,23 +163,33 @@ onMounted(() => {
 	>
 		<header class="help-header">
 			<h2 class="help-title">{{ helpCopy.title }}</h2>
-			<div
-				class="compact-locale-switch"
-				role="radiogroup"
-				:aria-label="helpCopy.languageAria"
-			>
-				<button
-					v-for="localeCode in SUPPORTED_LOCALES"
-					:key="localeCode"
-					type="button"
-					role="radio"
-					class="locale-pill"
-					:aria-checked="previewLocale === localeCode"
-					:aria-label="previewDictionary.parental.settings.language.options[localeCode]"
-					:class="{'is-selected': previewLocale === localeCode}"
-					@click="previewLocale = localeCode"
+			<div class="help-header-actions">
+				<div
+					class="compact-locale-switch"
+					role="radiogroup"
+					:aria-label="helpCopy.languageAria"
 				>
-					{{ formatCompactLocale(localeCode) }}
+					<button
+						v-for="localeCode in SUPPORTED_LOCALES"
+						:key="localeCode"
+						type="button"
+						role="radio"
+						class="locale-pill"
+						:aria-checked="previewLocale === localeCode"
+						:aria-label="previewDictionary.parental.settings.language.options[localeCode]"
+						:class="{'is-selected': previewLocale === localeCode}"
+						@click="previewLocale = localeCode"
+					>
+						{{ formatCompactLocale(localeCode) }}
+					</button>
+				</div>
+				<button
+					type="button"
+					class="dismiss-action"
+					:aria-label="helpCopy.close"
+					@click="emit('closed')"
+				>
+					✕
 				</button>
 			</div>
 		</header>
@@ -399,12 +409,6 @@ onMounted(() => {
 			</template>
 		</div>
 
-		<footer class="help-footer">
-			<ActionTrigger @activate="emit('closed')">
-				{{ helpCopy.close }}
-			</ActionTrigger>
-		</footer>
-
 		<ParentalGate
 			v-if="isLinksGateOpen"
 			@unlocked="unlockExternalLinks"
@@ -430,9 +434,28 @@ onMounted(() => {
 
 .help-title {
 	margin: 0;
-	font-size: 1.35rem;
+	font-size: 1.2rem;
 	font-weight: 800;
 	color: #0f172a;
+}
+
+.help-header-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.dismiss-action {
+	flex-shrink: 0;
+	width: 2rem;
+	height: 2rem;
+	border: none;
+	border-radius: 999px;
+	background: #f1f5f9;
+	color: #475569;
+	font-size: 0.95rem;
+	font-weight: 800;
+	cursor: pointer;
 }
 
 .compact-locale-switch {
@@ -775,8 +798,33 @@ onMounted(() => {
 	word-break: break-word;
 }
 
-.help-footer {
-	display: flex;
-	justify-content: flex-end;
+@media (max-width: 520px) {
+	.help-tabs {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.game-summary-item {
+		flex-wrap: wrap;
+		align-items: center;
+	}
+
+	.game-summary-copy {
+		display: contents;
+	}
+
+	.game-title-row {
+		flex: 1 1 calc(100% - 6.25rem);
+		min-width: 0;
+	}
+
+	.game-summary-description {
+		flex: 1 0 100%;
+		margin-top: 0.25rem;
+	}
+
+	.reset-actions-row :deep(.action-trigger) {
+		flex: 1 1 auto;
+		text-align: center;
+	}
 }
 </style>

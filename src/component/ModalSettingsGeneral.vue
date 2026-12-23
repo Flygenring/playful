@@ -25,6 +25,14 @@ function toggleMuteState(): void {
 	>
 		<header class="settings-header">
 			<h2 class="settings-title">{{ messages.user.settings.title }}</h2>
+			<button
+				type="button"
+				class="dismiss-action"
+				:aria-label="messages.parental.settings.close"
+				@click="emit('closed')"
+			>
+				✕
+			</button>
 		</header>
 
 		<div class="settings-list">
@@ -41,29 +49,41 @@ function toggleMuteState(): void {
 				:description="messages.parental.settings.reducedMotion.description"
 			/>
 		</div>
-
-		<footer class="settings-footer">
-			<ActionTrigger @activate="emit('closed')">
-				{{ messages.parental.settings.close }}
-			</ActionTrigger>
-		</footer>
 	</ModalBase>
 </template>
 
 <style scoped>
 .settings-header {
-	text-align: center;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding-bottom: 0.55rem;
+	border-bottom: 1px solid #e2e8f0;
 }
 
 .settings-title {
 	margin: 0;
-	font-size: 1.4rem;
+	font-size: 1.2rem;
+	font-weight: 800;
+}
+
+.dismiss-action {
+	flex-shrink: 0;
+	width: 2rem;
+	height: 2rem;
+	border: none;
+	border-radius: 999px;
+	background: #f1f5f9;
+	color: #475569;
+	font-size: 0.95rem;
+	font-weight: 800;
+	cursor: pointer;
 }
 
 .settings-list {
 	display: flex;
 	flex-direction: column;
-	gap: 0.85rem;
 	overflow-y: auto;
 }
 
@@ -71,31 +91,13 @@ function toggleMuteState(): void {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 1rem;
-	padding: 0.7rem 0.9rem;
-	border-radius: 0.85rem;
-	background: #f8fafc;
+	gap: 0.75rem;
+	padding: 0.55rem 0;
+	border-bottom: 1px solid #e2e8f0;
 }
 
 .setting-title {
 	font-weight: 700;
-	font-size: 0.96rem;
-}
-
-.settings-footer {
-	display: flex;
-	justify-content: flex-end;
-}
-
-.primary-action {
-	min-height: 3rem;
-	padding: 0 1.4rem;
-	border: none;
-	border-radius: 0.75rem;
-	background: #0284c7;
-	color: #ffffff;
-	font-size: 1rem;
-	font-weight: 600;
-	cursor: pointer;
+	font-size: 0.94rem;
 }
 </style>

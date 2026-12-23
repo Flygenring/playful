@@ -81,7 +81,7 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 		await motionCheckbox.setValue(true)
 		expect(session.settings.reducedMotion).toBe(true)
 
-		await wrapper.find('button.action-trigger.variant-primary').trigger('click')
+		await wrapper.find('button.dismiss-action').trigger('click')
 		expect(wrapper.emitted('closed')).toHaveLength(1)
 	})
 
@@ -115,7 +115,7 @@ describe('ModalSettingsGeneral & ModalSettingsParental', () => {
 		const wrapper = trackWrapper(mount(ModalSettingsParental))
 		const resetScoresAction = wrapper.findAll('button.action-trigger.variant-secondary').at(0)!
 
-		expect(resetScoresAction.text()).toBe('Reset Saved Scores')
+		expect(resetScoresAction.text()).toBe('Reset Scores')
 		await resetScoresAction.trigger('click')
 
 		expect(localStorage.getItem('playful.speedTap.highScore.5.v1')).toBeNull()

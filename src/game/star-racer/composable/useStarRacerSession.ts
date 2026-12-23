@@ -1,4 +1,4 @@
-import {computed, onUnmounted, reactive, ref, watch} from 'vue'
+import {computed, onUnmounted, reactive, ref, watch, type Ref} from 'vue'
 import {useGameLoop} from '@/composable/useGameLoop'
 import {useGameResume} from '@/composable/useGameResume'
 import {useParentalSession} from '@/composable/useParentalSession'
@@ -61,7 +61,8 @@ interface StarRacerResumeSnapshot {
 
 const BASE_TRACK_SEED = 507
 
-export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
+export function useStarRacerSession(callbacks: StarRacerSessionCallbacks, screenAnchorRatio: Ref<number> = ref(CAR_SCREEN_ANCHOR_RATIO),
+) {
 	const {preferences} = useStarRacerSettings()
 	const {settings, isGamePaused, setGameplayActive} = useParentalSession()
 	const {saveGameSnapshot, peekGameSnapshot, clearGameSnapshot} = useGameResume()
@@ -105,7 +106,7 @@ export function useStarRacerSession(callbacks: StarRacerSessionCallbacks) {
 	const smokePuffs = ref<Array<ExhaustSmokePuff>>(new Array<ExhaustSmokePuff>())
 
 	const levelStarQuota = computed(() => computeLevelStarQuota(level.value))
-	const cameraWorldX = computed(() => car.worldX - TRACK_VIEWBOX_WIDTH * CAR_SCREEN_ANCHOR_RATIO)
+	const cameraWorldX = computed(() => car.worldX - TRACK_VIEWBOX_WIDTH * screenAnchorRatio.value)
 	const terrainPath = computed(() => buildVisibleTerrainPath(harmonics, cameraWorldX.value))
 
 	watch(

@@ -77,7 +77,7 @@ export const PARENTAL: LocaleDictionary['parental'] = {
 		cooldown: {
 			duration: 'Pauselængde',
 		},
-		resetScores: 'Nulstil gemte rekorder',
+		resetScores: 'Nulstil rekorder',
 		scoresResetConfirmation: 'Rekorder nulstillet',
 		resetSession: 'Nulstil spilletid',
 		close: 'Færdig',

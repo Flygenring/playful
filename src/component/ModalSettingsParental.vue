@@ -88,23 +88,30 @@ function formatCooldownOption(minutes: number): string {
 		@closed="closeSettingsModal"
 	>
 		<header class="settings-header">
-			<h2 class="settings-title">{{ messages.parental.settings.title }}</h2>
-			<p v-if="hasTimeLimit" class="session-status-badge">
-				{{
-					formatText(messages.parental.session.play.remaining, {
-						formatted: formatDurationSeconds(remainingPlaySeconds),
-					})
-				}}
-			</p>
+			<div class="header-title-group">
+				<h2 class="settings-title">{{ messages.parental.settings.title }}</h2>
+				<span v-if="hasTimeLimit" class="session-status-badge">
+					{{
+						formatText(messages.parental.session.play.remaining, {
+							formatted: formatDurationSeconds(remainingPlaySeconds),
+						})
+					}}
+				</span>
+			</div>
+			<button
+				type="button"
+				class="dismiss-action"
+				:aria-label="messages.parental.settings.close"
+				@click="closeSettingsModal"
+			>
+				✕
+			</button>
 		</header>
 
 		<div class="settings-list">
 			<div class="name-setting-block">
 				<label class="name-setting-row" for="parental-player-name-input">
-					<span class="setting-copy">
-						<span class="setting-title">{{ messages.parental.settings.playerName.title }}</span>
-						<span class="setting-description">{{ messages.parental.settings.playerName.description }}</span>
-					</span>
+					<span class="setting-title">{{ messages.parental.settings.playerName.title }}</span>
 					<input
 						id="parental-player-name-input"
 						v-model="settings.playerName"
@@ -117,6 +124,7 @@ function formatCooldownOption(minutes: number): string {
 						:placeholder="messages.parental.settings.playerName.placeholder"
 						@blur="trimStoredPlayerName"
 					/>
+					<span class="setting-description">{{ messages.parental.settings.playerName.description }}</span>
 				</label>
 
 				<div v-if="shouldOfferTitleCase" class="title-case-suggestion">
@@ -175,6 +183,7 @@ function formatCooldownOption(minutes: number): string {
 				:options="COOLDOWN_DURATION_OPTIONS_MINUTES"
 				:format-option="formatCooldownOption"
 			/>
+
 			<Toggle
 				v-model="settings.nightRestrictionEnabled"
 				:title="messages.parental.settings.nightRestriction.title"
@@ -226,9 +235,6 @@ function formatCooldownOption(minutes: number): string {
 			<ActionTrigger v-if="hasTimeLimit" variant="secondary" @activate="resetPlaytimeSession">
 				{{ messages.parental.settings.resetSession }}
 			</ActionTrigger>
-			<ActionTrigger @activate="closeSettingsModal">
-				{{ messages.parental.settings.close }}
-			</ActionTrigger>
 		</footer>
 	</ModalBase>
 </template>
@@ -242,71 +248,88 @@ function formatCooldownOption(minutes: number): string {
 
 .settings-header {
 	display: flex;
-	flex-direction: column;
-	gap: 0.4rem;
-	text-align: center;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding-bottom: 0.55rem;
+	border-bottom: 1px solid #e2e8f0;
+}
+
+.header-title-group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.45rem 0.65rem;
+	min-width: 0;
 }
 
 .settings-title {
 	margin: 0;
-	font-size: 1.4rem;
+	font-size: 1.2rem;
+	font-weight: 800;
 }
 
 .session-status-badge {
-	margin: 0 auto;
-	padding: 0.3rem 0.75rem;
+	padding: 0.2rem 0.65rem;
 	border-radius: 999px;
 	background: #e0f2fe;
 	color: #0369a1;
-	font-size: 0.9rem;
-	font-weight: 600;
+	font-size: 0.8rem;
+	font-weight: 700;
+}
+
+.dismiss-action {
+	flex-shrink: 0;
+	width: 2rem;
+	height: 2rem;
+	border: none;
+	border-radius: 999px;
+	background: #f1f5f9;
+	color: #475569;
+	font-size: 0.95rem;
+	font-weight: 800;
+	cursor: pointer;
 }
 
 .settings-list {
 	display: flex;
 	flex-direction: column;
-	gap: 0.85rem;
 	overflow-y: auto;
+	padding-right: 0.15rem;
 }
 
 .name-setting-block {
 	display: flex;
 	flex-direction: column;
-	gap: 0.5rem;
-	padding: 0.7rem 0.9rem;
-	border-radius: 0.85rem;
-	background: #f8fafc;
+	gap: 0.35rem;
+	padding: 0.55rem 0;
+	border-bottom: 1px solid #e2e8f0;
 }
 
 .name-setting-row {
-	display: flex;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
-	justify-content: space-between;
-	gap: 0.9rem;
-}
-
-.setting-copy {
-	display: flex;
-	flex-direction: column;
-	gap: 0.15rem;
+	gap: 0.2rem 0.75rem;
 }
 
 .setting-description {
-	font-size: 0.82rem;
-	line-height: 1.3;
+	grid-column: 1 / -1;
+	font-size: 0.8rem;
+	line-height: 1.32;
 	color: #64748b;
 }
 
 .name-input {
-	width: 11rem;
-	max-width: 48%;
-	min-height: 2.5rem;
-	padding: 0 0.75rem;
+	justify-self: end;
+	width: 10.5rem;
+	min-height: 2.15rem;
+	padding: 0 0.65rem;
 	border: 1.5px solid #cbd5e1;
-	border-radius: 0.65rem;
+	border-radius: 0.55rem;
 	background: #ffffff;
 	color: #0f172a;
-	font-size: 0.94rem;
+	font-size: 0.88rem;
 	font-weight: 700;
 	user-select: text;
 	-webkit-user-select: text;
@@ -318,12 +341,12 @@ function formatCooldownOption(minutes: number): string {
 }
 
 .title-case-action {
-	padding: 0.35rem 0.75rem;
+	padding: 0.25rem 0.65rem;
 	border: 1.5px solid #38bdf8;
 	border-radius: 999px;
 	background: #e0f2fe;
 	color: #0369a1;
-	font-size: 0.82rem;
+	font-size: 0.78rem;
 	font-weight: 700;
 	cursor: pointer;
 }
@@ -332,53 +355,66 @@ function formatCooldownOption(minutes: number): string {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 1rem;
-	padding: 0.7rem 0.9rem;
-	border-radius: 0.85rem;
-	background: #f8fafc;
+	gap: 0.75rem;
+	padding: 0.55rem 0;
+	border-bottom: 1px solid #e2e8f0;
+}
+
+.setting-row :deep(.action-trigger) {
+	min-height: 2.15rem;
+	padding: 0 0.9rem;
+	font-size: 0.88rem;
 }
 
 .night-time-range-row {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 0.75rem;
-	padding: 0.75rem 0.9rem;
-	border-radius: 0.85rem;
-	background: #f8fafc;
-	border: 1px solid #e2e8f0;
+	gap: 0.65rem;
+	padding: 0.55rem 0;
+	border-bottom: 1px solid #e2e8f0;
 }
 
 .time-field {
 	display: flex;
 	flex-direction: column;
-	gap: 0.3rem;
+	gap: 0.2rem;
 }
 
 .time-field-label {
-	font-size: 0.84rem;
+	font-size: 0.8rem;
 	font-weight: 700;
-	color: #334155;
+	color: #475569;
 }
 
 .time-input {
-	padding: 0.45rem 0.65rem;
-	border: 2px solid #cbd5e1;
-	border-radius: 0.6rem;
+	min-height: 2.15rem;
+	padding: 0 0.55rem;
+	border: 1.5px solid #cbd5e1;
+	border-radius: 0.55rem;
 	background: #ffffff;
 	color: #0f172a;
 	font-family: inherit;
-	font-size: 0.95rem;
+	font-size: 0.88rem;
 	font-weight: 700;
 }
 
 .setting-title {
 	font-weight: 700;
-	font-size: 0.96rem;
+	font-size: 0.94rem;
 }
 
 .settings-footer {
 	display: flex;
-	gap: 0.75rem;
+	flex-wrap: wrap;
+	gap: 0.5rem;
 	justify-content: flex-end;
+	padding-top: 0.55rem;
+	border-top: 1px solid #e2e8f0;
+}
+
+.settings-footer :deep(.action-trigger) {
+	min-height: 2.25rem;
+	padding: 0 0.9rem;
+	font-size: 0.86rem;
 }
 </style>

@@ -450,21 +450,30 @@ onUnmounted(() => {
 }
 
 @media (orientation: portrait), (max-width: 640px) {
+	.lobby-header {
+		flex-wrap: wrap;
+	}
+
 	.welcome-banner {
-		display: none;
+		order: 3;
+		flex: 1 0 100%;
+		margin-top: 0.35rem;
 	}
 
 	.lobby-carousel {
 		flex-direction: column;
-		gap: clamp(0.65rem, 2vh, 1.25rem);
+		gap: clamp(0.85rem, 2.4vh, 1.5rem);
 	}
 
 	.carousel-viewport {
-		max-width: 38rem;
-		max-height: 36rem;
+		max-width: 30rem;
+		max-height: none;
 	}
 
 	.game-tiles-grid {
+		height: auto;
+		align-content: center;
+		gap: clamp(1rem, 2.6vw, 1.5rem);
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		grid-template-rows: repeat(3, minmax(0, 1fr));
 	}

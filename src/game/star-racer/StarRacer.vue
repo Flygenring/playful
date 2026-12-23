@@ -16,6 +16,7 @@ import {useStarRacerSession} from './composable/useStarRacerSession'
 import {useStarRacerSettings} from './composable/useStarRacerSettings'
 import {STAR_RACER_PALETTE} from './constant/palette'
 import {
+	CAR_PORTRAIT_SCREEN_ANCHOR_RATIO,
 	CAR_SCREEN_ANCHOR_RATIO,
 	STAR_COLLECTION_CONFETTI_COUNT,
 	TRACK_VIEWBOX_HEIGHT,
@@ -37,7 +38,11 @@ const reversePointerIds = ref<Set<number>>(new Set())
 const forwardPointerIds = ref<Set<number>>(new Set())
 const hopPointerIds = ref<Set<number>>(new Set())
 const pressedArrowKeys = ref<Set<string>>(new Set())
-
+const stageReference = ref<HTMLElement | null>(null)
+const isPortraitViewport = ref(false)
+const screenAnchorRatio = computed(() =>
+	isPortraitViewport.value ? CAR_PORTRAIT_SCREEN_ANCHOR_RATIO : CAR_SCREEN_ANCHOR_RATIO,
+)
 const activeVehicle = computed(() => resolveVehicleDefinition(preferences.vehicle))
 const vehiclePreviewState = createVehiclePreviewState()
 
@@ -62,26 +67,26 @@ const starRacerBackdropPalette: BackdropPalette = {
 }
 
 const session = useStarRacerSession({
-	onStarCollected(worldX, worldY) {
-		if(!preferences.showConfetti || typeof window === 'undefined') {
-			return
-		}
-		const screenRatioX = (worldX - session.cameraWorldX.value) / TRACK_VIEWBOX_WIDTH
-		const screenRatioY = worldY / TRACK_VIEWBOX_HEIGHT
-		confettiCanvasReference.value?.burstAt(
-			screenRatioX * window.innerWidth,
-			screenRatioY * window.innerHeight,
-			STAR_COLLECTION_CONFETTI_COUNT,
-		)
+		onStarCollected(worldX, worldY) {
+			if(!preferences.showConfetti || typeof window === 'undefined') {
+				return
+			}
+			const screenRatioX = (worldX - session.cameraWorldX.value) / TRACK_VIEWBOX_WIDTH
+			const screenRatioY = worldY / TRACK_VIEWBOX_HEIGHT
+			confettiCanvasReference.value?.burstAt(
+				screenRatioX * window.innerWidth,
+				screenRatioY * window.innerHeight,
+				STAR_COLLECTION_CONFETTI_COUNT,
+			)
+		},
+		onStageCelebration() {
+			if(preferences.showConfetti) {
+				confettiCanvasReference.value?.celebrateSides()
+			}
+		},
 	},
-	onStageCelebration() {
-		if(preferences.showConfetti) {
-			confettiCanvasReference.value?.celebrateSides()
-		}
-	},
-})
-
-const carScreenX = computed(() => TRACK_VIEWBOX_WIDTH * CAR_SCREEN_ANCHOR_RATIO)
+	screenAnchorRatio,)
+const carScreenX = computed(() => TRACK_VIEWBOX_WIDTH * screenAnchorRatio.value)
 
 const paletteVariables = computed(() => ({
 	'--star-racer-sky-top': STAR_RACER_PALETTE.skyTop,
@@ -194,13 +199,25 @@ function resumeStarRacer(): void {
 	session.resumeGame()
 }
 
+function updateViewportOrientation(): void {
+	const bounds = stageReference.value?.getBoundingClientRect()
+	if(bounds && bounds.width > 0 && bounds.height > 0) {
+		isPortraitViewport.value = bounds.height > bounds.width
+		return
+	}
+	isPortraitViewport.value = window.innerHeight > window.innerWidth
+}
+
 onMounted(() => {
+	updateViewportOrientation()
+	window.addEventListener('resize', updateViewportOrientation)
 	window.addEventListener('keydown', beginArrowKeyPress)
 	window.addEventListener('keyup', endArrowKeyPress)
 	window.addEventListener('blur', clearAllPedalInputs)
 })
 
 onUnmounted(() => {
+	window.removeEventListener('resize', updateViewportOrientation)
 	window.removeEventListener('keydown', beginArrowKeyPress)
 	window.removeEventListener('keyup', endArrowKeyPress)
 	window.removeEventListener('blur', clearAllPedalInputs)
@@ -251,7 +268,7 @@ onUnmounted(() => {
 			/>
 		</template>
 
-		<div class="star-racer-stage">
+		<div ref="stageReference" class="star-racer-stage">
 			<ProceduralBackdrop
 				:seed="301 + session.level.value"
 				:scroll-distance="session.car.worldX * 0.45"

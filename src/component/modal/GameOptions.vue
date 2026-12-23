@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ModalBase from '@/component/ModalBase.vue'
+import ModalBase from '@/component/modal/ModalBase.vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
 
 withDefaults(

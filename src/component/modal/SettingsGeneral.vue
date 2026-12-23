@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import ModalBase from '@/component/ModalBase.vue'
+import ModalBase from '@/component/modal/ModalBase.vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
 import Toggle from '@/component/control/Toggle.vue'
-import {useLocale} from '@/composable/useLocale'
-import {useParentalSession} from '@/composable/useParentalSession'
+import {useLocale} from '@/composable/useLocale.ts'
+import {useParentalSession} from '@/composable/useParentalSession.ts'
 
 const emit = defineEmits<{
 	closed: []

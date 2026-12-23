@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ModalGameOptions from '@/component/ModalGameOptions.vue'
+import GameOptions from '@/component/modal/GameOptions.vue'
 import Toggle from '@/component/control/Toggle.vue'
 import {useStarRacerSettings} from '../composable/useStarRacerSettings'
 import {STAR_RACER_PALETTE} from '../constant/palette'
@@ -14,7 +14,7 @@ const {preferences, resetPreferences} = useStarRacerSettings()
 </script>
 
 <template>
-	<ModalGameOptions
+	<GameOptions
 		:title="copy.settings.optionsTitle"
 		:close-aria-text="copy.settings.closeOptionsAria"
 		:reset-text="copy.settings.resetDefaults"
@@ -40,5 +40,5 @@ const {preferences, resetPreferences} = useStarRacerSettings()
 			:title="copy.settings.confetti.title"
 			:description="copy.settings.confetti.description"
 		/>
-	</ModalGameOptions>
+	</GameOptions>
 </template>

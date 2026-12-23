@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ModalGameOptions from '@/component/ModalGameOptions.vue'
+import GameOptions from '@/component/modal/GameOptions.vue'
 import PillSwitch from '@/component/control/PillSwitch.vue'
 import Toggle from '@/component/control/Toggle.vue'
 import {usePopItSettings} from '../composable/usePopItSettings'
@@ -21,7 +21,7 @@ function formatModeOption(mode: PopItGameMode): string {
 </script>
 
 <template>
-	<ModalGameOptions
+	<GameOptions
 		:title="copy.settings.optionsTitle"
 		:close-aria-text="copy.settings.closeOptionsAria"
 		:reset-text="copy.settings.resetDefaults"
@@ -49,5 +49,5 @@ function formatModeOption(mode: PopItGameMode): string {
 			:title="copy.settings.gentleSpeed.title"
 			:description="copy.settings.gentleSpeed.description"
 		/>
-	</ModalGameOptions>
+	</GameOptions>
 </template>

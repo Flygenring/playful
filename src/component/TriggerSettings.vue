@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {onUnmounted, ref} from 'vue'
-import ModalSettingsGeneral from '@/component/ModalSettingsGeneral.vue'
-import ModalSettingsParental from '@/component/ModalSettingsParental.vue'
-import ParentalGate from '@/component/ParentalGate.vue'
+import SettingsGeneral from '@/component/modal/SettingsGeneral.vue'
+import SettingsParental from '@/component/modal/SettingsParental.vue'
+import ParentalGate from '@/component/modal/ParentalGate.vue'
 import SettingsCog from '@/component/svg/SettingsCog.vue'
 import {useLocale} from '@/composable/useLocale'
 import {useSoundEffects} from '@/composable/useSoundEffects'
@@ -90,7 +90,7 @@ onUnmounted(() => {
 		</button>
 
 		<Teleport to="body">
-			<ModalSettingsGeneral
+			<SettingsGeneral
 				v-if="isGeneralSettingsOpen"
 				@closed="isGeneralSettingsOpen = false"
 			/>
@@ -101,7 +101,7 @@ onUnmounted(() => {
 				@cancelled="isParentalGateOpen = false"
 			/>
 
-			<ModalSettingsParental
+			<SettingsParental
 				v-if="isParentalSettingsOpen"
 				@closed="isParentalSettingsOpen = false"
 			/>

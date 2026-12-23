@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue'
-import ModalBase from '@/component/ModalBase.vue'
-import ParentalGate from '@/component/ParentalGate.vue'
+import ModalBase from '@/component/modal/ModalBase.vue'
+import ParentalGate from '@/component/modal/ParentalGate.vue'
 import {useLocale} from '@/composable/useLocale'
 import {SUPPORTED_LOCALES} from '@/constant/defaultSettings'
 import {DANISH_DICTIONARY} from '@/locale/da-DK'

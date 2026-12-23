@@ -4,9 +4,9 @@ import {useParentalSession} from '@/composable/useParentalSession'
 import {PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constant/interface'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import {submitSolvedParentalChallenge} from '@/test/parentalChallengeHelper'
-import SettingsGear from './SettingsGear.vue'
+import TriggerSettings from './TriggerSettings.vue'
 
-describe('SettingsGear', () => {
+describe('TriggerSettings', () => {
 	let mountedWrapper: VueWrapper | null = null
 
 	beforeEach(() => {
@@ -25,7 +25,7 @@ describe('SettingsGear', () => {
 	})
 
 	function mountTrigger() {
-		mountedWrapper = mount(SettingsGear, {
+		mountedWrapper = mount(TriggerSettings, {
 			global: {
 				stubs: {
 					Teleport: true,

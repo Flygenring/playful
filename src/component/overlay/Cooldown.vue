@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import {onMounted, onUnmounted, ref} from 'vue'
-import ModalBase from '@/component/ModalBase.vue'
-import ParentalGate from '@/component/ParentalGate.vue'
-import {useLocale} from '@/composable/useLocale'
-import {useParentalSession} from '@/composable/useParentalSession'
-import {useSoundEffects} from '@/composable/useSoundEffects'
-import {COOLDOWN_CLOCK_POLL_INTERVAL_MILLISECONDS} from '@/constant/time'
+import ModalBase from '@/component/modal/ModalBase.vue'
+import ParentalGate from '@/component/modal/ParentalGate.vue'
+import CrescentMoon from '@/component/svg/CrescentMoon.vue'
+import {useLocale} from '@/composable/useLocale.ts'
+import {useParentalSession} from '@/composable/useParentalSession.ts'
+import {useSoundEffects} from '@/composable/useSoundEffects.ts'
+import {COOLDOWN_CLOCK_POLL_INTERVAL_MILLISECONDS} from '@/constant/time.ts'
 
 const emit = defineEmits<{
 	unlocked: []
@@ -68,18 +69,9 @@ onUnmounted(() => {
 		:aria-label="messages.parental.session.cooldown.title"
 	>
 		<div class="cooldown-body">
-			<svg class="moon-illustration" viewBox="0 0 120 120" aria-hidden="true">
-				<circle cx="60" cy="60" r="52" fill="#e0f2fe"/>
-				<path
-					d="M 72 30 A 30 30 0 1 0 92 78 A 24 24 0 1 1 72 30 Z"
-					fill="#38bdf8"
-					stroke="#0369a1"
-					stroke-width="4"
-					stroke-linejoin="round"
-				/>
-				<circle cx="84" cy="40" r="3.5" fill="#fbbf24"/>
-				<circle cx="94" cy="56" r="2.5" fill="#fbbf24"/>
-			</svg>
+			<div class="cooldown-illustration">
+				<CrescentMoon variant="day-break"/>
+			</div>
 
 			<h2 class="cooldown-title">{{ messages.parental.session.cooldown.title }}</h2>
 			<p class="cooldown-message">{{ messages.parental.session.cooldown.message }}</p>
@@ -121,7 +113,7 @@ onUnmounted(() => {
 	text-align: center;
 }
 
-.moon-illustration {
+.cooldown-illustration {
 	width: 5.5rem;
 	height: 5.5rem;
 }

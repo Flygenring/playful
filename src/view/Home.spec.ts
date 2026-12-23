@@ -44,7 +44,7 @@ describe('Home Lobby Settings Trigger', () => {
 		return mountedWrapper
 	}
 
-	it('opens ModalSettingsGeneral on a quick tap of the gear button', async() => {
+	it('opens SettingsGeneral on a quick tap of the gear button', async() => {
 		const wrapper = await mountLobbyView()
 		const gearButton = wrapper.find('button.gear-trigger-action')
 
@@ -57,7 +57,7 @@ describe('Home Lobby Settings Trigger', () => {
 		expect(dialog.attributes('aria-label')).toBe(ENGLISH_BRITISH_DICTIONARY.user.settings.title)
 	})
 
-	it('opens ParentalGate after holding the gear button for 5 seconds and unlocks ModalSettingsParental', async() => {
+	it('opens ParentalGate after holding the gear button for 5 seconds and unlocks SettingsParental', async() => {
 		const wrapper = await mountLobbyView()
 		const gearButton = wrapper.find('button.gear-trigger-action')
 
@@ -68,7 +68,7 @@ describe('Home Lobby Settings Trigger', () => {
 		expect(gateDialog.exists()).toBe(true)
 		expect(gateDialog.attributes('aria-label')).toBe(ENGLISH_BRITISH_DICTIONARY.parental.gate.title)
 
-		// Releasing the pointer after the gate opens should not open ModalSettingsGeneral
+		// Releasing the pointer after the gate opens should not open SettingsGeneral
 		await gearButton.trigger('pointerup', {isPrimary: true, pointerId: 1})
 		expect(wrapper.findAll('[role="dialog"]')).toHaveLength(1)
 

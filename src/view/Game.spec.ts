@@ -54,7 +54,7 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 		return {wrapper: mountedWrapper, router}
 	}
 
-	it('advances active playtime only while gameplay is active, pauses during modals, and opens CooldownOverlay at zero', async() => {
+	it('advances active playtime only while gameplay is active, pauses during modals, and opens Cooldown at zero', async() => {
 		const session = useParentalSession()
 		const {wrapper} = await mountGameStage()
 

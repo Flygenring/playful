@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {onMounted, onUnmounted} from 'vue'
-import {useParentalSession} from '@/composable/useParentalSession'
+import {useParentalSession} from '@/composable/useParentalSession.ts'
 
 const props = withDefaults(
 	defineProps<{

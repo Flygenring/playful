@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import {computed, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
-import SettingsGear from '@/component/SettingsGear.vue'
-import CooldownOverlay from '@/component/CooldownOverlay.vue'
-import NightOverlay from '@/component/NightOverlay.vue'
+import TriggerSettings from '@/component/TriggerSettings.vue'
+import Cooldown from '@/component/overlay/Cooldown.vue'
+import NightGuard from '@/component/overlay/NightGuard.vue'
 import ExitArrow from '@/component/svg/ExitArrow.vue'
 import {useGameLoop} from '@/composable/useGameLoop'
 import {useLocale} from '@/composable/useLocale'
@@ -130,7 +130,7 @@ onMounted(() => {
 				>
 					<span class="playtime-value">{{ formattedPlaytimeDisplay }}</span>
 				</div>
-				<SettingsGear/>
+				<TriggerSettings/>
 			</div>
 		</header>
 
@@ -139,8 +139,8 @@ onMounted(() => {
 		</div>
 
 		<Teleport to="body">
-			<NightOverlay v-if="isNightRestricted"/>
-			<CooldownOverlay v-else-if="isCooldownActive"/>
+			<NightGuard v-if="isNightRestricted"/>
+			<Cooldown v-else-if="isCooldownActive"/>
 		</Teleport>
 	</section>
 </template>

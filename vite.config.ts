@@ -17,7 +17,7 @@ const CONTROL_CHUNK_MODULES = Array.of(
 	'/src/component/control/PillSwitch.vue',
 	'/src/component/control/GameOptionsTrigger.vue',
 	'/src/component/TriggerSettings.vue',
-	'/src/component/ModalGameOptions.vue',
+	'/src/component/GameOptions.vue',
 	'/src/component/GameStartScreen.vue',
 	'/src/component/ConfettiCanvas.vue',
 )

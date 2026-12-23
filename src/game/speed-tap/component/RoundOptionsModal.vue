@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ModalGameOptions from '@/component/ModalGameOptions.vue'
+import GameOptions from '@/component/modal/GameOptions.vue'
 import PillSwitch from '@/component/control/PillSwitch.vue'
 import Toggle from '@/component/control/Toggle.vue'
 import {useSpeedTapSettings} from '@/game/speed-tap/composable/useSpeedTapSettings'
@@ -22,7 +22,7 @@ function formatDurationOption(seconds: number): string {
 </script>
 
 <template>
-	<ModalGameOptions
+	<GameOptions
 		:title="copy.settings.roundOptionsTitle"
 		:close-aria-text="copy.settings.closeOptionsAria"
 		:reset-text="copy.settings.resetDefaults"
@@ -68,5 +68,5 @@ function formatDurationOption(seconds: number): string {
 			:title="copy.settings.confetti.title"
 			:description="copy.settings.confetti.description"
 		/>
-	</ModalGameOptions>
+	</GameOptions>
 </template>

@@ -2,9 +2,9 @@
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import ProceduralBackdrop from '@/component/ProceduralBackdrop.vue'
-import HelpTrigger from '@/component/HelpTrigger.vue'
-import NightOverlay from '@/component/NightOverlay.vue'
-import SettingsGear from '@/component/SettingsGear.vue'
+import TriggerHelp from '@/component/TriggerHelp.vue'
+import NightGuard from '@/component/overlay/NightGuard.vue'
+import TriggerSettings from '@/component/TriggerSettings.vue'
 import ScrollArrow from '@/component/lobby/ScrollArrow.vue'
 import GameTileCard from '@/component/lobby/GameTileCard.vue'
 import TitleSign from '@/component/lobby/TitleSign.vue'
@@ -235,8 +235,8 @@ onUnmounted(() => {
 				{{ formatText(messages.views.lobby.welcomePlayer, {name: settings.playerName}) }}
 			</p>
 			<div class="lobby-actions-slot">
-				<HelpTrigger/>
-				<SettingsGear/>
+				<TriggerHelp/>
+				<TriggerSettings/>
 			</div>
 		</header>
 
@@ -295,7 +295,7 @@ onUnmounted(() => {
 		</section>
 
 		<Teleport to="body">
-			<NightOverlay v-if="isNightRestricted"/>
+			<NightGuard v-if="isNightRestricted"/>
 		</Teleport>
 	</main>
 </template>

@@ -3,10 +3,10 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {useParentalSession} from '@/composable/useParentalSession.ts'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import {SECONDS_PER_MINUTE} from '@/constant/time.ts'
-import {submitSolvedParentalChallenge} from '@/test/parentalChallengeHelper'
-import CooldownOverlay from './CooldownOverlay.vue'
+import {submitSolvedParentalChallenge} from '@/test/parentalChallengeHelper.ts'
+import Cooldown from './Cooldown.vue'
 
-describe('CooldownOverlay', () => {
+describe('Cooldown', () => {
 	let mountedWrapper: VueWrapper | null = null
 
 	beforeEach(() => {
@@ -30,7 +30,7 @@ describe('CooldownOverlay', () => {
 	})
 
 	it('displays the remaining cooldown countdown and updates as wall-clock time passes', async() => {
-		mountedWrapper = mount(CooldownOverlay)
+		mountedWrapper = mount(Cooldown)
 
 		expect(mountedWrapper.find('.cooldown-title').text()).toBe(
 			ENGLISH_BRITISH_DICTIONARY.parental.session.cooldown.title,
@@ -43,7 +43,7 @@ describe('CooldownOverlay', () => {
 
 	it('requires solving the ParentalGate challenge when requireChallengeForCooldownOverride is true', async() => {
 		const session = useParentalSession()
-		mountedWrapper = mount(CooldownOverlay)
+		mountedWrapper = mount(Cooldown)
 
 		await mountedWrapper.find('.override-trigger').trigger('click')
 		expect(mountedWrapper.find('.parental-gate-overlay').exists()).toBe(true)
@@ -58,7 +58,7 @@ describe('CooldownOverlay', () => {
 	it('unlocks immediately without challenge when requireChallengeForCooldownOverride is false', async() => {
 		const session = useParentalSession()
 		session.settings.requireChallengeForCooldownOverride = false
-		mountedWrapper = mount(CooldownOverlay)
+		mountedWrapper = mount(Cooldown)
 
 		await mountedWrapper.find('.override-trigger').trigger('click')
 

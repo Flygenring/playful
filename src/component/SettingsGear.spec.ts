@@ -3,6 +3,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constant/interface'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
+import {submitSolvedParentalChallenge} from '@/test/parentalChallengeHelper'
 import SettingsGear from './SettingsGear.vue'
 
 describe('SettingsGear', () => {
@@ -55,18 +56,7 @@ describe('SettingsGear', () => {
 
 		expect(wrapper.text()).toContain(ENGLISH_BRITISH_DICTIONARY.parental.gate.title)
 
-		// Solve the parental challenge presented in the gate
-		const promptText = wrapper.get('.challenge-prompt').text()
-		const match = /(\d+)\s*([+-])\s*(\d+)\?/.exec(promptText)
-		expect(match).not.toBeNull()
-
-		const leftOperand = Number(match?.at(1))
-		const operator = match?.at(2)
-		const rightOperand = Number(match?.at(3))
-		const expectedAnswer = operator === '+' ? leftOperand + rightOperand : leftOperand - rightOperand
-
-		await wrapper.get('#parental-challenge-input').setValue(String(expectedAnswer))
-		await wrapper.get('form.challenge-section').trigger('submit.prevent')
+		await submitSolvedParentalChallenge(wrapper)
 
 		expect(wrapper.text()).not.toContain(ENGLISH_BRITISH_DICTIONARY.parental.gate.title)
 		expect(wrapper.text()).toContain(ENGLISH_BRITISH_DICTIONARY.parental.settings.title)

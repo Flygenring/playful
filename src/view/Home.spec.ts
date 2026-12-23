@@ -7,21 +7,9 @@ import {ROUTE_NAMES} from '@/router/routes'
 import {REGISTERED_GAMES} from '@/game/registry'
 import {LOBBY_SWIPE_THRESHOLD_PIXELS, LOBBY_TILES_PER_PAGE, PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constant/interface'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
+import {submitSolvedParentalChallenge} from '@/test/parentalChallengeHelper'
 import '@/view/Game.vue'
 import Home from './Home.vue'
-
-function solveRenderedPrompt(promptText: string): number {
-	const match = /What is (\d+) ([+-]) (\d+)\?/.exec(promptText)
-	if(!match) {
-		throw new Error(`Unexpected challenge prompt format: ${promptText}`)
-	}
-
-	const firstOperand = Number.parseInt(match.at(1) ?? '0', 10)
-	const operator = match.at(2)
-	const secondOperand = Number.parseInt(match.at(3) ?? '0', 10)
-
-	return operator === '+' ? firstOperand + secondOperand : firstOperand - secondOperand
-}
 
 describe('Home Lobby Settings Trigger', () => {
 	let mountedWrapper: VueWrapper | null = null
@@ -84,10 +72,7 @@ describe('Home Lobby Settings Trigger', () => {
 		await gearButton.trigger('pointerup', {isPrimary: true, pointerId: 1})
 		expect(wrapper.findAll('[role="dialog"]')).toHaveLength(1)
 
-		// Solve the challenge to unlock ModalSettingsParental
-		const expectedAnswer = solveRenderedPrompt(wrapper.find('.challenge-prompt').text())
-		await wrapper.find('#parental-challenge-input').setValue(String(expectedAnswer))
-		await wrapper.find('form.challenge-section').trigger('submit')
+		await submitSolvedParentalChallenge(wrapper)
 
 		const settingsDialog = wrapper.find('[role="dialog"]')
 		expect(settingsDialog.attributes('aria-label')).toBe(

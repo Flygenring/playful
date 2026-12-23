@@ -3,20 +3,8 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {useParentalSession} from '@/composable/useParentalSession.ts'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import {SECONDS_PER_MINUTE} from '@/constant/time.ts'
+import {submitSolvedParentalChallenge} from '@/test/parentalChallengeHelper'
 import CooldownOverlay from './CooldownOverlay.vue'
-
-function solveRenderedPrompt(promptText: string): number {
-	const match = /(\d+)\s*([+-])\s*(\d+)\?/.exec(promptText)
-	if(!match) {
-		throw new Error(`Unexpected challenge prompt format: ${promptText}`)
-	}
-
-	const firstOperand = Number.parseInt(match.at(1) ?? '0', 10)
-	const operator = match.at(2)
-	const secondOperand = Number.parseInt(match.at(3) ?? '0', 10)
-
-	return operator === '+' ? firstOperand + secondOperand : firstOperand - secondOperand
-}
 
 describe('CooldownOverlay', () => {
 	let mountedWrapper: VueWrapper | null = null
@@ -60,9 +48,7 @@ describe('CooldownOverlay', () => {
 		await mountedWrapper.find('.override-trigger').trigger('click')
 		expect(mountedWrapper.find('.parental-gate-overlay').exists()).toBe(true)
 
-		const expectedAnswer = solveRenderedPrompt(mountedWrapper.find('.challenge-prompt').text())
-		await mountedWrapper.find('#parental-challenge-input').setValue(String(expectedAnswer))
-		await mountedWrapper.find('form.challenge-section').trigger('submit')
+		await submitSolvedParentalChallenge(mountedWrapper)
 
 		expect(session.isCooldownActive.value).toBe(false)
 		expect(session.remainingPlaySeconds.value).toBe(SECONDS_PER_MINUTE)

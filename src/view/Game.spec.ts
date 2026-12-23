@@ -6,27 +6,17 @@ import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import {createAppRouter} from '@/router'
 import {ROUTE_NAMES} from '@/router/routes'
 import {SECONDS_PER_MINUTE} from '@/constant/time'
+import {installAnimationFrameMock, type AnimationFrameController} from '@/test/animationFrameMock'
 import Game from './Game.vue'
 
 describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 	let mountedWrapper: VueWrapper | null = null
-	let nextFrameIdentifier = 1
-	let scheduledFrames = new Map<number, FrameRequestCallback>()
+	let animationFrames!: AnimationFrameController
 
 	beforeEach(() => {
 		vi.useFakeTimers()
 		localStorage.clear()
-		nextFrameIdentifier = 1
-		scheduledFrames = new Map<number, FrameRequestCallback>()
-
-		vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: FrameRequestCallback) => {
-			const identifier = nextFrameIdentifier++
-			scheduledFrames.set(identifier, callback)
-			return identifier
-		})
-		vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((identifier: number) => {
-			scheduledFrames.delete(identifier)
-		})
+		animationFrames = installAnimationFrameMock()
 
 		const session = useParentalSession()
 		session.resetParentalSettings()
@@ -46,14 +36,6 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 		vi.restoreAllMocks()
 		Object.defineProperty(document, 'hidden', {value: false, configurable: true})
 	})
-
-	function advanceFrame(timestampMilliseconds: number): void {
-		const currentBatch = Array.from(scheduledFrames.values())
-		scheduledFrames.clear()
-		for(const callback of currentBatch) {
-			callback(timestampMilliseconds)
-		}
-	}
 
 	async function mountGameStage() {
 		const router = createAppRouter(true)
@@ -77,8 +59,8 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 		const {wrapper} = await mountGameStage()
 
 		// Playtime does not count down before gameplay starts
-		advanceFrame(1000)
-		advanceFrame(1100)
+		animationFrames.advanceFrame(1000)
+		animationFrames.advanceFrame(1100)
 		expect(session.remainingPlaySeconds.value).toBe(2 * SECONDS_PER_MINUTE)
 
 		// Start active gameplay (120s <= 300s threshold -> caution zone)
@@ -87,9 +69,9 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 		expect(wrapper.find('.playtime-badge').classes()).toContain('is-caution')
 
 		// Establish baseline timestamp and advance 80 seconds (120s -> 40s remaining)
-		advanceFrame(1200)
+		animationFrames.advanceFrame(1200)
 		for(let step = 1; step <= 800; step += 1) {
-			advanceFrame(1200 + step * 100)
+			animationFrames.advanceFrame(1200 + step * 100)
 		}
 		await flushPromises()
 
@@ -102,21 +84,21 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 		// Opening a modal pauses playtime countdown
 		session.registerOpenModal()
 		await flushPromises()
-		advanceFrame(90000)
+		animationFrames.advanceFrame(90000)
 		expect(session.remainingPlaySeconds.value).toBeCloseTo(40, 1)
 		session.unregisterOpenModal()
 		await flushPromises()
 
 		// Exhaust remaining 40 seconds plus one extra tick to clear floating-point epsilon
-		advanceFrame(90100)
+		animationFrames.advanceFrame(90100)
 		for(let step = 1; step <= 401; step += 1) {
-			advanceFrame(90100 + step * 100)
+			animationFrames.advanceFrame(90100 + step * 100)
 		}
 		await flushPromises()
 
 		expect(session.isCooldownActive.value).toBe(true)
 		expect(wrapper.find('.cooldown-overlay').exists()).toBe(true)
-		expect(scheduledFrames.size).toBe(0)
+		expect(animationFrames.scheduledCount()).toBe(0)
 	})
 
 	it('pauses playtime countdown when the document becomes hidden', async() => {
@@ -127,15 +109,15 @@ describe('Game Stage Playtime & Cooldown Lifecycle', () => {
 		let simulatedHidden = false
 		vi.spyOn(document, 'hidden', 'get').mockImplementation(() => simulatedHidden)
 
-		advanceFrame(1000)
-		advanceFrame(1100)
+		animationFrames.advanceFrame(1000)
+		animationFrames.advanceFrame(1100)
 		const playtimeAfterFirstTick = session.remainingPlaySeconds.value
 		expect(playtimeAfterFirstTick).toBeLessThan(2 * SECONDS_PER_MINUTE)
 
 		simulatedHidden = true
 		document.dispatchEvent(new Event('visibilitychange'))
 
-		advanceFrame(2000)
+		animationFrames.advanceFrame(2000)
 		expect(session.remainingPlaySeconds.value).toBe(playtimeAfterFirstTick)
 	})
 

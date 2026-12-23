@@ -3,27 +3,17 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {useGameResume} from '@/composable/useGameResume'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {createAppRouter} from '@/router'
+import {installAnimationFrameMock, type AnimationFrameController} from '@/test/animationFrameMock'
 import {useStarRacerSettings} from './composable/useStarRacerSettings'
 import StarRacer from './StarRacer.vue'
 
 describe('StarRacer Mini-Game', () => {
 	let mountedWrapper: VueWrapper | null = null
-	let nextFrameIdentifier = 1
-	let scheduledFrames = new Map<number, FrameRequestCallback>()
+	let animationFrames!: AnimationFrameController
 
 	beforeEach(() => {
 		localStorage.clear()
-		nextFrameIdentifier = 1
-		scheduledFrames = new Map<number, FrameRequestCallback>()
-
-		vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: FrameRequestCallback) => {
-			const identifier = nextFrameIdentifier++
-			scheduledFrames.set(identifier, callback)
-			return identifier
-		})
-		vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((identifier: number) => {
-			scheduledFrames.delete(identifier)
-		})
+		animationFrames = installAnimationFrameMock()
 
 		const parentalSession = useParentalSession()
 		parentalSession.resetParentalSettings()
@@ -45,14 +35,6 @@ describe('StarRacer Mini-Game', () => {
 		}
 		vi.restoreAllMocks()
 	})
-
-	function advanceFrame(timestampMilliseconds: number): void {
-		const currentBatch = Array.from(scheduledFrames.values())
-		scheduledFrames.clear()
-		for(const callback of currentBatch) {
-			callback(timestampMilliseconds)
-		}
-	}
 
 	function mountStarRacer(): VueWrapper {
 		const router = createAppRouter(true)
@@ -96,9 +78,9 @@ describe('StarRacer Mini-Game', () => {
 
 		await forwardPedal.trigger('pointerdown', {pointerId: 1})
 
-		advanceFrame(1000)
+		animationFrames.advanceFrame(1000)
 		for(let step = 1; step <= 18; step += 1) {
-			advanceFrame(1000 + step * 100)
+			animationFrames.advanceFrame(1000 + step * 100)
 		}
 		await wrapper.vm.$nextTick()
 
@@ -115,9 +97,9 @@ describe('StarRacer Mini-Game', () => {
 		await wrapper.vm.$nextTick()
 		expect(wrapper.get('button.pedal-arrow.action-forward').classes()).toContain('is-pressed')
 
-		advanceFrame(1000)
+		animationFrames.advanceFrame(1000)
 		for(let step = 1; step <= 18; step += 1) {
-			advanceFrame(1000 + step * 100)
+			animationFrames.advanceFrame(1000 + step * 100)
 		}
 		await wrapper.vm.$nextTick()
 

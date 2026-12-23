@@ -5,26 +5,16 @@ import {useParentalSession} from '@/composable/useParentalSession'
 import {useGameResume} from '@/composable/useGameResume'
 import {useSpeedTapSettings} from '@/game/speed-tap/composable/useSpeedTapSettings'
 import {COUNTDOWN_STEP_SECONDS} from '@/game/speed-tap/constant/round'
+import {installAnimationFrameMock, type AnimationFrameController} from '@/test/animationFrameMock'
 import SpeedTap from './SpeedTap.vue'
 
 describe('SpeedTap Mini-Game', () => {
 	let mountedWrapper: VueWrapper | null = null
-	let nextFrameIdentifier = 1
-	let scheduledFrames = new Map<number, FrameRequestCallback>()
+	let animationFrames!: AnimationFrameController
 
 	beforeEach(() => {
 		localStorage.clear()
-		nextFrameIdentifier = 1
-		scheduledFrames = new Map<number, FrameRequestCallback>()
-
-		vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: FrameRequestCallback) => {
-			const identifier = nextFrameIdentifier++
-			scheduledFrames.set(identifier, callback)
-			return identifier
-		})
-		vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((identifier: number) => {
-			scheduledFrames.delete(identifier)
-		})
+		animationFrames = installAnimationFrameMock()
 
 		const parentalSession = useParentalSession()
 		parentalSession.resetParentalSettings()
@@ -46,14 +36,6 @@ describe('SpeedTap Mini-Game', () => {
 		}
 		vi.restoreAllMocks()
 	})
-
-	function advanceFrame(timestampMilliseconds: number): void {
-		const currentBatch = Array.from(scheduledFrames.values())
-		scheduledFrames.clear()
-		for(const callback of currentBatch) {
-			callback(timestampMilliseconds)
-		}
-	}
 
 	function mountSpeedTap(): VueWrapper {
 		const router = createAppRouter(true)
@@ -110,10 +92,10 @@ describe('SpeedTap Mini-Game', () => {
 		expect(wrapper.get('.countdown-digit').text()).toBe('3')
 
 		// Establish baseline frame and step through 3 -> 2 -> 1 -> playing
-		advanceFrame(1000)
+		animationFrames.advanceFrame(1000)
 		const stepMilliseconds = Math.ceil(COUNTDOWN_STEP_SECONDS * 1000)
 		for(let tick = 1; tick <= 25; tick += 1) {
-			advanceFrame(1000 + tick * 100)
+			animationFrames.advanceFrame(1000 + tick * 100)
 			if(1000 + tick * 100 >= 1000 + stepMilliseconds * 3 + 100) {
 				break
 			}
@@ -129,7 +111,7 @@ describe('SpeedTap Mini-Game', () => {
 		// Advance 5.1s across frames (clamped at 0.1s per frame) to finish the round
 		const lastTimestamp = 1000 + 25 * 100
 		for(let frame = 1; frame <= 55; frame += 1) {
-			advanceFrame(lastTimestamp + frame * 100)
+			animationFrames.advanceFrame(lastTimestamp + frame * 100)
 		}
 		await wrapper.vm.$nextTick()
 

@@ -2,24 +2,15 @@ import {defineComponent, nextTick, ref} from 'vue'
 import {flushPromises, mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {MAXIMUM_FRAME_DELTA_SECONDS} from '@/constant/time'
+import {installAnimationFrameMock, type AnimationFrameController} from '@/test/animationFrameMock'
 import {useGameLoop} from './useGameLoop'
 
 describe('useGameLoop', () => {
 	let mountedWrapper: VueWrapper | null = null
-	let nextFrameIdentifier = 1
-	let scheduledFrames = new Map<number, FrameRequestCallback>()
+	let animationFrames!: AnimationFrameController
 
 	beforeEach(() => {
-		nextFrameIdentifier = 1
-		scheduledFrames = new Map<number, FrameRequestCallback>()
-		vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: FrameRequestCallback) => {
-			const identifier = nextFrameIdentifier++
-			scheduledFrames.set(identifier, callback)
-			return identifier
-		})
-		vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((identifier: number) => {
-			scheduledFrames.delete(identifier)
-		})
+		animationFrames = installAnimationFrameMock()
 	})
 
 	afterEach(() => {
@@ -31,15 +22,6 @@ describe('useGameLoop', () => {
 		vi.unstubAllGlobals()
 		Object.defineProperty(document, 'hidden', {value: false, configurable: true})
 	})
-
-	function flushNextAnimationFrame(timestampMilliseconds: number): void {
-		const firstEntry = scheduledFrames.entries().next()
-		if(!firstEntry.done) {
-			const [identifier, callback] = firstEntry.value
-			scheduledFrames.delete(identifier)
-			callback(timestampMilliseconds)
-		}
-	}
 
 	it('calculates clamped delta time and elapsed time across frames', () => {
 		const recordedDeltas = new Array<number>()
@@ -63,16 +45,16 @@ describe('useGameLoop', () => {
 		mountedWrapper = mount(TestHarness)
 
 		// First frame establishes baseline timestamp
-		flushNextAnimationFrame(1000)
+		animationFrames.flushNextFrame(1000)
 		expect(recordedDeltas.length).toBe(0)
 
 		// Second frame advances by 20ms (0.02s)
-		flushNextAnimationFrame(1020)
+		animationFrames.flushNextFrame(1020)
 		expect(recordedDeltas.at(0)).toBeCloseTo(0.02, 5)
 		expect(recordedElapsed.at(0)).toBeCloseTo(0.02, 5)
 
 		// Large 5-second spike gets clamped to MAXIMUM_FRAME_DELTA_SECONDS
-		flushNextAnimationFrame(6020)
+		animationFrames.flushNextFrame(6020)
 		expect(recordedDeltas.at(1)).toBe(MAXIMUM_FRAME_DELTA_SECONDS)
 	})
 
@@ -96,15 +78,15 @@ describe('useGameLoop', () => {
 		})
 
 		mountedWrapper = mount(TestHarness)
-		flushNextAnimationFrame(100)
-		flushNextAnimationFrame(116)
+		animationFrames.flushNextFrame(100)
+		animationFrames.flushNextFrame(116)
 		expect(onFrameSpy).toHaveBeenCalledTimes(1)
 
 		// Simulate iPad screen lock / app switch
 		simulatedHidden = true
 		document.dispatchEvent(new Event('visibilitychange'))
 
-		flushNextAnimationFrame(500)
+		animationFrames.flushNextFrame(500)
 		expect(onFrameSpy).toHaveBeenCalledTimes(1)
 
 		// Simulate returning to app
@@ -112,8 +94,8 @@ describe('useGameLoop', () => {
 		document.dispatchEvent(new Event('visibilitychange'))
 
 		// Needed to clear the queue after hidden = false changes
-		flushNextAnimationFrame(600)
-		flushNextAnimationFrame(616)
+		animationFrames.flushNextFrame(600)
+		animationFrames.flushNextFrame(616)
 		expect(onFrameSpy).toHaveBeenCalledTimes(2)
 	})
 
@@ -131,19 +113,19 @@ describe('useGameLoop', () => {
 		})
 
 		mountedWrapper = mount(TestHarness)
-		flushNextAnimationFrame(100)
-		flushNextAnimationFrame(120)
+		animationFrames.flushNextFrame(100)
+		animationFrames.flushNextFrame(120)
 		expect(onFrame).toHaveBeenCalledTimes(1)
 
 		isExternallyPaused.value = true
 		await nextTick()
-		flushNextAnimationFrame(200)
+		animationFrames.flushNextFrame(200)
 		expect(onFrame).toHaveBeenCalledTimes(1)
 
 		isExternallyPaused.value = false
 		await nextTick()
-		flushNextAnimationFrame(300)
-		flushNextAnimationFrame(320)
+		animationFrames.flushNextFrame(300)
+		animationFrames.flushNextFrame(320)
 		expect(onFrame).toHaveBeenCalledTimes(2)
 	})
 
@@ -190,14 +172,14 @@ describe('useGameLoop', () => {
 		})
 
 		mountedWrapper = mount(TestHarness)
-		flushNextAnimationFrame(100)
-		flushNextAnimationFrame(120)
+		animationFrames.flushNextFrame(100)
+		animationFrames.flushNextFrame(120)
 		expect(onFrame).toHaveBeenCalledTimes(1)
-		expect(scheduledFrames.size).toBe(1)
+		expect(animationFrames.scheduledCount()).toBe(1)
 
 		mountedWrapper.unmount()
 		mountedWrapper = null
-		expect(scheduledFrames.size).toBe(0)
+		expect(animationFrames.scheduledCount()).toBe(0)
 		expect(window.cancelAnimationFrame).toHaveBeenCalledTimes(1)
 	})
 })

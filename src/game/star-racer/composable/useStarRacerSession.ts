@@ -36,7 +36,7 @@ import {launchVehicleHop, stepVehiclePhysics} from '../engine/vehicle'
 import {STAR_RACER_GAME_ID} from '../locale'
 import type {
 	ExhaustSmokePuff,
-	RacerCarState,
+	VehicleState,
 	StarCollectible,
 	StarRacerPhase,
 	TrackObstacle,
@@ -92,7 +92,7 @@ export function useStarRacerSession(
 	let smokeSpawnTimer = 0
 	let levelCompleteTimer = 0
 
-	const car = reactive<RacerCarState>({
+	const vehicle = reactive<VehicleState>({
 		worldX: 0,
 		worldY: evaluateTerrainHeight(harmonics, 0),
 		velocityX: 0,
@@ -110,7 +110,7 @@ export function useStarRacerSession(
 	const smokePuffs = ref<Array<ExhaustSmokePuff>>(new Array<ExhaustSmokePuff>())
 
 	const levelStarQuota = computed(() => computeLevelStarQuota(level.value))
-	const cameraWorldX = computed(() => car.worldX - TRACK_VIEWBOX_WIDTH * screenAnchorRatio.value)
+	const cameraWorldX = computed(() => vehicle.worldX - TRACK_VIEWBOX_WIDTH * screenAnchorRatio.value)
 	const terrainPath = computed(() => buildVisibleTerrainPath(harmonics, cameraWorldX.value))
 
 	watch(
@@ -125,7 +125,7 @@ export function useStarRacerSession(
 		() => [preferences.vehicle, preferences.showObstacles],
 		() => {
 			if(phase.value === 'playing') {
-				configureStageTrack(level.value, car.worldX)
+				configureStageTrack(level.value, vehicle.worldX)
 			}
 		},
 	)
@@ -140,7 +140,7 @@ export function useStarRacerSession(
 				level: level.value,
 				starsInLevel: starsInLevel.value,
 				score: score.value,
-				worldX: car.worldX,
+				worldX: vehicle.worldX,
 			})
 		}
 	})
@@ -151,7 +151,7 @@ export function useStarRacerSession(
 	}
 
 	function populateAheadStars(): void {
-		while(nextClusterWorldX < car.worldX + STAR_SPAWN_AHEAD_PIXELS) {
+		while(nextClusterWorldX < vehicle.worldX + STAR_SPAWN_AHEAD_PIXELS) {
 			const clusterIndex = nextClusterIndex++
 			let shouldElevateStars = false
 
@@ -186,7 +186,7 @@ export function useStarRacerSession(
 			nextStarId = spawned.nextId
 		}
 
-		const minimumRetainedStarX = car.worldX - STAR_DESPAWN_BEHIND_PIXELS
+		const minimumRetainedStarX = vehicle.worldX - STAR_DESPAWN_BEHIND_PIXELS
 		for(let index = stars.value.length - 1; index >= 0; index -= 1) {
 			const item = stars.value.at(index)
 			if(!item || item.collected || item.worldX < minimumRetainedStarX) {
@@ -194,7 +194,7 @@ export function useStarRacerSession(
 			}
 		}
 
-		const minimumRetainedObstacleX = car.worldX - OBSTACLE_DESPAWN_BEHIND_PIXELS
+		const minimumRetainedObstacleX = vehicle.worldX - OBSTACLE_DESPAWN_BEHIND_PIXELS
 		for(let index = obstacles.value.length - 1; index >= 0; index -= 1) {
 			const obstacle = obstacles.value.at(index)
 			if(!obstacle || obstacle.worldX < minimumRetainedObstacleX) {
@@ -212,23 +212,23 @@ export function useStarRacerSession(
 		nextClusterIndex = 0
 		nextClusterWorldX = startWorldX + 420
 
-		car.worldX = startWorldX
-		car.worldY = evaluateTerrainHeight(harmonics, startWorldX)
-		car.velocityX = 0
-		car.velocityY = 0
-		car.wheelRotationRadians = 0
-		car.tiltRadians = evaluateTerrainSlopeAngle(harmonics, startWorldX)
-		car.wheeliePitchRadians = 0
-		car.wheeliePitchVelocity = 0
-		car.isGrounded = true
-		car.isBoosting = false
+		vehicle.worldX = startWorldX
+		vehicle.worldY = evaluateTerrainHeight(harmonics, startWorldX)
+		vehicle.velocityX = 0
+		vehicle.velocityY = 0
+		vehicle.wheelRotationRadians = 0
+		vehicle.tiltRadians = evaluateTerrainSlopeAngle(harmonics, startWorldX)
+		vehicle.wheeliePitchRadians = 0
+		vehicle.wheeliePitchVelocity = 0
+		vehicle.isGrounded = true
+		vehicle.isBoosting = false
 
 		populateAheadStars()
 	}
 
 	function advanceSimulationFrame(deltaSeconds: number): void {
 		stepVehiclePhysics({
-			car,
+			vehicle: vehicle,
 			harmonics,
 			vehicleType: preferences.vehicle,
 			gentleSpeed: preferences.gentleSpeed,
@@ -243,7 +243,7 @@ export function useStarRacerSession(
 		if(preferences.showObstacles) {
 			stepTrackObstacles({
 				obstacles: obstacles.value,
-				car,
+				vehicle: vehicle,
 				harmonics,
 				gentleSpeed: preferences.gentleSpeed,
 				deltaSeconds,
@@ -258,7 +258,7 @@ export function useStarRacerSession(
 
 		const smokeResult = stepExhaustSmokeEffects({
 			smokePuffs: smokePuffs.value,
-			car,
+			vehicle: vehicle,
 			vehicleType: preferences.vehicle,
 			reducedMotion: settings.reducedMotion,
 			deltaSeconds,
@@ -270,14 +270,14 @@ export function useStarRacerSession(
 	}
 
 	function checkStarCollisions(deltaSeconds: number): void {
-		const carCenterY = car.worldY - CAR_COLLISION_CENTER_OFFSET_Y
+		const carCenterY = vehicle.worldY - CAR_COLLISION_CENTER_OFFSET_Y
 
 		for(const star of stars.value) {
 			if(star.collected) {
 				continue
 			}
 			star.bobPhase += deltaSeconds * 3.4
-			const distance = Math.hypot(car.worldX - star.worldX, carCenterY - star.worldY)
+			const distance = Math.hypot(vehicle.worldX - star.worldX, carCenterY - star.worldY)
 			if(distance <= CAR_COLLISION_RADIUS_PIXELS + star.radius) {
 				star.collected = true
 				starsInLevel.value += 1
@@ -383,7 +383,7 @@ export function useStarRacerSession(
 			return
 		}
 		void unlockAudioEngine()
-		if(launchVehicleHop(car, harmonics, preferences.gentleSpeed)) {
+		if(launchVehicleHop(vehicle, harmonics, preferences.gentleSpeed)) {
 			playSynthesizedTone('gentle-bounce')
 		}
 	}
@@ -398,7 +398,7 @@ export function useStarRacerSession(
 		hasResumableGame,
 		isReverseHeld,
 		isForwardHeld,
-		car,
+		vehicle,
 		stars,
 		obstacles,
 		smokePuffs,

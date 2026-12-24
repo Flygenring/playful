@@ -13,7 +13,7 @@ import {
 	STAR_TRAIL_STEP_PIXELS,
 } from '../constant/physics'
 import {VEHICLE_OBSTACLE_THEMES} from '../constant/obstacles'
-import type {ObstacleSize, RacerCarState, RacerVehicleType, TrackObstacle} from '../types'
+import type {ObstacleSize, VehicleState, VehicleType, TrackObstacle} from '../types'
 import {evaluateTerrainHeight, evaluateTerrainSlopeAngle, type TrackHarmonic} from './track'
 
 export interface ObstacleClusterSpawnResult {
@@ -24,7 +24,7 @@ export interface ObstacleClusterSpawnResult {
 
 export interface ObstacleSimulationParameters {
 	readonly obstacles: Array<TrackObstacle>
-	readonly car: RacerCarState
+	readonly vehicle: VehicleState
 	readonly harmonics: ReadonlyArray<TrackHarmonic>
 	readonly gentleSpeed: boolean
 	readonly deltaSeconds: number
@@ -73,7 +73,7 @@ export function createClusterObstacle(
 	harmonics: ReadonlyArray<TrackHarmonic>,
 	clusterStartWorldX: number,
 	clusterIndex: number,
-	vehicleType: RacerVehicleType,
+	vehicleType: VehicleType,
 	nextObstacleId: number,
 ): ObstacleClusterSpawnResult {
 	const clusterCenterWorldX =
@@ -110,14 +110,14 @@ export function createClusterObstacle(
 
 function stepSmallObstacleInteraction(
 	obstacle: TrackObstacle,
-	car: RacerCarState,
+	vehicle: VehicleState,
 	harmonics: ReadonlyArray<TrackHarmonic>,
 	deltaSeconds: number,
 	onObstaclePushed: () => void,
 ): void {
 	const halfCombinedSpan = OBSTACLE_VEHICLE_HALF_SPAN_PIXELS + obstacle.widthPixels * 0.5
-	const horizontalDelta = obstacle.worldX - car.worldX
-	const verticalClearance = obstacle.worldY + obstacle.offsetY - car.worldY
+	const horizontalDelta = obstacle.worldX - vehicle.worldX
+	const verticalClearance = obstacle.worldY + obstacle.offsetY - vehicle.worldY
 
 	if(
 		Math.abs(horizontalDelta) < halfCombinedSpan &&
@@ -127,13 +127,13 @@ function stepSmallObstacleInteraction(
 		const overlap = halfCombinedSpan - Math.abs(horizontalDelta)
 		obstacle.worldX = Math.max(0, obstacle.worldX + pushDirection * overlap)
 
-		const impactSpeed = Math.max(Math.abs(car.velocityX), 150)
+		const impactSpeed = Math.max(Math.abs(vehicle.velocityX), 150)
 		const transferredVelocity = pushDirection * impactSpeed * OBSTACLE_SMALL_PUSH_TRANSFER
 		if(Math.abs(transferredVelocity) > Math.abs(obstacle.velocityX)) {
 			obstacle.velocityX = transferredVelocity
 			obstacle.velocityY = -Math.min(280, 145 + impactSpeed * 0.22)
 			obstacle.angularVelocity = pushDirection * Math.min(8.5, impactSpeed / 55)
-			car.velocityX *= OBSTACLE_SMALL_VEHICLE_DAMPING
+			vehicle.velocityX *= OBSTACLE_SMALL_VEHICLE_DAMPING
 			onObstaclePushed()
 		}
 	}
@@ -172,7 +172,7 @@ function stepSmallObstacleInteraction(
 
 function stepBigObstacleInteraction(
 	obstacle: TrackObstacle,
-	car: RacerCarState,
+	vehicle: VehicleState,
 	gentleSpeed: boolean,
 	deltaSeconds: number,
 	onMoundBumped: () => void,
@@ -183,40 +183,40 @@ function stepBigObstacleInteraction(
 
 	const halfWidth = obstacle.widthPixels * 0.5
 	const bumperContactHalfSpan = halfWidth + OBSTACLE_VEHICLE_HALF_SPAN_PIXELS * 0.55
-	const horizontalDelta = car.worldX - obstacle.worldX
+	const horizontalDelta = vehicle.worldX - obstacle.worldX
 	if(Math.abs(horizontalDelta) > bumperContactHalfSpan) {
 		return
 	}
 
-	const surfaceY = evaluateBigObstacleSurfaceY(obstacle, car.worldX) ?? obstacle.worldY
-	const previousFrameY = car.worldY - car.velocityY * deltaSeconds
+	const surfaceY = evaluateBigObstacleSurfaceY(obstacle, vehicle.worldX) ?? obstacle.worldY
+	const previousFrameY = vehicle.worldY - vehicle.velocityY * deltaSeconds
 	const isLandingOrRidingOnTop =
 		Math.abs(horizontalDelta) <= halfWidth + 6 &&
 		previousFrameY <= surfaceY + 12 &&
-		car.worldY >= surfaceY
+		vehicle.worldY >= surfaceY
 
 	// Vehicle landed on or is riding down the bell curve: follow the dome slope smoothly
 	if(isLandingOrRidingOnTop) {
-		car.worldY = surfaceY
-		car.isGrounded = true
-		car.velocityY = Math.max(0, car.velocityY)
-		const domeSlope = evaluateBigObstacleSlopeAngle(obstacle, car.worldX)
-		car.tiltRadians += (domeSlope - car.tiltRadians) * Math.min(1, deltaSeconds * 16)
-		car.velocityX += Math.sin(domeSlope) * GRAVITY_PIXELS_PER_SECOND_SQ * 0.42 * deltaSeconds
+		vehicle.worldY = surfaceY
+		vehicle.isGrounded = true
+		vehicle.velocityY = Math.max(0, vehicle.velocityY)
+		const domeSlope = evaluateBigObstacleSlopeAngle(obstacle, vehicle.worldX)
+		vehicle.tiltRadians += (domeSlope - vehicle.tiltRadians) * Math.min(1, deltaSeconds * 16)
+		vehicle.velocityX += Math.sin(domeSlope) * GRAVITY_PIXELS_PER_SECOND_SQ * 0.42 * deltaSeconds
 		return
 	}
 
 	// Vehicle is on the ground hitting the steep front/back wall: block direct climb and offer bump assist
 	const speedScale = gentleSpeed ? GENTLE_SPEED_SCALE : 1
 	const wallTopClearanceY = obstacle.worldY - obstacle.heightPixels * 0.78
-	if(car.worldY > wallTopClearanceY) {
+	if(vehicle.worldY > wallTopClearanceY) {
 		const approachSide = horizontalDelta <= 0 ? -1 : 1
-		car.worldX = Math.max(0, obstacle.worldX + approachSide * (bumperContactHalfSpan + 2))
-		car.velocityX = -approachSide * 85 * speedScale
+		vehicle.worldX = Math.max(0, obstacle.worldX + approachSide * (bumperContactHalfSpan + 2))
+		vehicle.velocityX = -approachSide * 85 * speedScale
 
-		if(car.isGrounded && obstacle.bumpAssistCooldown === 0) {
-			car.isGrounded = false
-			car.velocityY = OBSTACLE_BIG_BUMP_ASSIST_IMPULSE * speedScale
+		if(vehicle.isGrounded && obstacle.bumpAssistCooldown === 0) {
+			vehicle.isGrounded = false
+			vehicle.velocityY = OBSTACLE_BIG_BUMP_ASSIST_IMPULSE * speedScale
 			obstacle.bumpAssistCooldown = OBSTACLE_BIG_BUMP_ASSIST_COOLDOWN_SECONDS
 			onMoundBumped()
 		}
@@ -230,7 +230,7 @@ function stepBigObstacleInteraction(
 export function stepTrackObstacles(parameters: ObstacleSimulationParameters): void {
 	const {
 		obstacles,
-		car,
+		vehicle,
 		harmonics,
 		gentleSpeed,
 		deltaSeconds,
@@ -240,9 +240,9 @@ export function stepTrackObstacles(parameters: ObstacleSimulationParameters): vo
 
 	for(const obstacle of obstacles) {
 		if(obstacle.size === 'small') {
-			stepSmallObstacleInteraction(obstacle, car, harmonics, deltaSeconds, onObstaclePushed)
+			stepSmallObstacleInteraction(obstacle, vehicle, harmonics, deltaSeconds, onObstaclePushed)
 		} else {
-			stepBigObstacleInteraction(obstacle, car, gentleSpeed, deltaSeconds, onMoundBumped)
+			stepBigObstacleInteraction(obstacle, vehicle, gentleSpeed, deltaSeconds, onMoundBumped)
 		}
 	}
 }

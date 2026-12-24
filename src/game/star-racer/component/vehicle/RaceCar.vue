@@ -2,27 +2,27 @@
 import {computed} from 'vue'
 import {STAR_RACER_PALETTE} from '../../constant/palette'
 import {CAR_SCALE} from '../../constant/physics'
-import type {RacerCarState} from '../../types'
+import type {VehicleState} from '../../types'
 
 const props = defineProps<{
-	car: RacerCarState
+	vehicle: VehicleState
 	screenX: number
 }>()
 
 const transformAttribute = computed(() => {
-	const degrees = (props.car.tiltRadians * 180) / Math.PI
-	return `translate(${props.screenX.toFixed(1)}, ${props.car.worldY.toFixed(1)}) rotate(${degrees.toFixed(2)}) scale(${CAR_SCALE})`
+	const degrees = (props.vehicle.tiltRadians * 180) / Math.PI
+	return `translate(${props.screenX.toFixed(1)}, ${props.vehicle.worldY.toFixed(1)}) rotate(${degrees.toFixed(2)}) scale(${CAR_SCALE})`
 })
 
 const wheelAngleDegrees = computed(
-	() => ((props.car.wheelRotationRadians * 180) / Math.PI) % 360,
+	() => ((props.vehicle.wheelRotationRadians * 180) / Math.PI) % 360,
 )
 </script>
 
 <template>
 	<g :transform="transformAttribute" class="racer-car">
 		<!-- Three Chunky Yellow Speed Lines Behind Upper Roof -->
-		<g v-if="car.isBoosting" class="speed-lines">
+		<g v-if="vehicle.isBoosting" class="speed-lines">
 			<line
 				x1="-92"
 				y1="-94"

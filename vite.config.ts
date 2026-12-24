@@ -14,6 +14,8 @@ const SVG_CHUNK_MODULES = Array.of(
 	'/src/component/svg/HelpQuestionMark.vue',
 	'/src/component/svg/PlayTriangle.vue',
 	'/src/component/svg/SceneryCow.vue',
+	'/src/component/svg/SceneryPitTent.vue',
+	'/src/component/svg/SceneryRaceFlag.vue',
 	'/src/component/svg/SceneryTree.vue',
 	'/src/component/svg/SettingsCog.vue',
 	'/src/component/svg/SlidersIcon.vue',

@@ -4,13 +4,13 @@ import {
 	STORAGE_KEY_STAR_RACER_PREFERENCES,
 } from '../constant/physics'
 import {STAR_RACER_VEHICLE_IDS} from '../constant/vehicles'
-import type {RacerVehicleType, StarRacerPreferences} from '../types'
+import type {VehicleType, StarRacerPreferences} from '../types'
 
 function sanitizeStarRacerPreferences(
 	parsed: Partial<StarRacerPreferences>,
 ): StarRacerPreferences {
-	const storedVehicle = STAR_RACER_VEHICLE_IDS.includes(parsed.vehicle as RacerVehicleType)
-		? (parsed.vehicle as RacerVehicleType)
+	const storedVehicle = STAR_RACER_VEHICLE_IDS.includes(parsed.vehicle as VehicleType)
+		? (parsed.vehicle as VehicleType)
 		: DEFAULT_STAR_RACER_PREFERENCES.vehicle
 
 	return {

@@ -9,12 +9,12 @@ import {
 	SMOKE_RISE_DECELERATION_RATE,
 	SMOKE_SPAWN_INTERVAL_SECONDS,
 } from '../constant/physics'
-import type {ExhaustSmokePuff, RacerCarState, RacerVehicleType} from '../types'
+import type {ExhaustSmokePuff, VehicleState, VehicleType} from '../types'
 
 export interface ExhaustSmokeStepParameters {
 	readonly smokePuffs: Array<ExhaustSmokePuff>
-	readonly car: RacerCarState
-	readonly vehicleType: RacerVehicleType
+	readonly vehicle: VehicleState
+	readonly vehicleType: VehicleType
 	readonly reducedMotion: boolean
 	readonly deltaSeconds: number
 	readonly spawnTimer: number
@@ -33,7 +33,7 @@ export interface ExhaustSmokeStepResult {
 export function stepExhaustSmokeEffects(
 	parameters: ExhaustSmokeStepParameters,
 ): ExhaustSmokeStepResult {
-	const {smokePuffs, car, vehicleType, reducedMotion, deltaSeconds} = parameters
+	const {smokePuffs, vehicle, vehicleType, reducedMotion, deltaSeconds} = parameters
 	let {spawnTimer, nextPuffId} = parameters
 
 	for(let index = smokePuffs.length - 1; index >= 0; index -= 1) {
@@ -57,13 +57,13 @@ export function stepExhaustSmokeEffects(
 		return {spawnTimer, nextPuffId}
 	}
 
-	const isEnginePuffing = car.isBoosting || Math.abs(car.velocityX) > 35
+	const isEnginePuffing = vehicle.isBoosting || Math.abs(vehicle.velocityX) > 35
 	if(!isEnginePuffing) {
 		return {spawnTimer, nextPuffId}
 	}
 
 	spawnTimer += deltaSeconds
-	const interval = car.isBoosting
+	const interval = vehicle.isBoosting
 		? SMOKE_SPAWN_INTERVAL_SECONDS * 0.72
 		: SMOKE_SPAWN_INTERVAL_SECONDS
 	if(spawnTimer < interval) {
@@ -71,13 +71,13 @@ export function stepExhaustSmokeEffects(
 	}
 	spawnTimer = 0
 
-	const totalAngle = car.tiltRadians - car.wheeliePitchRadians
+	const totalAngle = vehicle.tiltRadians - vehicle.wheeliePitchRadians
 	const cosAngle = Math.cos(totalAngle)
 	const sinAngle = Math.sin(totalAngle)
 	const scaledLocalX = EXHAUST_LOCAL_X * CAR_SCALE
 	const scaledLocalY = EXHAUST_LOCAL_Y * CAR_SCALE
-	const worldX = car.worldX + scaledLocalX * cosAngle - scaledLocalY * sinAngle
-	const worldY = car.worldY + scaledLocalX * sinAngle + scaledLocalY * cosAngle
+	const worldX = vehicle.worldX + scaledLocalX * cosAngle - scaledLocalY * sinAngle
+	const worldY = vehicle.worldY + scaledLocalX * sinAngle + scaledLocalY * cosAngle
 
 	smokePuffs.push({
 		id: nextPuffId++,

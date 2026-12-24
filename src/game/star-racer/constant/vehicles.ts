@@ -1,6 +1,6 @@
 import RaceCar from '../component/vehicle/RaceCar.vue'
 import Tractor from '../component/vehicle/Tractor.vue'
-import type {RacerCarState, RacerVehicleType, VehicleDefinition} from '../types'
+import type {VehicleState, VehicleType, VehicleDefinition} from '../types'
 import {CAR_WHEEL_RADIUS_PIXELS} from './physics'
 
 export const STAR_RACER_VEHICLES: ReadonlyArray<VehicleDefinition> = Array.of<VehicleDefinition>(
@@ -29,17 +29,17 @@ export const STAR_RACER_VEHICLES: ReadonlyArray<VehicleDefinition> = Array.of<Ve
 	},
 )
 
-export const STAR_RACER_VEHICLE_IDS: ReadonlyArray<RacerVehicleType> = STAR_RACER_VEHICLES.map(
+export const STAR_RACER_VEHICLE_IDS: ReadonlyArray<VehicleType> = STAR_RACER_VEHICLES.map(
 	(vehicle) => vehicle.id,
 )
 
-export function resolveVehicleDefinition(vehicleId: RacerVehicleType): VehicleDefinition {
+export function resolveVehicleDefinition(vehicleId: VehicleType): VehicleDefinition {
 	return (
 		STAR_RACER_VEHICLES.find((vehicle) => vehicle.id === vehicleId) ?? STAR_RACER_VEHICLES[0]!
 	)
 }
 
-export function createVehiclePreviewState(): RacerCarState {
+export function createVehiclePreviewState(): VehicleState {
 	return {
 		worldX: 0,
 		worldY: 0,

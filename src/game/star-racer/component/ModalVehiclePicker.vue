@@ -6,7 +6,7 @@ import {useStarRacerSettings} from '../composable/useStarRacerSettings'
 import {STAR_RACER_PALETTE} from '../constant/palette'
 import {createVehiclePreviewState, STAR_RACER_VEHICLES} from '../constant/vehicles'
 import {useStarRacerLocale} from '../locale'
-import type {RacerVehicleType} from '../types'
+import type {VehicleType} from '../types'
 
 const emit = defineEmits<{
 	closed: []
@@ -18,7 +18,7 @@ const {playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
 const previewState = createVehiclePreviewState()
 
-function chooseVehicle(vehicleId: RacerVehicleType): void {
+function chooseVehicle(vehicleId: VehicleType): void {
 	void unlockAudioEngine()
 	playSynthesizedTone('pop')
 	preferences.vehicle = vehicleId
@@ -51,7 +51,7 @@ function chooseVehicle(vehicleId: RacerVehicleType): void {
 					:viewBox="vehicle.previewViewBox"
 					aria-hidden="true"
 				>
-					<component :is="vehicle.component" :car="previewState" :screen-x="0"/>
+					<component :is="vehicle.component" :vehicle="previewState" :screen-x="0"/>
 				</svg>
 				<span class="vehicle-name">{{ copy.vehiclePicker.names[vehicle.id] }}</span>
 			</button>

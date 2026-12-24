@@ -12,7 +12,7 @@ describe('Star Racer vehicle physics', () => {
 		const onLanded = vi.fn()
 
 		stepVehiclePhysics({
-			car,
+			vehicle: car,
 			harmonics: FLAT_HARMONICS,
 			vehicleType: 'car',
 			gentleSpeed: false,
@@ -28,7 +28,7 @@ describe('Star Racer vehicle physics', () => {
 
 		const speedBeforeCoast = car.velocityX
 		stepVehiclePhysics({
-			car,
+			vehicle: car,
 			harmonics: FLAT_HARMONICS,
 			vehicleType: 'car',
 			gentleSpeed: false,
@@ -43,7 +43,7 @@ describe('Star Racer vehicle physics', () => {
 		car.worldX = 2
 		car.velocityX = -200
 		stepVehiclePhysics({
-			car,
+			vehicle: car,
 			harmonics: FLAT_HARMONICS,
 			vehicleType: 'car',
 			gentleSpeed: false,
@@ -70,7 +70,7 @@ describe('Star Racer vehicle physics', () => {
 
 		for(let step = 0; step < 30; step += 1) {
 			stepVehiclePhysics({
-				car,
+				vehicle: car,
 				harmonics: FLAT_HARMONICS,
 				vehicleType: 'car',
 				gentleSpeed: false,
@@ -97,7 +97,7 @@ describe('Star Racer vehicle physics', () => {
 
 		for(let step = 0; step < 8; step += 1) {
 			stepVehiclePhysics({
-				car,
+				vehicle: car,
 				harmonics: steepUphillHarmonics,
 				vehicleType: 'tractor',
 				gentleSpeed: false,

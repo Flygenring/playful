@@ -3,6 +3,10 @@ import type {StarRacerPalette} from '../types'
 export const STAR_RACER_PALETTE: StarRacerPalette = {
 	skyTop: '#0284c7',
 	skyBottom: '#7dd3fc',
+	asphaltFill: '#334155',
+	asphaltBorder: '#0f172a',
+	kerbRed: '#ef4444',
+	kerbWhite: '#f8fafc',
 	hillFill: '#22c55e',
 	hillTopRim: '#86efac',
 	hillBorder: '#14532d',

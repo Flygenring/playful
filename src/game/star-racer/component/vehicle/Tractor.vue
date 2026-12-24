@@ -2,31 +2,31 @@
 import {computed} from 'vue'
 import {STAR_RACER_PALETTE} from '../../constant/palette'
 import {CAR_SCALE} from '../../constant/physics'
-import type {RacerCarState} from '../../types'
+import type {VehicleState} from '../../types'
 
 const REAR_WHEEL_TOOTH_COUNT = 12
 const FRONT_WHEEL_TOOTH_COUNT = 8
 
 const props = defineProps<{
-	car: RacerCarState
+	vehicle: VehicleState
 	screenX: number
 }>()
 
-const isTippedBack = computed(() => props.car.wheeliePitchRadians > 1.35)
+const isTippedBack = computed(() => props.vehicle.wheeliePitchRadians > 1.35)
 
 const transformAttribute = computed(() => {
-	const totalRadians = props.car.tiltRadians - props.car.wheeliePitchRadians
+	const totalRadians = props.vehicle.tiltRadians - props.vehicle.wheeliePitchRadians
 	const degrees = (totalRadians * 180) / Math.PI
 	const groundLift = isTippedBack.value ? -14 : 0
-	return `translate(${props.screenX.toFixed(1)}, ${(props.car.worldY + groundLift).toFixed(1)}) rotate(${degrees.toFixed(2)}) scale(${CAR_SCALE})`
+	return `translate(${props.screenX.toFixed(1)}, ${(props.vehicle.worldY + groundLift).toFixed(1)}) rotate(${degrees.toFixed(2)}) scale(${CAR_SCALE})`
 })
 
 const rearWheelAngleDegrees = computed(
-	() => ((props.car.wheelRotationRadians * 180) / Math.PI) % 360,
+	() => ((props.vehicle.wheelRotationRadians * 180) / Math.PI) % 360,
 )
 
 const frontWheelAngleDegrees = computed(
-	() => ((props.car.wheelRotationRadians * 1.78 * 180) / Math.PI) % 360,
+	() => ((props.vehicle.wheelRotationRadians * 1.78 * 180) / Math.PI) % 360,
 )
 
 const rearTreadAngles = Array.from(
@@ -43,7 +43,7 @@ const frontTreadAngles = Array.from(
 <template>
 	<g :transform="transformAttribute" class="racer-tractor">
 		<!-- Three Chunky Yellow Speed Lines Behind Cabin -->
-		<g v-if="car.isBoosting" class="speed-lines">
+		<g v-if="vehicle.isBoosting" class="speed-lines">
 			<line
 				x1="-92"
 				y1="-88"

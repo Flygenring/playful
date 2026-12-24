@@ -46,7 +46,7 @@ describe('Star Racer obstacle engine', () => {
 
 		stepTrackObstacles({
 			obstacles: Array.of(bale),
-			car,
+			vehicle: car,
 			harmonics: FLAT_HARMONICS,
 			gentleSpeed: false,
 			deltaSeconds: 0.05,
@@ -77,7 +77,7 @@ describe('Star Racer obstacle engine', () => {
 
 		stepTrackObstacles({
 			obstacles: Array.of(mound),
-			car: airborneCar,
+			vehicle: airborneCar,
 			harmonics: FLAT_HARMONICS,
 			gentleSpeed: false,
 			deltaSeconds: 0.05,
@@ -98,7 +98,7 @@ describe('Star Racer obstacle engine', () => {
 
 		stepTrackObstacles({
 			obstacles: Array.of(mound),
-			car: groundCar,
+			vehicle: groundCar,
 			harmonics: FLAT_HARMONICS,
 			gentleSpeed: false,
 			deltaSeconds: 0.05,

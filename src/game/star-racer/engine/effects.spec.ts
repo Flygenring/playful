@@ -13,7 +13,7 @@ describe('Star Racer exhaust smoke effects', () => {
 		// Car does not emit tractor exhaust smoke
 		stepExhaustSmokeEffects({
 			smokePuffs,
-			car,
+			vehicle: car,
 			vehicleType: 'car',
 			reducedMotion: false,
 			deltaSeconds: SMOKE_SPAWN_INTERVAL_SECONDS + 0.05,
@@ -25,7 +25,7 @@ describe('Star Racer exhaust smoke effects', () => {
 		// Reduced motion suppresses new smoke puffs
 		stepExhaustSmokeEffects({
 			smokePuffs,
-			car,
+			vehicle: car,
 			vehicleType: 'tractor',
 			reducedMotion: true,
 			deltaSeconds: SMOKE_SPAWN_INTERVAL_SECONDS + 0.05,
@@ -37,7 +37,7 @@ describe('Star Racer exhaust smoke effects', () => {
 		// Moving tractor spawns a smoke puff once interval elapses
 		const result = stepExhaustSmokeEffects({
 			smokePuffs,
-			car,
+			vehicle: car,
 			vehicleType: 'tractor',
 			reducedMotion: false,
 			deltaSeconds: SMOKE_SPAWN_INTERVAL_SECONDS + 0.05,
@@ -62,7 +62,7 @@ describe('Star Racer exhaust smoke effects', () => {
 
 		stepExhaustSmokeEffects({
 			smokePuffs,
-			car: idleCar,
+			vehicle: idleCar,
 			vehicleType: 'tractor',
 			reducedMotion: false,
 			deltaSeconds: 0.1,
@@ -79,7 +79,7 @@ describe('Star Racer exhaust smoke effects', () => {
 		// Advancing further fades opacity below 0 and removes the puff
 		stepExhaustSmokeEffects({
 			smokePuffs,
-			car: idleCar,
+			vehicle: idleCar,
 			vehicleType: 'tractor',
 			reducedMotion: false,
 			deltaSeconds: 0.5,

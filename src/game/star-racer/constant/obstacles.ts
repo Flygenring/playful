@@ -3,7 +3,7 @@ import HayBale from '../component/obstacle/HayBale.vue'
 import Haystack from '../component/obstacle/Haystack.vue'
 import TrafficCone from '../component/obstacle/TrafficCone.vue'
 import TyreMound from '../component/obstacle/TyreMound.vue'
-import type {ObstacleThemeDefinition, RacerVehicleType, TrackObstacleKind} from '../types'
+import type {ObstacleThemeDefinition, VehicleType, TrackObstacleKind} from '../types'
 import {
 	OBSTACLE_BIG_HEIGHT_PIXELS,
 	OBSTACLE_BIG_WIDTH_PIXELS,
@@ -11,7 +11,7 @@ import {
 	OBSTACLE_SMALL_WIDTH_PIXELS,
 } from './physics'
 
-export const VEHICLE_OBSTACLE_THEMES: Record<RacerVehicleType, ObstacleThemeDefinition> = {
+export const VEHICLE_OBSTACLE_THEMES: Record<VehicleType, ObstacleThemeDefinition> = {
 	car: {
 		small: {
 			kind: 'traffic-cone',

@@ -1,5 +1,5 @@
 import type {GameLocaleEntry} from '@/type/locale'
-import type {RacerVehicleType} from '../types'
+import type {VehicleType} from '../types'
 
 export interface StarRacerSettingCopy {
 	title: string
@@ -13,7 +13,7 @@ export interface StarRacerLocale extends GameLocaleEntry {
 		title: string
 		openAria: string
 		closeAria: string
-		names: Record<RacerVehicleType, string>
+		names: Record<VehicleType, string>
 	}
 	settings: {
 		optionsTitle: string

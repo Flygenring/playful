@@ -15,6 +15,7 @@ export interface BackdropPalette {
 
 export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night'
 export type BackdropThemePreference = 'auto' | TimeOfDay
+export type BackdropSceneryVariant = 'countryside' | 'race-circuit'
 
 export interface InterfacePalette {
 	surfacePrimary: string
@@ -81,4 +82,5 @@ export interface ProceduralBackdropProps {
 	scrollDistance?: number
 	palette?: BackdropPalette
 	timeOfDay?: TimeOfDay
+	sceneryVariant?: BackdropSceneryVariant
 }

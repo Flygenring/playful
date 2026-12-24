@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {computed, toRef} from 'vue'
 import SceneryCow from '@/component/svg/SceneryCow.vue'
+import SceneryPitTent from '@/component/svg/SceneryPitTent.vue'
+import SceneryRaceFlag from '@/component/svg/SceneryRaceFlag.vue'
 import SceneryTree from '@/component/svg/SceneryTree.vue'
 import {useBackdropGenerator} from '@/composable/useBackdropGenerator'
 import {useParentalSession} from '@/composable/useParentalSession'
@@ -12,6 +14,7 @@ const props = withDefaults(defineProps<ProceduralBackdropProps>(), {
 	scrollDistance: 0,
 	palette: () => CALM_PASTEL_THEME.backdrop,
 	timeOfDay: 'day',
+	sceneryVariant: 'countryside',
 })
 
 const {settings} = useParentalSession()
@@ -21,6 +24,8 @@ const activePalette = computed<Required<BackdropPalette>>(() => ({
 	...DEFAULT_BACKDROP_SCENERY_COLORS,
 	...props.palette,
 }))
+
+const isRaceCircuit = computed(() => props.sceneryVariant === 'race-circuit')
 
 const gradientIdentifier = computed(() => `backdrop-sky-gradient-${props.seed}`)
 const moonMaskIdentifier = computed(() => `backdrop-moon-mask-${props.seed}`)
@@ -142,47 +147,97 @@ function computeCloudOffsetX(initialX: number, speedMultiplier: number): number 
 		</g>
 
 		<g :transform="`translate(${midgroundLayerOffset}, 0)`">
-			<SceneryTree
-				v-for="tree in sceneData.midgroundTrees"
-				:key="tree.id"
-				:tree="tree"
-				:trunk-color="activePalette.treeTrunk"
-				:canopy-color="activePalette.treeCanopy"
-				variant="midground"
-			/>
+			<template v-if="isRaceCircuit">
+				<SceneryRaceFlag
+					v-for="tree in sceneData.midgroundTrees"
+					:key="tree.id"
+					:tree="tree"
+					:pole-color="activePalette.treeTrunk"
+					:primary-color="activePalette.treeCanopy"
+					:secondary-color="activePalette.cowBody"
+					variant="midground"
+				/>
+			</template>
+			<template v-else>
+				<SceneryTree
+					v-for="tree in sceneData.midgroundTrees"
+					:key="tree.id"
+					:tree="tree"
+					:trunk-color="activePalette.treeTrunk"
+					:canopy-color="activePalette.treeCanopy"
+					variant="midground"
+				/>
+			</template>
 
 			<path :d="sceneData.midgroundHillPath" :fill="activePalette.midgroundHill"/>
 
-			<SceneryCow
-				v-for="cow in sceneData.midgroundCows"
-				:key="cow.id"
-				:cow="cow"
-				:body-color="activePalette.cowBody"
-				:spot-color="activePalette.cowSpot"
-				:muzzle-color="activePalette.cowMuzzle"
-			/>
+			<template v-if="isRaceCircuit">
+				<SceneryPitTent
+					v-for="cow in sceneData.midgroundCows"
+					:key="cow.id"
+					:cow="cow"
+					:canopy-color="activePalette.treeCanopy"
+					:stripe-color="activePalette.cowBody"
+					:wall-color="activePalette.cowSpot"
+				/>
+			</template>
+			<template v-else>
+				<SceneryCow
+					v-for="cow in sceneData.midgroundCows"
+					:key="cow.id"
+					:cow="cow"
+					:body-color="activePalette.cowBody"
+					:spot-color="activePalette.cowSpot"
+					:muzzle-color="activePalette.cowMuzzle"
+				/>
+			</template>
 		</g>
 
 		<g :transform="`translate(${foregroundLayerOffset}, 0)`">
-			<SceneryTree
-				v-for="tree in sceneData.foregroundTrees"
-				:key="tree.id"
-				:tree="tree"
-				:trunk-color="activePalette.treeTrunk"
-				:canopy-color="activePalette.treeCanopy"
-				variant="foreground"
-			/>
+			<template v-if="isRaceCircuit">
+				<SceneryRaceFlag
+					v-for="tree in sceneData.foregroundTrees"
+					:key="tree.id"
+					:tree="tree"
+					:pole-color="activePalette.treeTrunk"
+					:primary-color="activePalette.treeCanopy"
+					:secondary-color="activePalette.cowBody"
+					variant="foreground"
+				/>
+			</template>
+			<template v-else>
+				<SceneryTree
+					v-for="tree in sceneData.foregroundTrees"
+					:key="tree.id"
+					:tree="tree"
+					:trunk-color="activePalette.treeTrunk"
+					:canopy-color="activePalette.treeCanopy"
+					variant="foreground"
+				/>
+			</template>
 
 			<path :d="sceneData.foregroundHillPath" :fill="activePalette.foregroundHill"/>
 
-			<SceneryCow
-				v-for="cow in sceneData.foregroundCows"
-				:key="cow.id"
-				:cow="cow"
-				:body-color="activePalette.cowBody"
-				:spot-color="activePalette.cowSpot"
-				:muzzle-color="activePalette.cowMuzzle"
-			/>
+			<template v-if="isRaceCircuit">
+				<SceneryPitTent
+					v-for="cow in sceneData.foregroundCows"
+					:key="cow.id"
+					:cow="cow"
+					:canopy-color="activePalette.treeCanopy"
+					:stripe-color="activePalette.cowBody"
+					:wall-color="activePalette.cowSpot"
+				/>
+			</template>
+			<template v-else>
+				<SceneryCow
+					v-for="cow in sceneData.foregroundCows"
+					:key="cow.id"
+					:cow="cow"
+					:body-color="activePalette.cowBody"
+					:spot-color="activePalette.cowSpot"
+					:muzzle-color="activePalette.cowMuzzle"
+				/>
+			</template>
 		</g>
 	</svg>
 </template>

@@ -8,13 +8,13 @@ import ProceduralBackdrop from '@/component/ProceduralBackdrop.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
 import {useParentalSession} from '@/composable/useParentalSession'
 import type {GameStageProps} from '@/type/game'
-import type {BackdropPalette} from '@/type/graphics'
-import PedalArrow from './component/PedalArrow.vue'
-import StarItem from './component/StarItem.vue'
 import ModalStarRacerOptions from './component/ModalStarRacerOptions.vue'
 import ModalVehiclePicker from './component/ModalVehiclePicker.vue'
+import PedalArrow from './component/PedalArrow.vue'
+import StarItem from './component/StarItem.vue'
 import {useStarRacerSession} from './composable/useStarRacerSession'
 import {useStarRacerSettings} from './composable/useStarRacerSettings'
+import {resolveVehicleWorldTheme} from './constant/environments'
 import {resolveObstacleComponent} from './constant/obstacles'
 import {STAR_RACER_PALETTE} from './constant/palette'
 import {
@@ -46,6 +46,7 @@ const screenAnchorRatio = computed(() =>
 	isPortraitViewport.value ? CAR_PORTRAIT_SCREEN_ANCHOR_RATIO : CAR_SCREEN_ANCHOR_RATIO,
 )
 const activeVehicle = computed(() => resolveVehicleDefinition(preferences.vehicle))
+const activeWorldTheme = computed(() => resolveVehicleWorldTheme(preferences.vehicle))
 const vehiclePreviewState = createVehiclePreviewState()
 
 const isReversePressed = computed(
@@ -57,16 +58,6 @@ const isForwardPressed = computed(
 const isHopPressed = computed(
 	() => hopPointerIds.value.size > 0 || pressedArrowKeys.value.has('ArrowUp'),
 )
-
-const starRacerBackdropPalette: BackdropPalette = {
-	skyTop: STAR_RACER_PALETTE.skyTop,
-	skyBottom: STAR_RACER_PALETTE.skyBottom,
-	distantHill: '#4ade80',
-	midgroundHill: '#16a34a',
-	foregroundHill: '#15803d',
-	cloudFill: '#ffffff',
-	accentStar: STAR_RACER_PALETTE.starFill,
-}
 
 const session = useStarRacerSession(
 	{
@@ -93,9 +84,9 @@ const session = useStarRacerSession(
 const carScreenX = computed(() => TRACK_VIEWBOX_WIDTH * screenAnchorRatio.value)
 
 const paletteVariables = computed(() => ({
-	'--star-racer-sky-top': STAR_RACER_PALETTE.skyTop,
-	'--star-racer-sky-bottom': STAR_RACER_PALETTE.skyBottom,
-	'--star-racer-hill-border': STAR_RACER_PALETTE.hillBorder,
+	'--star-racer-sky-top': activeWorldTheme.value.backdropPalette.skyTop,
+	'--star-racer-sky-bottom': activeWorldTheme.value.backdropPalette.skyBottom,
+	'--star-racer-hill-border': activeWorldTheme.value.hudAccentBorder,
 	'--star-racer-badge-overlay': STAR_RACER_PALETTE.badgeOverlay,
 }))
 
@@ -260,14 +251,14 @@ onUnmounted(() => {
 					:viewBox="activeVehicle.previewViewBox"
 					aria-hidden="true"
 				>
-					<component :is="activeVehicle.component" :car="vehiclePreviewState" :screen-x="0"/>
+					<component :is="activeVehicle.component" :vehicle="vehiclePreviewState" :screen-x="0"/>
 				</svg>
 			</button>
 
 			<TriggerGameOptions
 				:aria-label="copy.settings.openOptionsAria"
-				:border-color="STAR_RACER_PALETTE.hillBorder"
-				:text-color="STAR_RACER_PALETTE.hillBorder"
+				:border-color="activeWorldTheme.hudAccentBorder"
+				:text-color="activeWorldTheme.hudAccentText"
 				@activate="isOptionsModalOpen = true"
 			/>
 		</template>
@@ -275,8 +266,9 @@ onUnmounted(() => {
 		<div ref="stageReference" class="star-racer-stage">
 			<ProceduralBackdrop
 				:seed="301 + session.level.value"
-				:scroll-distance="session.car.worldX * 0.45"
-				:palette="starRacerBackdropPalette"
+				:scroll-distance="session.vehicle.worldX * 0.45"
+				:palette="activeWorldTheme.backdropPalette"
+				:scenery-variant="activeWorldTheme.sceneryVariant"
 				time-of-day="day"
 			/>
 
@@ -286,12 +278,32 @@ onUnmounted(() => {
 				preserveAspectRatio="xMidYMid slice"
 				aria-hidden="true"
 			>
-				<!-- Foreground Rolling Green Hill Track -->
+				<!-- Foreground Rolling Track Surface -->
 				<path
 					:d="session.terrainPath.value"
-					:fill="STAR_RACER_PALETTE.hillFill"
-					:stroke="STAR_RACER_PALETTE.hillBorder"
-					stroke-width="8"
+					:fill="activeWorldTheme.trackFill"
+					:stroke="activeWorldTheme.trackBorder"
+					stroke-width="11"
+					stroke-linejoin="round"
+				/>
+
+				<!-- Optional Alternating Racing Kerb Rim Along Top Edge -->
+				<path
+					v-if="activeWorldTheme.trackKerbBase"
+					:d="session.terrainPath.value"
+					fill="none"
+					:stroke="activeWorldTheme.trackKerbBase"
+					stroke-width="6.5"
+					stroke-linejoin="round"
+				/>
+				<path
+					v-if="activeWorldTheme.trackKerbStripe"
+					:d="session.terrainPath.value"
+					fill="none"
+					:stroke="activeWorldTheme.trackKerbStripe"
+					stroke-width="6.5"
+					stroke-dasharray="38 38"
+					:stroke-dashoffset="(session.cameraWorldX.value % 76).toFixed(1)"
 					stroke-linejoin="round"
 				/>
 
@@ -331,7 +343,7 @@ onUnmounted(() => {
 				</g>
 
 				<!-- Selected Cartoon Vehicle -->
-				<component :is="activeVehicle.component" :car="session.car" :screen-x="carScreenX"/>
+				<component :is="activeVehicle.component" :vehicle="session.vehicle" :screen-x="carScreenX"/>
 			</svg>
 
 			<ConfettiCanvas ref="confettiCanvasReference"/>
@@ -354,8 +366,8 @@ onUnmounted(() => {
 				:can-resume="session.hasResumableGame.value"
 				:start-text="copy.play.startAction"
 				:resume-aria-text="copy.play.resumeAction"
-				:accent-border-color="STAR_RACER_PALETTE.hillBorder"
-				:accent-text-color="STAR_RACER_PALETTE.hillBorder"
+				:accent-border-color="activeWorldTheme.hudAccentBorder"
+				:accent-text-color="activeWorldTheme.hudAccentText"
 				@start="beginStarRacer"
 				@resume="resumeStarRacer"
 			>

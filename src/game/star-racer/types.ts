@@ -1,10 +1,11 @@
 import type {Component} from 'vue'
+import type {BackdropPalette, BackdropSceneryVariant} from '@/type/graphics'
 
 export type StarRacerPhase = 'start' | 'playing' | 'level-complete'
 
 export type PedalAction = 'reverse' | 'forward' | 'hop'
 
-export type RacerVehicleType = 'car' | 'tractor'
+export type VehicleType = 'car' | 'tractor'
 
 export type ObstacleSize = 'small' | 'big'
 
@@ -61,7 +62,7 @@ export interface ExhaustSmokePuff {
 	riseSpeedPixelsPerSecond: number
 }
 
-export interface RacerCarState {
+export interface VehicleState {
 	worldX: number
 	worldY: number
 	velocityX: number
@@ -82,7 +83,7 @@ export interface VehicleWheeliePhysics {
 }
 
 export interface VehicleDefinition {
-	readonly id: RacerVehicleType
+	readonly id: VehicleType
 	readonly component: Component
 	readonly previewViewBox: string
 	readonly maxSpeedMultiplier: number
@@ -91,8 +92,19 @@ export interface VehicleDefinition {
 	readonly wheelie: VehicleWheeliePhysics | null
 }
 
+export interface VehicleWorldTheme {
+	readonly sceneryVariant: BackdropSceneryVariant
+	readonly backdropPalette: BackdropPalette
+	readonly trackFill: string
+	readonly trackBorder: string
+	readonly trackKerbBase: string | null
+	readonly trackKerbStripe: string | null
+	readonly hudAccentBorder: string
+	readonly hudAccentText: string
+}
+
 export interface StarRacerPreferences {
-	vehicle: RacerVehicleType
+	vehicle: VehicleType
 	showHopControl: boolean
 	gentleSpeed: boolean
 	showConfetti: boolean
@@ -102,6 +114,10 @@ export interface StarRacerPreferences {
 export interface StarRacerPalette {
 	skyTop: string
 	skyBottom: string
+	asphaltFill: string
+	asphaltBorder: string
+	kerbRed: string
+	kerbWhite: string
 	hillFill: string
 	hillTopRim: string
 	hillBorder: string

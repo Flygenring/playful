@@ -82,10 +82,12 @@ export function evaluateTerrainSlopeAngle(
 export function buildVisibleTerrainPath(
 	harmonics: ReadonlyArray<TrackHarmonic>,
 	cameraWorldX: number,
+	viewBoxWidth = TRACK_VIEWBOX_WIDTH,
+	viewBoxHeight = TRACK_VIEWBOX_HEIGHT,
 ): string {
 	const leftBoundaryScreenX = -TRACK_HORIZONTAL_OVERSCAN_PIXELS
-	const rightBoundaryScreenX = TRACK_VIEWBOX_WIDTH + TRACK_HORIZONTAL_OVERSCAN_PIXELS
-	const bottomBoundaryScreenY = TRACK_VIEWBOX_HEIGHT + 40
+	const rightBoundaryScreenX = viewBoxWidth + TRACK_HORIZONTAL_OVERSCAN_PIXELS
+	const bottomBoundaryScreenY = viewBoxHeight + 120
 	const startOffset = leftBoundaryScreenX - ((((cameraWorldX + leftBoundaryScreenX) % TRACK_SAMPLE_STEP_PIXELS) + TRACK_SAMPLE_STEP_PIXELS) % TRACK_SAMPLE_STEP_PIXELS)
 	const startWorldX = cameraWorldX + startOffset
 	const firstY = evaluateTerrainHeight(harmonics, startWorldX)

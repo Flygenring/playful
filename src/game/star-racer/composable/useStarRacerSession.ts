@@ -15,6 +15,7 @@ import {
 	STAR_DESPAWN_BEHIND_PIXELS,
 	STAR_SPAWN_AHEAD_PIXELS,
 	STORAGE_KEY_STAR_RACER_HIGH_SCORE,
+	TRACK_VIEWBOX_HEIGHT,
 	TRACK_VIEWBOX_WIDTH,
 } from '../constant/physics'
 import {stepExhaustSmokeEffects} from '../engine/effects'
@@ -64,6 +65,8 @@ const BASE_TRACK_SEED = 507
 export function useStarRacerSession(
 	callbacks: StarRacerSessionCallbacks,
 	screenAnchorRatio: Ref<number> = ref(CAR_SCREEN_ANCHOR_RATIO),
+	trackViewBoxWidth: Ref<number> = ref(TRACK_VIEWBOX_WIDTH),
+	trackViewBoxHeight: Ref<number> = ref(TRACK_VIEWBOX_HEIGHT),
 ) {
 	const {preferences} = useStarRacerSettings()
 	const {settings, isGamePaused, setGameplayActive} = useParentalSession()
@@ -110,8 +113,15 @@ export function useStarRacerSession(
 	const smokePuffs = ref<Array<ExhaustSmokePuff>>(new Array<ExhaustSmokePuff>())
 
 	const levelStarQuota = computed(() => computeLevelStarQuota(level.value))
-	const cameraWorldX = computed(() => vehicle.worldX - TRACK_VIEWBOX_WIDTH * screenAnchorRatio.value)
-	const terrainPath = computed(() => buildVisibleTerrainPath(harmonics, cameraWorldX.value))
+	const cameraWorldX = computed(() => vehicle.worldX - trackViewBoxWidth.value * screenAnchorRatio.value,)
+	const terrainPath = computed(() =>
+		buildVisibleTerrainPath(
+			harmonics,
+			cameraWorldX.value,
+			trackViewBoxWidth.value,
+			trackViewBoxHeight.value,
+		),
+	)
 
 	watch(
 		phase,

@@ -21,8 +21,10 @@ import {
 	CAR_PORTRAIT_SCREEN_ANCHOR_RATIO,
 	CAR_SCREEN_ANCHOR_RATIO,
 	STAR_COLLECTION_CONFETTI_COUNT,
+	TRACK_MAXIMUM_ASPECT_RATIO,
+	TRACK_MINIMUM_ASPECT_RATIO,
+	TRACK_REFERENCE_ASPECT_RATIO,
 	TRACK_VIEWBOX_HEIGHT,
-	TRACK_VIEWBOX_WIDTH,
 } from './constant/physics'
 import {createVehiclePreviewState, resolveVehicleDefinition} from './constant/vehicles'
 import {useStarRacerLocale} from './locale'
@@ -41,10 +43,24 @@ const forwardPointerIds = ref<Set<number>>(new Set())
 const hopPointerIds = ref<Set<number>>(new Set())
 const pressedArrowKeys = ref<Set<string>>(new Set())
 const stageReference = ref<HTMLElement | null>(null)
-const isPortraitViewport = ref(false)
+const viewportAspectRatio = ref(TRACK_REFERENCE_ASPECT_RATIO)
+const isPortraitViewport = computed(() => viewportAspectRatio.value < 1)
 const screenAnchorRatio = computed(() =>
 	isPortraitViewport.value ? CAR_PORTRAIT_SCREEN_ANCHOR_RATIO : CAR_SCREEN_ANCHOR_RATIO,
 )
+const trackViewBoxHeight = computed(() => {
+	if(viewportAspectRatio.value >= 1) {
+		return TRACK_VIEWBOX_HEIGHT
+	}
+	// Zoom out smoothly on portrait screens so the vehicle, hills, and obstacles feel smaller
+	const portraitZoomOutFactor = Math.min(1.42, 1 / Math.max(0.62, viewportAspectRatio.value))
+	return Math.round(TRACK_VIEWBOX_HEIGHT * portraitZoomOutFactor)
+})
+const trackViewBoxWidth = computed(() =>
+	Math.round(trackViewBoxHeight.value * viewportAspectRatio.value),
+)
+const trackViewBoxOriginY = computed(() => -(trackViewBoxHeight.value - TRACK_VIEWBOX_HEIGHT))
+
 const activeVehicle = computed(() => resolveVehicleDefinition(preferences.vehicle))
 const activeWorldTheme = computed(() => resolveVehicleWorldTheme(preferences.vehicle))
 const vehiclePreviewState = createVehiclePreviewState()
@@ -65,8 +81,8 @@ const session = useStarRacerSession(
 			if(!preferences.showConfetti || typeof window === 'undefined') {
 				return
 			}
-			const screenRatioX = (worldX - session.cameraWorldX.value) / TRACK_VIEWBOX_WIDTH
-			const screenRatioY = worldY / TRACK_VIEWBOX_HEIGHT
+			const screenRatioX = (worldX - session.cameraWorldX.value) / trackViewBoxWidth.value
+			const screenRatioY = (worldY - trackViewBoxOriginY.value) / trackViewBoxHeight.value
 			confettiCanvasReference.value?.burstAt(
 				screenRatioX * window.innerWidth,
 				screenRatioY * window.innerHeight,
@@ -80,8 +96,10 @@ const session = useStarRacerSession(
 		},
 	},
 	screenAnchorRatio,
+	trackViewBoxWidth,
+	trackViewBoxHeight,
 )
-const carScreenX = computed(() => TRACK_VIEWBOX_WIDTH * screenAnchorRatio.value)
+const carScreenX = computed(() => trackViewBoxWidth.value * screenAnchorRatio.value)
 
 const paletteVariables = computed(() => ({
 	'--star-racer-sky-top': activeWorldTheme.value.backdropPalette.skyTop,
@@ -196,11 +214,13 @@ function resumeStarRacer(): void {
 
 function updateViewportOrientation(): void {
 	const bounds = stageReference.value?.getBoundingClientRect()
-	if(bounds && bounds.width > 0 && bounds.height > 0) {
-		isPortraitViewport.value = bounds.height > bounds.width
-		return
-	}
-	isPortraitViewport.value = window.innerHeight > window.innerWidth
+	const width = bounds && bounds.width > 0 ? bounds.width : window.innerWidth
+	const height = bounds && bounds.height > 0 ? bounds.height : window.innerHeight
+	const rawRatio = width / Math.max(1, height)
+	viewportAspectRatio.value = Math.min(
+		TRACK_MAXIMUM_ASPECT_RATIO,
+		Math.max(TRACK_MINIMUM_ASPECT_RATIO, rawRatio),
+	)
 }
 
 onMounted(() => {
@@ -274,7 +294,7 @@ onUnmounted(() => {
 
 			<svg
 				class="track-canvas"
-				:viewBox="`0 0 ${TRACK_VIEWBOX_WIDTH} ${TRACK_VIEWBOX_HEIGHT}`"
+				:viewBox="`0 ${trackViewBoxOriginY} ${trackViewBoxWidth} ${trackViewBoxHeight}`"
 				preserveAspectRatio="xMidYMid slice"
 				aria-hidden="true"
 			>

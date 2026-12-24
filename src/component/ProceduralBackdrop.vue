@@ -15,6 +15,7 @@ const props = withDefaults(defineProps<ProceduralBackdropProps>(), {
 	palette: () => CALM_PASTEL_THEME.backdrop,
 	timeOfDay: 'day',
 	sceneryVariant: 'countryside',
+	aspectRatio: undefined,
 })
 
 const {settings} = useParentalSession()
@@ -78,7 +79,7 @@ function computeCloudOffsetX(initialX: number, speedMultiplier: number): number 
 			</linearGradient>
 
 			<mask :id="moonMaskIdentifier">
-				<rect x="0" y="0" :width="viewBoxWidth" :height="viewBoxHeight" fill="#ffffff"/>
+				<rect x="0" y="0" :width="viewBoxWidth" :height="viewBoxHeight" :fill="`url(#${gradientIdentifier})`"/>
 				<circle cx="998" cy="118" r="38" fill="#000000"/>
 			</mask>
 		</defs>

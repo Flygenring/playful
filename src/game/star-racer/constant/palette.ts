@@ -22,5 +22,12 @@ export const STAR_RACER_PALETTE: StarRacerPalette = {
 	pedalFill: '#facc15',
 	pedalHighlight: '#fef08a',
 	pedalBorder: '#78350f',
+	coneFill: '#f97316',
+	coneStripe: '#ffffff',
+	tyreFill: '#1e293b',
+	tyreHighlight: '#475569',
+	hayFill: '#facc15',
+	hayHighlight: '#fef08a',
+	hayBinding: '#b45309',
 	badgeOverlay: 'rgba(15, 23, 42, 0.24)',
 }

@@ -1,5 +1,5 @@
-import RaceCar from '../component/RaceCar.vue'
-import Tractor from '../component/Tractor.vue'
+import RaceCar from '../component/vehicle/RaceCar.vue'
+import Tractor from '../component/vehicle/Tractor.vue'
 import type {RacerCarState, RacerVehicleType, VehicleDefinition} from '../types'
 import {CAR_WHEEL_RADIUS_PIXELS} from './physics'
 

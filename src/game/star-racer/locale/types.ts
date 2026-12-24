@@ -23,6 +23,7 @@ export interface StarRacerLocale extends GameLocaleEntry {
 		hopControl: StarRacerSettingCopy
 		gentleSpeed: StarRacerSettingCopy
 		confetti: StarRacerSettingCopy
+		obstacles: StarRacerSettingCopy
 	}
 	play: {
 		levelBadge: string

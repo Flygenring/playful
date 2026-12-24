@@ -4,9 +4,9 @@ import ModalBase from '@/component/modal/ModalBase.vue'
 import ParentalGate from '@/component/modal/ParentalGate.vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
 import CrescentMoon from '@/component/svg/CrescentMoon.vue'
-import {useLocale} from '@/composable/useLocale.ts'
-import {useParentalSession} from '@/composable/useParentalSession.ts'
-import {COOLDOWN_CLOCK_POLL_INTERVAL_MILLISECONDS} from '@/constant/time.ts'
+import {useLocale} from '@/composable/useLocale'
+import {useParentalSession} from '@/composable/useParentalSession'
+import {COOLDOWN_CLOCK_POLL_INTERVAL_MILLISECONDS} from '@/constant/time'
 
 const {messages, formatText} = useLocale()
 const {settings, overrideNightRestriction, refreshCooldownClock} = useParentalSession()

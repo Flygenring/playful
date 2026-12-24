@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {computed} from 'vue'
-import {STAR_RACER_PALETTE} from '../constant/palette'
-import {CAR_SCALE} from '../constant/physics'
-import type {RacerCarState} from '../types'
+import {STAR_RACER_PALETTE} from '../../constant/palette'
+import {CAR_SCALE} from '../../constant/physics'
+import type {RacerCarState} from '../../types'
 
 const props = defineProps<{
 	car: RacerCarState

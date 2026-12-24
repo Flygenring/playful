@@ -30,6 +30,12 @@ const {preferences, resetPreferences} = useStarRacerSettings()
 		/>
 
 		<Toggle
+			v-model="preferences.showObstacles"
+			:title="copy.settings.obstacles.title"
+			:description="copy.settings.obstacles.description"
+		/>
+
+		<Toggle
 			v-model="preferences.gentleSpeed"
 			:title="copy.settings.gentleSpeed.title"
 			:description="copy.settings.gentleSpeed.description"

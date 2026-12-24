@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed} from 'vue'
-import {useLocale} from '@/composable/useLocale.ts'
-import {useParentalSession} from '@/composable/useParentalSession.ts'
+import {useLocale} from '@/composable/useLocale'
+import {useParentalSession} from '@/composable/useParentalSession'
 
 const props = withDefaults(
 	defineProps<{

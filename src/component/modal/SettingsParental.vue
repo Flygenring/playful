@@ -4,18 +4,18 @@ import ModalBase from '@/component/modal/ModalBase.vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
 import Select from '@/component/control/Select.vue'
 import Toggle from '@/component/control/Toggle.vue'
-import {useLocale} from '@/composable/useLocale.ts'
-import {useParentalSession} from '@/composable/useParentalSession.ts'
+import {useLocale} from '@/composable/useLocale'
+import {useParentalSession} from '@/composable/useParentalSession'
 import {
 	BACKDROP_THEME_OPTIONS,
 	COOLDOWN_DURATION_OPTIONS_MINUTES,
 	SESSION_LIMIT_OPTIONS_MINUTES,
 	SUPPORTED_LOCALES,
-} from '@/constant/defaultSettings.ts'
-import {toTitleCase} from '@/engine/textFormat.ts'
-import {resetAllGameScores} from '@/game/registry.ts'
-import type {BackdropThemePreference} from '@/type/graphics.ts'
-import type {SupportedLocale} from '@/type/locale.ts'
+} from '@/constant/defaultSettings'
+import {toTitleCase} from '@/engine/textFormat'
+import {resetAllGameScores} from '@/game/registry'
+import type {BackdropThemePreference} from '@/type/graphics'
+import type {SupportedLocale} from '@/type/locale'
 
 const emit = defineEmits<{
 	closed: []

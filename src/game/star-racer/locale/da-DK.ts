@@ -29,6 +29,10 @@ export const STAR_RACER_DANISH: StarRacerLocale = {
 			title: 'Stjernekonfetti',
 			description: 'Skyd farverig konfetti ud, når du samler stjerner og klarer en bane',
 		},
+		obstacles: {
+			title: 'Forhindringer på banen',
+			description: 'Tilføj kegler, halmballer og små bakker, man kan skubbe eller hoppe over',
+		},
 	},
 	play: {
 		levelBadge: 'Bane {level}',

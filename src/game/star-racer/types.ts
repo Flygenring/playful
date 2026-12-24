@@ -6,6 +6,42 @@ export type PedalAction = 'reverse' | 'forward' | 'hop'
 
 export type RacerVehicleType = 'car' | 'tractor'
 
+export type ObstacleSize = 'small' | 'big'
+
+export type TrackObstacleKind = 'traffic-cone' | 'tyre-mound' | 'hay-bale' | 'haystack'
+
+export interface TrackObstacle {
+	readonly id: number
+	readonly kind: TrackObstacleKind
+	readonly size: ObstacleSize
+	readonly widthPixels: number
+	readonly heightPixels: number
+	worldX: number
+	worldY: number
+	offsetY: number
+	velocityX: number
+	velocityY: number
+	rotationRadians: number
+	angularVelocity: number
+	tiltRadians: number
+	bumpAssistCooldown: number
+}
+
+export interface ObstacleThemeDefinition {
+	readonly small: {
+		readonly kind: TrackObstacleKind
+		readonly component: Component
+		readonly widthPixels: number
+		readonly heightPixels: number
+	}
+	readonly big: {
+		readonly kind: TrackObstacleKind
+		readonly component: Component
+		readonly widthPixels: number
+		readonly heightPixels: number
+	}
+}
+
 export interface StarCollectible {
 	readonly id: number
 	readonly worldX: number
@@ -60,6 +96,7 @@ export interface StarRacerPreferences {
 	showHopControl: boolean
 	gentleSpeed: boolean
 	showConfetti: boolean
+	showObstacles: boolean
 }
 
 export interface StarRacerPalette {
@@ -84,5 +121,12 @@ export interface StarRacerPalette {
 	pedalFill: string
 	pedalHighlight: string
 	pedalBorder: string
+	coneFill: string
+	coneStripe: string
+	tyreFill: string
+	tyreHighlight: string
+	hayFill: string
+	hayHighlight: string
+	hayBinding: string
 	badgeOverlay: string
 }

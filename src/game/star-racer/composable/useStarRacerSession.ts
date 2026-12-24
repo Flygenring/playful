@@ -11,12 +11,18 @@ import {
 	CAR_SCREEN_ANCHOR_RATIO,
 	INITIAL_LEVEL,
 	LEVEL_CELEBRATION_DURATION_SECONDS,
+	OBSTACLE_DESPAWN_BEHIND_PIXELS,
 	STAR_DESPAWN_BEHIND_PIXELS,
 	STAR_SPAWN_AHEAD_PIXELS,
 	STORAGE_KEY_STAR_RACER_HIGH_SCORE,
 	TRACK_VIEWBOX_WIDTH,
 } from '../constant/physics'
 import {stepExhaustSmokeEffects} from '../engine/effects'
+import {
+	createClusterObstacle,
+	resolveObstacleClearedStarY,
+	stepTrackObstacles,
+} from '../engine/obstacle'
 import {
 	buildVisibleTerrainPath,
 	computeLevelStarQuota,
@@ -28,7 +34,13 @@ import {
 } from '../engine/track'
 import {launchVehicleHop, stepVehiclePhysics} from '../engine/vehicle'
 import {STAR_RACER_GAME_ID} from '../locale'
-import type {ExhaustSmokePuff, RacerCarState, StarCollectible, StarRacerPhase} from '../types'
+import type {
+	ExhaustSmokePuff,
+	RacerCarState,
+	StarCollectible,
+	StarRacerPhase,
+	TrackObstacle,
+} from '../types'
 import {useStarRacerSettings} from './useStarRacerSettings'
 
 export function resetStarRacerScores(): void {
@@ -73,6 +85,7 @@ export function useStarRacerSession(
 
 	let harmonics: ReadonlyArray<TrackHarmonic> = createTrackHarmonics(BASE_TRACK_SEED + INITIAL_LEVEL)
 	let nextStarId = 1
+	let nextObstacleId = 1
 	let nextClusterIndex = 0
 	let nextClusterWorldX = 480
 	let nextSmokePuffId = 1
@@ -93,6 +106,7 @@ export function useStarRacerSession(
 	})
 
 	const stars = ref<Array<StarCollectible>>(new Array<StarCollectible>())
+	const obstacles = ref<Array<TrackObstacle>>(new Array<TrackObstacle>())
 	const smokePuffs = ref<Array<ExhaustSmokePuff>>(new Array<ExhaustSmokePuff>())
 
 	const levelStarQuota = computed(() => computeLevelStarQuota(level.value))
@@ -105,6 +119,15 @@ export function useStarRacerSession(
 			setGameplayActive(currentPhase === 'playing')
 		},
 		{immediate: true},
+	)
+
+	watch(
+		() => [preferences.vehicle, preferences.showObstacles],
+		() => {
+			if(phase.value === 'playing') {
+				configureStageTrack(level.value, car.worldX)
+			}
+		},
 	)
 
 	onUnmounted(() => {
@@ -129,22 +152,53 @@ export function useStarRacerSession(
 
 	function populateAheadStars(): void {
 		while(nextClusterWorldX < car.worldX + STAR_SPAWN_AHEAD_PIXELS) {
+			const clusterIndex = nextClusterIndex++
+			let shouldElevateStars = false
+
+			if(preferences.showObstacles) {
+				const obstacleResult = createClusterObstacle(
+					harmonics,
+					nextClusterWorldX,
+					clusterIndex,
+					preferences.vehicle,
+					nextObstacleId,
+				)
+				nextObstacleId = obstacleResult.nextId
+				shouldElevateStars = obstacleResult.shouldElevateStars
+				if(obstacleResult.obstacle) {
+					obstacles.value.push(obstacleResult.obstacle)
+				}
+			}
+
 			const spawned = createStarCluster(
 				harmonics,
 				nextClusterWorldX,
-				nextClusterIndex++,
+				clusterIndex,
 				nextStarId,
+				shouldElevateStars,
 			)
-			stars.value.push(...spawned.stars)
+			const clearedStars = spawned.stars.map((star) => ({
+				...star,
+				worldY: resolveObstacleClearedStarY(obstacles.value, star.worldX, star.worldY),
+			}))
+			stars.value.push(...clearedStars)
 			nextClusterWorldX = spawned.nextWorldX
 			nextStarId = spawned.nextId
 		}
 
-		const minimumRetainedX = car.worldX - STAR_DESPAWN_BEHIND_PIXELS
+		const minimumRetainedStarX = car.worldX - STAR_DESPAWN_BEHIND_PIXELS
 		for(let index = stars.value.length - 1; index >= 0; index -= 1) {
 			const item = stars.value.at(index)
-			if(!item || item.collected || item.worldX < minimumRetainedX) {
+			if(!item || item.collected || item.worldX < minimumRetainedStarX) {
 				stars.value.splice(index, 1)
+			}
+		}
+
+		const minimumRetainedObstacleX = car.worldX - OBSTACLE_DESPAWN_BEHIND_PIXELS
+		for(let index = obstacles.value.length - 1; index >= 0; index -= 1) {
+			const obstacle = obstacles.value.at(index)
+			if(!obstacle || obstacle.worldX < minimumRetainedObstacleX) {
+				obstacles.value.splice(index, 1)
 			}
 		}
 	}
@@ -152,6 +206,7 @@ export function useStarRacerSession(
 	function configureStageTrack(targetLevel: number, startWorldX: number): void {
 		harmonics = createTrackHarmonics(BASE_TRACK_SEED + targetLevel)
 		stars.value = new Array<StarCollectible>()
+		obstacles.value = new Array<TrackObstacle>()
 		smokePuffs.value = new Array<ExhaustSmokePuff>()
 		smokeSpawnTimer = 0
 		nextClusterIndex = 0
@@ -184,6 +239,22 @@ export function useStarRacerSession(
 				playSynthesizedTone('gentle-bounce')
 			},
 		})
+
+		if(preferences.showObstacles) {
+			stepTrackObstacles({
+				obstacles: obstacles.value,
+				car,
+				harmonics,
+				gentleSpeed: preferences.gentleSpeed,
+				deltaSeconds,
+				onObstaclePushed: () => {
+					playRisingPop(1)
+				},
+				onMoundBumped: () => {
+					playSynthesizedTone('gentle-bounce')
+				},
+			})
+		}
 
 		const smokeResult = stepExhaustSmokeEffects({
 			smokePuffs: smokePuffs.value,
@@ -329,6 +400,7 @@ export function useStarRacerSession(
 		isForwardHeld,
 		car,
 		stars,
+		obstacles,
 		smokePuffs,
 		cameraWorldX,
 		terrainPath,

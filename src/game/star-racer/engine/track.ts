@@ -116,8 +116,9 @@ export function createStarCluster(
 	clusterStartWorldX: number,
 	clusterIndex: number,
 	nextStarId: number,
+	forceBonusArc = false,
 ): {stars: Array<StarCollectible>; nextWorldX: number; nextId: number} {
-	const isBonusArc = clusterIndex % 2 === 1
+	const isBonusArc = forceBonusArc || clusterIndex % 2 === 1
 	const stars = new Array<StarCollectible>()
 	let currentId = nextStarId
 

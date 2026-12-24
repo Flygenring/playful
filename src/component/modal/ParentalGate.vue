@@ -2,9 +2,9 @@
 import {ref} from 'vue'
 import ModalBase from '@/component/modal/ModalBase.vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
-import {useLocale} from '@/composable/useLocale.ts'
-import {PARENTAL_CHALLENGE_MAXIMUM_OPERAND, PARENTAL_CHALLENGE_MINIMUM_OPERAND} from '@/constant/interface.ts'
-import type {ParentalChallenge} from '@/type/parental.ts'
+import {useLocale} from '@/composable/useLocale'
+import {PARENTAL_CHALLENGE_MAXIMUM_OPERAND, PARENTAL_CHALLENGE_MINIMUM_OPERAND} from '@/constant/interface'
+import type {ParentalChallenge} from '@/type/parental'
 
 const emit = defineEmits<{
 	unlocked: []

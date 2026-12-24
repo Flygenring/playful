@@ -1,9 +1,9 @@
 import {mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {useParentalSession} from '@/composable/useParentalSession.ts'
+import {useParentalSession} from '@/composable/useParentalSession'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
-import {SECONDS_PER_MINUTE} from '@/constant/time.ts'
-import {submitSolvedParentalChallenge} from '@/test/parentalChallengeHelper.ts'
+import {SECONDS_PER_MINUTE} from '@/constant/time'
+import {submitSolvedParentalChallenge} from '@/test/parentalChallengeHelper'
 import Cooldown from './Cooldown.vue'
 
 describe('Cooldown', () => {

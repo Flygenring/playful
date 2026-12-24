@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {computed} from 'vue'
-import {STAR_RACER_PALETTE} from '../constant/palette'
-import {CAR_SCALE} from '../constant/physics'
-import type {RacerCarState} from '../types'
+import {STAR_RACER_PALETTE} from '../../constant/palette'
+import {CAR_SCALE} from '../../constant/physics'
+import type {RacerCarState} from '../../types'
 
 const REAR_WHEEL_TOOTH_COUNT = 12
 const FRONT_WHEEL_TOOTH_COUNT = 8

@@ -11,10 +11,11 @@ import type {GameStageProps} from '@/type/game'
 import type {BackdropPalette} from '@/type/graphics'
 import PedalArrow from './component/PedalArrow.vue'
 import StarItem from './component/StarItem.vue'
-import StarRacerOptionsModal from './component/StarRacerOptionsModal.vue'
-import VehiclePickerModal from './component/VehiclePickerModal.vue'
+import ModalStarRacerOptions from './component/ModalStarRacerOptions.vue'
+import ModalVehiclePicker from './component/ModalVehiclePicker.vue'
 import {useStarRacerSession} from './composable/useStarRacerSession'
 import {useStarRacerSettings} from './composable/useStarRacerSettings'
+import {resolveObstacleComponent} from './constant/obstacles'
 import {STAR_RACER_PALETTE} from './constant/palette'
 import {
 	CAR_PORTRAIT_SCREEN_ANCHOR_RATIO,
@@ -294,6 +295,15 @@ onUnmounted(() => {
 					stroke-linejoin="round"
 				/>
 
+				<!-- Vehicle-Themed Track Obstacles -->
+				<component
+					:is="resolveObstacleComponent(obstacle.kind)"
+					v-for="obstacle in session.obstacles.value"
+					:key="`obstacle-${obstacle.id}`"
+					:obstacle="obstacle"
+					:camera-world-x="session.cameraWorldX.value"
+				/>
+
 				<!-- Floating Collectible Stars -->
 				<StarItem
 					v-for="star in session.stars.value"
@@ -327,12 +337,12 @@ onUnmounted(() => {
 			<ConfettiCanvas ref="confettiCanvasReference"/>
 
 			<Teleport to="body">
-				<VehiclePickerModal
+				<ModalVehiclePicker
 					v-if="isVehiclePickerOpen"
 					@closed="isVehiclePickerOpen = false"
 				/>
 
-				<StarRacerOptionsModal
+				<ModalStarRacerOptions
 					v-if="isOptionsModalOpen"
 					@closed="isOptionsModalOpen = false"
 				/>

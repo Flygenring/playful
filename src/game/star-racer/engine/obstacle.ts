@@ -1,6 +1,7 @@
 import {
 	GENTLE_SPEED_SCALE,
 	GRAVITY_PIXELS_PER_SECOND_SQ,
+	OBSTACLE_BIG_INTERVAL,
 	OBSTACLE_BIG_BUMP_ASSIST_COOLDOWN_SECONDS,
 	OBSTACLE_BIG_BUMP_ASSIST_IMPULSE,
 	OBSTACLE_MAX_GROUND_SLOPE_RADIANS,
@@ -66,25 +67,27 @@ export function evaluateBigObstacleSlopeAngle(
 }
 
 /**
- * Spawns either a small pushable obstacle or a big jumpable bell mound aligned with a star cluster,
+ * * Spawns either a small pushable obstacle or a big jumpable bell mound at `anchorWorldX`,
  * checking terrain slope so big mounds never spawn on overly steep hill crests.
  */
 export function createClusterObstacle(
 	harmonics: ReadonlyArray<TrackHarmonic>,
-	clusterStartWorldX: number,
-	clusterIndex: number,
+	anchorWorldX: number,
+	obstacleIndex: number,
 	vehicleType: VehicleType,
 	nextObstacleId: number,
 ): ObstacleClusterSpawnResult {
-	const clusterCenterWorldX =
-		clusterStartWorldX + ((STAR_TRAIL_COUNT - 1) * STAR_TRAIL_STEP_PIXELS) * 0.5
-	const slopeAngle = evaluateTerrainSlopeAngle(harmonics, clusterCenterWorldX)
-	const isSlopeGentleEnoughForBig = Math.abs(slopeAngle) <= OBSTACLE_MAX_GROUND_SLOPE_RADIANS
-	const prefersBig = clusterIndex % 2 === 1
+	const prefersBig = obstacleIndex > 0 && obstacleIndex % OBSTACLE_BIG_INTERVAL === 1
+	const provisionalArcCenterX = anchorWorldX + ((STAR_TRAIL_COUNT - 1) * STAR_TRAIL_STEP_PIXELS) * 0.5
+	const provisionalSlope = evaluateTerrainSlopeAngle(harmonics, provisionalArcCenterX)
+	const isSlopeGentleEnoughForBig = Math.abs(provisionalSlope) <= OBSTACLE_MAX_GROUND_SLOPE_RADIANS
 	const size: ObstacleSize = prefersBig && isSlopeGentleEnoughForBig ? 'big' : 'small'
 
+	const obstacleWorldX = size === 'big' ? provisionalArcCenterX : anchorWorldX
+	const slopeAngle = evaluateTerrainSlopeAngle(harmonics, obstacleWorldX)
+
 	const definition = VEHICLE_OBSTACLE_THEMES[vehicleType][size]
-	const groundY = evaluateTerrainHeight(harmonics, clusterCenterWorldX)
+	const groundY = evaluateTerrainHeight(harmonics, obstacleWorldX)
 
 	return {
 		obstacle: {
@@ -93,7 +96,7 @@ export function createClusterObstacle(
 			size,
 			widthPixels: definition.widthPixels,
 			heightPixels: definition.heightPixels,
-			worldX: clusterCenterWorldX,
+			worldX: obstacleWorldX,
 			worldY: groundY,
 			offsetY: 0,
 			velocityX: 0,

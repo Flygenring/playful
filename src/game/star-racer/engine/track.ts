@@ -1,9 +1,11 @@
 import {createSeededRandom} from '@/engine/seededRandom'
 import {
+	STAR_ARC_CLUSTER_INTERVAL,
 	STAR_ARC_EXTRA_HEIGHT_PIXELS,
 	STAR_CLUSTER_SPACING_PIXELS,
 	STAR_COLLECTIBLE_RADIUS_PIXELS,
 	STAR_GROUND_CLEARANCE_PIXELS,
+	STAR_SINGLE_COUNT,
 	STAR_TRAIL_COUNT,
 	STAR_TRAIL_STEP_PIXELS,
 	STARS_PER_LEVEL_MULTIPLIER,
@@ -110,8 +112,7 @@ export function buildVisibleTerrainPath(
 }
 
 /**
- * Spawns the next cluster of collectible stars (either a ground-hugging trail
- * or an elevated jump arc) starting at `clusterStartWorldX`.
+ * Spawns either a single ground star or an occasional 3-star jump arc (always elevated over big obstacles, and periodically on open hills).
  */
 export function createStarCluster(
 	harmonics: ReadonlyArray<TrackHarmonic>,
@@ -120,14 +121,15 @@ export function createStarCluster(
 	nextStarId: number,
 	forceBonusArc = false,
 ): {stars: Array<StarCollectible>; nextWorldX: number; nextId: number} {
-	const isBonusArc = forceBonusArc || clusterIndex % 2 === 1
+	const isBonusArc = forceBonusArc || (clusterIndex > 0 && clusterIndex % STAR_ARC_CLUSTER_INTERVAL === 0)
+	const starCount = isBonusArc ? STAR_TRAIL_COUNT : STAR_SINGLE_COUNT
 	const stars = new Array<StarCollectible>()
 	let currentId = nextStarId
 
-	for(let step = 0; step < STAR_TRAIL_COUNT; step += 1) {
+	for(let step = 0; step < starCount; step += 1) {
 		const worldX = clusterStartWorldX + step * STAR_TRAIL_STEP_PIXELS
 		const groundY = evaluateTerrainHeight(harmonics, worldX)
-		const arcRatio = Math.sin(((step + 0.5) / STAR_TRAIL_COUNT) * Math.PI)
+		const arcRatio = Math.sin(((step + 0.5) / starCount) * Math.PI)
 		const extraLift = isBonusArc ? arcRatio * STAR_ARC_EXTRA_HEIGHT_PIXELS : 0
 
 		stars.push({
@@ -143,7 +145,7 @@ export function createStarCluster(
 
 	const nextWorldX =
 		clusterStartWorldX +
-		STAR_TRAIL_COUNT * STAR_TRAIL_STEP_PIXELS +
+		starCount * STAR_TRAIL_STEP_PIXELS +
 		STAR_CLUSTER_SPACING_PIXELS
 
 	return {

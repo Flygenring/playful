@@ -1,6 +1,8 @@
 import {describe, expect, it} from 'vitest'
 import {
+	STAR_ARC_CLUSTER_INTERVAL,
 	STAR_GROUND_CLEARANCE_PIXELS,
+	STAR_SINGLE_COUNT,
 	STAR_TRAIL_COUNT,
 	STARS_PER_LEVEL_MULTIPLIER,
 	TRACK_BASE_GROUND_Y,
@@ -40,18 +42,19 @@ describe('Star Racer track engine', () => {
 		expect(pathData.endsWith(' Z')).toBe(true)
 	})
 
-	it('alternates ground-hugging star trails and elevated jump arcs', () => {
+	it('spawns single ground stars by default and elevated 3-star jump arcs periodically or when forced', () => {
 		const harmonics = Array.of({amplitude: 0, frequency: 0.01, phase: 0})
 
 		const groundCluster = createStarCluster(harmonics, 500, 0, 1)
-		expect(groundCluster.stars).toHaveLength(STAR_TRAIL_COUNT)
-		expect(groundCluster.nextId).toBe(1 + STAR_TRAIL_COUNT)
+		expect(groundCluster.stars).toHaveLength(STAR_SINGLE_COUNT)
+		expect(groundCluster.nextId).toBe(1 + STAR_SINGLE_COUNT)
 		for(const star of groundCluster.stars) {
 			expect(star.isBonusArc).toBe(false)
 			expect(star.worldY).toBeCloseTo(TRACK_BASE_GROUND_Y - STAR_GROUND_CLEARANCE_PIXELS, 5)
 		}
 
-		const arcCluster = createStarCluster(harmonics, 900, 1, groundCluster.nextId)
+		const arcCluster = createStarCluster(harmonics, 900, STAR_ARC_CLUSTER_INTERVAL, groundCluster.nextId,)
+		expect(arcCluster.stars).toHaveLength(STAR_TRAIL_COUNT)
 		expect(arcCluster.stars.every((star) => star.isBonusArc)).toBe(true)
 		const middleArcStar = arcCluster.stars.at(1)!
 		expect(middleArcStar.worldY).toBeLessThan(TRACK_BASE_GROUND_Y - STAR_GROUND_CLEARANCE_PIXELS)

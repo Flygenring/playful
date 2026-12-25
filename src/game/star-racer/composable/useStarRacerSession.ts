@@ -11,9 +11,14 @@ import {
 	CAR_SCREEN_ANCHOR_RATIO,
 	INITIAL_LEVEL,
 	LEVEL_CELEBRATION_DURATION_SECONDS,
+	OBSTACLE_BIG_ARC_INTERVAL,
 	OBSTACLE_DESPAWN_BEHIND_PIXELS,
+	OBSTACLE_SPAWN_SPACING_PIXELS,
+	STAR_CLUSTER_SPACING_PIXELS,
 	STAR_DESPAWN_BEHIND_PIXELS,
 	STAR_SPAWN_AHEAD_PIXELS,
+	STAR_TRAIL_COUNT,
+	STAR_TRAIL_STEP_PIXELS,
 	STORAGE_KEY_STAR_RACER_HIGH_SCORE,
 	TRACK_VIEWBOX_HEIGHT,
 	TRACK_VIEWBOX_WIDTH,
@@ -89,6 +94,9 @@ export function useStarRacerSession(
 	let harmonics: ReadonlyArray<TrackHarmonic> = createTrackHarmonics(BASE_TRACK_SEED + INITIAL_LEVEL)
 	let nextStarId = 1
 	let nextObstacleId = 1
+	let nextObstacleIndex = 0
+	let nextObstacleWorldX = 640
+	let spawnedBigObstacleCount = 0
 	let nextClusterIndex = 0
 	let nextClusterWorldX = 480
 	let nextSmokePuffId = 1
@@ -161,23 +169,56 @@ export function useStarRacerSession(
 	}
 
 	function populateAheadStars(): void {
-		while(nextClusterWorldX < vehicle.worldX + STAR_SPAWN_AHEAD_PIXELS) {
-			const clusterIndex = nextClusterIndex++
-			let shouldElevateStars = false
-
-			if(preferences.showObstacles) {
+		if(preferences.showObstacles) {
+			while(nextObstacleWorldX < vehicle.worldX + STAR_SPAWN_AHEAD_PIXELS) {
+				const obstacleIndex = nextObstacleIndex++
 				const obstacleResult = createClusterObstacle(
 					harmonics,
-					nextClusterWorldX,
-					clusterIndex,
+					nextObstacleWorldX,
+					obstacleIndex,
 					preferences.vehicle,
 					nextObstacleId,
 				)
 				nextObstacleId = obstacleResult.nextId
-				shouldElevateStars = obstacleResult.shouldElevateStars
 				if(obstacleResult.obstacle) {
 					obstacles.value.push(obstacleResult.obstacle)
+					if(obstacleResult.shouldElevateStars) {
+						spawnedBigObstacleCount += 1
+						const shouldSpawnArcOverMound =
+							spawnedBigObstacleCount % OBSTACLE_BIG_ARC_INTERVAL === 1
+						if(shouldSpawnArcOverMound) {
+							const arcSpan = (STAR_TRAIL_COUNT - 1) * STAR_TRAIL_STEP_PIXELS
+							const arcStartX = obstacleResult.obstacle.worldX - arcSpan * 0.5
+							const arcSpawned = createStarCluster(
+								harmonics,
+								arcStartX,
+								obstacleIndex,
+								nextStarId,
+								true,
+							)
+							const clearedArcStars = arcSpawned.stars.map((star) => ({
+								...star,
+								worldY: resolveObstacleClearedStarY(obstacles.value, star.worldX, star.worldY),
+							}))
+							stars.value.push(...clearedArcStars)
+							nextStarId = arcSpawned.nextId
+						}
+					}
 				}
+				nextObstacleWorldX += OBSTACLE_SPAWN_SPACING_PIXELS
+			}
+		}
+
+		while(nextClusterWorldX < vehicle.worldX + STAR_SPAWN_AHEAD_PIXELS) {
+			const clusterIndex = nextClusterIndex++
+			const overlapsBigObstacleArc = obstacles.value.some(
+				(obstacle) =>
+					obstacle.size === 'big' &&
+					Math.abs(obstacle.worldX - nextClusterWorldX) < STAR_CLUSTER_SPACING_PIXELS * 0.85,
+			)
+			if(overlapsBigObstacleArc) {
+				nextClusterWorldX += STAR_CLUSTER_SPACING_PIXELS
+				continue
 			}
 
 			const spawned = createStarCluster(
@@ -185,7 +226,6 @@ export function useStarRacerSession(
 				nextClusterWorldX,
 				clusterIndex,
 				nextStarId,
-				shouldElevateStars,
 			)
 			const clearedStars = spawned.stars.map((star) => ({
 				...star,
@@ -219,6 +259,9 @@ export function useStarRacerSession(
 		obstacles.value = new Array<TrackObstacle>()
 		smokePuffs.value = new Array<ExhaustSmokePuff>()
 		smokeSpawnTimer = 0
+		nextObstacleIndex = 0
+		nextObstacleWorldX = startWorldX + 640
+		spawnedBigObstacleCount = 0
 		nextClusterIndex = 0
 		nextClusterWorldX = startWorldX + 420
 

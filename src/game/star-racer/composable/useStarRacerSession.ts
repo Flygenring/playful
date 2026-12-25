@@ -53,11 +53,6 @@ export function resetStarRacerScores(): void {
 	removeStoredKey(STORAGE_KEY_STAR_RACER_HIGH_SCORE)
 }
 
-export interface StarRacerSessionCallbacks {
-	onStarCollected: (worldX: number, worldY: number) => void
-	onStageCelebration: () => void
-}
-
 interface StarRacerResumeSnapshot {
 	readonly level: number
 	readonly starsInLevel: number
@@ -68,7 +63,6 @@ interface StarRacerResumeSnapshot {
 const BASE_TRACK_SEED = 507
 
 export function useStarRacerSession(
-	callbacks: StarRacerSessionCallbacks,
 	screenAnchorRatio: Ref<number> = ref(CAR_SCREEN_ANCHOR_RATIO),
 	trackViewBoxWidth: Ref<number> = ref(TRACK_VIEWBOX_WIDTH),
 	trackViewBoxHeight: Ref<number> = ref(TRACK_VIEWBOX_HEIGHT),
@@ -337,14 +331,12 @@ export function useStarRacerSession(
 				score.value += 1
 				recordScore(score.value)
 				playRisingPop(starsInLevel.value)
-				callbacks.onStarCollected(star.worldX, star.worldY)
 
 				if(starsInLevel.value >= levelStarQuota.value) {
 					clearPedalInputs()
 					playSynthesizedTone('celebrate')
 					phase.value = 'level-complete'
 					levelCompleteTimer = 0
-					callbacks.onStageCelebration()
 					return
 				}
 			}

@@ -40,11 +40,5 @@ const {preferences, resetPreferences} = useStarRacerSettings()
 			:title="copy.settings.gentleSpeed.title"
 			:description="copy.settings.gentleSpeed.description"
 		/>
-
-		<Toggle
-			v-model="preferences.showConfetti"
-			:title="copy.settings.confetti.title"
-			:description="copy.settings.confetti.description"
-		/>
 	</GameOptions>
 </template>

@@ -23,7 +23,6 @@ export const CAR_WHEEL_RADIUS_PIXELS = 34
 export const CAR_COLLISION_CENTER_OFFSET_Y = 74
 export const CAR_COLLISION_RADIUS_PIXELS = 96
 export const STAR_COLLECTIBLE_RADIUS_PIXELS = 30
-export const STAR_COLLECTION_CONFETTI_COUNT = 6
 
 export const FORWARD_MAX_SPEED_PIXELS_PER_SECOND = 460
 export const REVERSE_MAX_SPEED_PIXELS_PER_SECOND = -240
@@ -77,6 +76,5 @@ export const DEFAULT_STAR_RACER_PREFERENCES: StarRacerPreferences = {
 	vehicle: 'car',
 	showHopControl: true,
 	gentleSpeed: false,
-	showConfetti: true,
 	showObstacles: true,
 }

@@ -19,7 +19,6 @@ function sanitizeStarRacerPreferences(
 			parsed.showHopControl ?? DEFAULT_STAR_RACER_PREFERENCES.showHopControl,
 		),
 		gentleSpeed: Boolean(parsed.gentleSpeed ?? DEFAULT_STAR_RACER_PREFERENCES.gentleSpeed),
-		showConfetti: Boolean(parsed.showConfetti ?? DEFAULT_STAR_RACER_PREFERENCES.showConfetti),
 		showObstacles: Boolean(parsed.showObstacles ?? DEFAULT_STAR_RACER_PREFERENCES.showObstacles),
 	}
 }

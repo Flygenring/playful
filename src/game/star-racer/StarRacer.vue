@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
-import ConfettiCanvas from '@/component/ConfettiCanvas.vue'
 import GameHud from '@/component/GameHud.vue'
 import GameStartScreen from '@/component/GameStartScreen.vue'
 import LevelComplete from '@/component/overlay/LevelComplete.vue'
@@ -20,7 +19,6 @@ import {STAR_RACER_PALETTE} from './constant/palette'
 import {
 	CAR_PORTRAIT_SCREEN_ANCHOR_RATIO,
 	CAR_SCREEN_ANCHOR_RATIO,
-	STAR_COLLECTION_CONFETTI_COUNT,
 	TRACK_MAXIMUM_ASPECT_RATIO,
 	TRACK_MINIMUM_ASPECT_RATIO,
 	TRACK_REFERENCE_ASPECT_RATIO,
@@ -37,7 +35,6 @@ const {preferences} = useStarRacerSettings()
 
 const isOptionsModalOpen = ref(false)
 const isVehiclePickerOpen = ref(false)
-const confettiCanvasReference = ref<InstanceType<typeof ConfettiCanvas> | null>(null)
 const reversePointerIds = ref<Set<number>>(new Set())
 const forwardPointerIds = ref<Set<number>>(new Set())
 const hopPointerIds = ref<Set<number>>(new Set())
@@ -76,25 +73,6 @@ const isHopPressed = computed(
 )
 
 const session = useStarRacerSession(
-	{
-		onStarCollected(worldX, worldY) {
-			if(!preferences.showConfetti || typeof window === 'undefined') {
-				return
-			}
-			const screenRatioX = (worldX - session.cameraWorldX.value) / trackViewBoxWidth.value
-			const screenRatioY = (worldY - trackViewBoxOriginY.value) / trackViewBoxHeight.value
-			confettiCanvasReference.value?.burstAt(
-				screenRatioX * window.innerWidth,
-				screenRatioY * window.innerHeight,
-				STAR_COLLECTION_CONFETTI_COUNT,
-			)
-		},
-		onStageCelebration() {
-			if(preferences.showConfetti) {
-				confettiCanvasReference.value?.celebrateSides()
-			}
-		},
-	},
 	screenAnchorRatio,
 	trackViewBoxWidth,
 	trackViewBoxHeight,
@@ -365,8 +343,6 @@ onUnmounted(() => {
 				<!-- Selected Cartoon Vehicle -->
 				<component :is="activeVehicle.component" :vehicle="session.vehicle" :screen-x="carScreenX"/>
 			</svg>
-
-			<ConfettiCanvas ref="confettiCanvasReference"/>
 
 			<Teleport to="body">
 				<ModalVehiclePicker

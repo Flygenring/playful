@@ -22,7 +22,6 @@ export interface StarRacerLocale extends GameLocaleEntry {
 		resetDefaults: string
 		hopControl: StarRacerSettingCopy
 		gentleSpeed: StarRacerSettingCopy
-		confetti: StarRacerSettingCopy
 		obstacles: StarRacerSettingCopy
 	}
 	play: {

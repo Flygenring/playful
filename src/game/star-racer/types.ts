@@ -107,7 +107,6 @@ export interface StarRacerPreferences {
 	vehicle: VehicleType
 	showHopControl: boolean
 	gentleSpeed: boolean
-	showConfetti: boolean
 	showObstacles: boolean
 }
 

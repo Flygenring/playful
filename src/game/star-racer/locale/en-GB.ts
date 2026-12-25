@@ -25,10 +25,6 @@ export const STAR_RACER_ENGLISH_BRITISH: StarRacerLocale = {
 			title: 'Gentle Cruise Speed',
 			description: 'Slower driving speed and softer jumps for younger drivers',
 		},
-		confetti: {
-			title: 'Starburst Confetti',
-			description: 'Burst colourful confetti when collecting stars and finishing stages',
-		},
 		obstacles: {
 			title: 'Track Obstacles',
 			description: 'Add pushable cones, hay bales, and jumpable mounds along the hills',

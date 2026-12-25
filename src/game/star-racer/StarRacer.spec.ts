@@ -23,9 +23,8 @@ describe('StarRacer Mini-Game', () => {
 
 		useGameResume().clearGameSnapshot()
 
-		const {preferences, resetPreferences} = useStarRacerSettings()
+		const {resetPreferences} = useStarRacerSettings()
 		resetPreferences()
-		preferences.showConfetti = false
 	})
 
 	afterEach(() => {

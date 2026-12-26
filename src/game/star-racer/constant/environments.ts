@@ -43,6 +43,29 @@ export const VEHICLE_WORLD_THEMES: Record<VehicleType, VehicleWorldTheme> = {
 		hudAccentBorder: STAR_RACER_PALETTE.hillBorder,
 		hudAccentText: STAR_RACER_PALETTE.hillBorder,
 	},
+	'monster-truck': {
+		sceneryVariant: 'race-circuit',
+		backdropPalette: {
+			skyTop: '#0284c7',
+			skyBottom: '#fde68a',
+			distantHill: '#d97706',
+			midgroundHill: '#b45309',
+			foregroundHill: '#92400e',
+			cloudFill: '#ffffff',
+			accentStar: STAR_RACER_PALETTE.starFill,
+			treeTrunk: '#0f172a',
+			treeCanopy: '#7c3aed',
+			cowBody: '#facc15',
+			cowSpot: '#1e293b',
+			cowMuzzle: '#f97316',
+		},
+		trackFill: '#b45309',
+		trackBorder: '#451a03',
+		trackKerbBase: null,
+		trackKerbStripe: null,
+		hudAccentBorder: '#7c3aed',
+		hudAccentText: '#5b21b6',
+	},
 }
 
 export function resolveVehicleWorldTheme(vehicleType: VehicleType): VehicleWorldTheme {

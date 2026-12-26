@@ -1,5 +1,6 @@
 import RaceCar from '../component/vehicle/RaceCar.vue'
 import Tractor from '../component/vehicle/Tractor.vue'
+import MonsterTruck from '../component/vehicle/MonsterTruck.vue'
 import type {VehicleState, VehicleType, VehicleDefinition} from '../types'
 import {CAR_WHEEL_RADIUS_PIXELS} from './physics'
 
@@ -32,6 +33,22 @@ export const STAR_RACER_VEHICLES: ReadonlyArray<VehicleDefinition> = Array.of<Ve
 			launchTorqueRate: 7.5,
 			steepSlopeRadians: 0.16,
 			restoreStiffness: 11,
+			maximumPitchRadians: Math.PI * 0.88,
+			tippedBackRestRadians: 2.45,
+		},
+	},
+	{
+		id: 'monster-truck',
+		component: MonsterTruck,
+		previewViewBox: '-165 -235 330 250',
+		maxSpeedMultiplier: 1.25,
+		accelerationMultiplier: 1.25,
+		wheelRadiusPixels: 52,
+		wheelie: {
+			torqueRate: 7,
+			launchTorqueRate: 7.5,
+			steepSlopeRadians: 0.15,
+			restoreStiffness: 10.5,
 			maximumPitchRadians: Math.PI * 0.88,
 			tippedBackRestRadians: 2.45,
 		},

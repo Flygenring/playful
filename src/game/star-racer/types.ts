@@ -5,11 +5,14 @@ export type StarRacerPhase = 'start' | 'playing' | 'level-complete'
 
 export type PedalAction = 'reverse' | 'forward' | 'hop'
 
-export type VehicleType = 'car' | 'tractor'
+export type VehicleType = 'car' | 'tractor' | 'monster-truck'
 
 export type ObstacleSize = 'small' | 'big'
 
-export type TrackObstacleKind = 'traffic-cone' | 'tyre-mound' | 'hay-bale' | 'haystack'
+export type TrackObstacleKind =
+	'traffic-cone' | 'tyre-mound'
+	| 'hay-bale' | 'haystack'
+	| 'oil-drum' | 'dirt-ramp'
 
 export interface TrackObstacle {
 	readonly id: number
@@ -138,6 +141,9 @@ export interface StarRacerPalette {
 	tractorCanopy: string
 	tractorExhaust: string
 	tractorSmoke: string
+	monsterBody: string
+	monsterAccent: string
+	monsterSuspension: string
 	starFill: string
 	starHighlight: string
 	starBorder: string
@@ -151,5 +157,10 @@ export interface StarRacerPalette {
 	hayFill: string
 	hayHighlight: string
 	hayBinding: string
+	drumFill: string
+	drumStripe: string
+	dirtRampFill: string
+	dirtRampHighlight: string
+	dirtRampPlank: string
 	badgeOverlay: string
 }

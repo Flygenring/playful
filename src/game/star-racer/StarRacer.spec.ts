@@ -125,7 +125,7 @@ describe('StarRacer Mini-Game', () => {
 
 		await wrapper.get('button.vehicle-trigger').trigger('click')
 		const vehicleCards = wrapper.findAll('button.vehicle-card')
-		expect(vehicleCards).toHaveLength(2)
+		expect(vehicleCards).toHaveLength(3)
 
 		await vehicleCards.at(1)!.trigger('click')
 

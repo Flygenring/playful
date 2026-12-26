@@ -3,6 +3,8 @@ import HayBale from '../component/obstacle/HayBale.vue'
 import Haystack from '../component/obstacle/Haystack.vue'
 import TrafficCone from '../component/obstacle/TrafficCone.vue'
 import TyreMound from '../component/obstacle/TyreMound.vue'
+import OilDrum from '../component/obstacle/OilDrum.vue'
+import DirtRamp from '../component/obstacle/DirtRamp.vue'
 import type {ObstacleThemeDefinition, VehicleType, TrackObstacleKind} from '../types'
 import {
 	OBSTACLE_BIG_HEIGHT_PIXELS,
@@ -40,6 +42,20 @@ export const VEHICLE_OBSTACLE_THEMES: Record<VehicleType, ObstacleThemeDefinitio
 			heightPixels: OBSTACLE_BIG_HEIGHT_PIXELS,
 		},
 	},
+	'monster-truck': {
+		small: {
+			kind: 'oil-drum',
+			component: OilDrum,
+			widthPixels: OBSTACLE_SMALL_WIDTH_PIXELS,
+			heightPixels: OBSTACLE_SMALL_HEIGHT_PIXELS,
+		},
+		big: {
+			kind: 'dirt-ramp',
+			component: DirtRamp,
+			widthPixels: OBSTACLE_BIG_WIDTH_PIXELS,
+			heightPixels: OBSTACLE_BIG_HEIGHT_PIXELS,
+		},
+	},
 }
 
 const OBSTACLE_COMPONENTS_BY_KIND: Record<TrackObstacleKind, Component> = {
@@ -47,6 +63,8 @@ const OBSTACLE_COMPONENTS_BY_KIND: Record<TrackObstacleKind, Component> = {
 	'tyre-mound': TyreMound,
 	'hay-bale': HayBale,
 	haystack: Haystack,
+	'oil-drum': OilDrum,
+	'dirt-ramp': DirtRamp,
 }
 
 export function resolveObstacleComponent(kind: TrackObstacleKind): Component {

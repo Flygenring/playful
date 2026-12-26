@@ -10,6 +10,7 @@ export const STAR_RACER_DANISH: StarRacerLocale = {
 		names: {
 			car: 'Hurtig bil',
 			tractor: 'Bakketraktor',
+			'monster-truck': 'Monstertruck',
 		},
 	},
 	settings: {

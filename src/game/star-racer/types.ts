@@ -69,6 +69,7 @@ export interface VehicleState {
 	worldY: number
 	velocityX: number
 	velocityY: number
+	launchSurgeTimer: number
 	wheelRotationRadians: number
 	tiltRadians: number
 	wheeliePitchRadians: number
@@ -79,8 +80,10 @@ export interface VehicleState {
 
 export interface VehicleWheeliePhysics {
 	readonly torqueRate: number
+	readonly launchTorqueRate: number
 	readonly steepSlopeRadians: number
 	readonly restoreStiffness: number
+	readonly maximumPitchRadians: number
 	readonly tippedBackRestRadians: number
 }
 

@@ -89,16 +89,27 @@ describe('Star Racer vehicle physics', () => {
 		expect(onLanded).toHaveBeenCalledTimes(1)
 	})
 
-	it('pitches the tractor upward into a wheelie when climbing a steep uphill slope', () => {
+	it('pitches vehicles into wheelies on launch/uphill with stronger lift for larger wheels', () => {
 		// Steep uphill slope around worldX = 0 (negative derivative in screen Y)
 		const steepUphillHarmonics = Array.of({amplitude: 160, frequency: -0.004, phase: 0})
-		const car = createVehiclePreviewState()
-		car.worldY = TRACK_BASE_GROUND_Y
+		const smallWheelCar = createVehiclePreviewState()
+		smallWheelCar.worldY = TRACK_BASE_GROUND_Y
+		const largeWheelTractor = createVehiclePreviewState()
+		largeWheelTractor.worldY = TRACK_BASE_GROUND_Y
 
 		for(let step = 0; step < 8; step += 1) {
 			stepVehiclePhysics({
-				vehicle: car,
+				vehicle: smallWheelCar,
 				harmonics: steepUphillHarmonics,
+				vehicleType: 'car',
+				gentleSpeed: false,
+				isForwardHeld: true,
+				isReverseHeld: false,
+				deltaSeconds: 0.05,
+				onLanded: vi.fn(),
+			})
+			stepVehiclePhysics({
+				vehicle: largeWheelTractor, harmonics: steepUphillHarmonics,
 				vehicleType: 'tractor',
 				gentleSpeed: false,
 				isForwardHeld: true,
@@ -108,6 +119,7 @@ describe('Star Racer vehicle physics', () => {
 			})
 		}
 
-		expect(car.wheeliePitchRadians).toBeGreaterThan(0)
+		expect(smallWheelCar.wheeliePitchRadians).toBeGreaterThan(0)
+		expect(largeWheelTractor.wheeliePitchRadians).toBeGreaterThan(smallWheelCar.wheeliePitchRadians,)
 	})
 })

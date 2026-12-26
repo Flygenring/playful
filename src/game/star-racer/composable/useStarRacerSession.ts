@@ -103,6 +103,7 @@ export function useStarRacerSession(
 		worldY: evaluateTerrainHeight(harmonics, 0),
 		velocityX: 0,
 		velocityY: 0,
+		launchSurgeTimer: 0,
 		wheelRotationRadians: 0,
 		tiltRadians: 0,
 		wheeliePitchRadians: 0,
@@ -272,7 +273,8 @@ export function useStarRacerSession(
 		vehicle.worldY = evaluateTerrainHeight(harmonics, startWorldX)
 		vehicle.velocityX = 0
 		vehicle.velocityY = 0
-		vehicle.wheelRotationRadians = 0
+		vehicle.launchSurgeTimer = 0,
+			vehicle.wheelRotationRadians = 0
 		vehicle.tiltRadians = evaluateTerrainSlopeAngle(harmonics, startWorldX)
 		vehicle.wheeliePitchRadians = 0
 		vehicle.wheeliePitchVelocity = 0

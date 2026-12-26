@@ -1,5 +1,6 @@
 import {
 	ACCELERATION_PIXELS_PER_SECOND_SQ,
+	CAR_WHEEL_RADIUS_PIXELS,
 	COAST_DECELERATION_PIXELS_PER_SECOND_SQ,
 	CREST_LAUNCH_THRESHOLD_PIXELS_PER_SECOND,
 	FORWARD_MAX_SPEED_PIXELS_PER_SECOND,
@@ -20,14 +21,18 @@ export interface VehicleStepParameters {
 	readonly vehicleType: VehicleType
 	readonly gentleSpeed: boolean
 	readonly isForwardHeld: boolean
+	readonly isNewForwardPress: boolean
 	readonly isReverseHeld: boolean
 	readonly deltaSeconds: number
 	readonly onLanded: () => void
 }
 
+const LAUNCH_SURGE_DURATION_SECONDS = 0.36
+const LAUNCH_SURGE_ACCELERATION_MULTIPLIER = 1.65
+
 /**
- * Advances vehicle horizontal velocity, hill-following, crest launches, wheelie pitch,
- * and airborne gravity for one simulation frame.
+ * Advances vehicle horizontal velocity, launch surges on fresh forward presses,
+ * hill-following, crest launches, wheelie pitch, and airborne gravity for one simulation frame.
  */
 export function stepVehiclePhysics(parameters: VehicleStepParameters): void {
 	const {
@@ -36,6 +41,7 @@ export function stepVehiclePhysics(parameters: VehicleStepParameters): void {
 		vehicleType,
 		gentleSpeed,
 		isForwardHeld,
+		isNewForwardPress,
 		isReverseHeld,
 		deltaSeconds,
 		onLanded,
@@ -46,25 +52,39 @@ export function stepVehiclePhysics(parameters: VehicleStepParameters): void {
 	const maxForwardSpeed =
 		FORWARD_MAX_SPEED_PIXELS_PER_SECOND * speedScale * vehicleConfig.maxSpeedMultiplier
 	const previousGroundY = vehicle.worldY
+	const previousVelocityX = vehicle.velocityX
 	const maxReverseSpeed = REVERSE_MAX_SPEED_PIXELS_PER_SECOND * speedScale
-	const acceleration =
+	const baseAcceleration =
 		ACCELERATION_PIXELS_PER_SECOND_SQ * speedScale * vehicleConfig.accelerationMultiplier
 	const deceleration = COAST_DECELERATION_PIXELS_PER_SECOND_SQ * speedScale
 
 	const slopeAngle = evaluateTerrainSlopeAngle(harmonics, vehicle.worldX)
 	const slopePull = Math.sin(slopeAngle) * SLOPE_GRAVITY_INFLUENCE * speedScale
 
+	if(isNewForwardPress && isForwardHeld && !isReverseHeld) {
+		vehicle.launchSurgeTimer = LAUNCH_SURGE_DURATION_SECONDS
+	} else if(!isForwardHeld || isReverseHeld) {
+		vehicle.launchSurgeTimer = 0
+	} else if(vehicle.launchSurgeTimer > 0) {
+		vehicle.launchSurgeTimer = Math.max(0, vehicle.launchSurgeTimer - deltaSeconds)
+	}
+
+	const surgeRatio = vehicle.launchSurgeTimer / LAUNCH_SURGE_DURATION_SECONDS
+	const surgeBonusMultiplier = 1 + (LAUNCH_SURGE_ACCELERATION_MULTIPLIER - 1) * surgeRatio
+	const activeAcceleration = baseAcceleration * surgeBonusMultiplier
+
 	if(isForwardHeld && !isReverseHeld) {
+		const effectiveMaxSpeed = maxForwardSpeed * (1 + 0.14 * surgeRatio)
 		vehicle.velocityX = Math.min(
-			maxForwardSpeed,
-			vehicle.velocityX + (acceleration + slopePull) * deltaSeconds,
+			effectiveMaxSpeed,
+			vehicle.velocityX + (activeAcceleration + slopePull) * deltaSeconds,
 		)
 		if(vehicle.velocityX < UPHILL_MINIMUM_ASSIST_SPEED * speedScale) {
 			vehicle.velocityX = UPHILL_MINIMUM_ASSIST_SPEED * speedScale
 		}
-		vehicle.isBoosting = vehicle.velocityX > maxForwardSpeed * 0.72
+		vehicle.isBoosting = vehicle.velocityX > maxForwardSpeed * 0.72 || surgeRatio > 0.35
 	} else if(isReverseHeld && !isForwardHeld) {
-		vehicle.velocityX = Math.max(maxReverseSpeed, vehicle.velocityX - acceleration * deltaSeconds)
+		vehicle.velocityX = Math.max(maxReverseSpeed, vehicle.velocityX - baseAcceleration * deltaSeconds)
 		vehicle.isBoosting = false
 	} else {
 		vehicle.isBoosting = false
@@ -75,6 +95,9 @@ export function stepVehiclePhysics(parameters: VehicleStepParameters): void {
 			vehicle.velocityX += dragDirection * deceleration * deltaSeconds
 		}
 	}
+
+	const realizedForwardAcceleration =
+		deltaSeconds > 0 ? Math.max(0, (vehicle.velocityX - previousVelocityX) / deltaSeconds) : 0
 
 	vehicle.worldX = Math.max(0, vehicle.worldX + vehicle.velocityX * deltaSeconds)
 	vehicle.wheelRotationRadians += (vehicle.velocityX * deltaSeconds) / vehicleConfig.wheelRadiusPixels
@@ -87,22 +110,37 @@ export function stepVehiclePhysics(parameters: VehicleStepParameters): void {
 		vehicle.wheeliePitchRadians = 0
 		vehicle.wheeliePitchVelocity = 0
 	} else {
-		const isHardUphillDrive =
-			vehicle.isGrounded &&
-			isForwardHeld &&
-			!isReverseHeld &&
-			slopeAngle < -wheeliePhysics.steepSlopeRadians &&
-			vehicle.velocityX < maxForwardSpeed * 0.92
+		// Larger drive wheels exert greater rotational leverage during acceleration and hill climbs
+		const wheelRadiusLeverage = vehicleConfig.wheelRadiusPixels / CAR_WHEEL_RADIUS_PIXELS
+		const uphillFactor = slopeAngle < 0 ? 1 + Math.min(1.6, -slopeAngle * 4) : 1
+		const isDrivingForwardOnGround = vehicle.isGrounded && isForwardHeld && !isReverseHeld
+		const isSurgeActive = isDrivingForwardOnGround && surgeRatio > 0
+		const isSteepUphillDrive =
+			isDrivingForwardOnGround && slopeAngle < -wheeliePhysics.steepSlopeRadians
 
-		if(isHardUphillDrive) {
-			const steepnessFactor = Math.min(
-				2.2,
-				(-slopeAngle - wheeliePhysics.steepSlopeRadians) * 4.5,
+		if(isSurgeActive || isSteepUphillDrive) {
+			const accelerationRatio = Math.min(
+				1.8,
+				realizedForwardAcceleration / Math.max(1, baseAcceleration),
 			)
-			vehicle.wheeliePitchVelocity += wheeliePhysics.torqueRate * steepnessFactor * deltaSeconds
+			const surgeTorque = isSurgeActive
+				? wheeliePhysics.launchTorqueRate * surgeRatio * Math.max(0.45, accelerationRatio) * uphillFactor
+				: 0
+			const uphillTorque = isSteepUphillDrive
+				? wheeliePhysics.torqueRate *
+				Math.min(2.5, 0.8 + (-slopeAngle - wheeliePhysics.steepSlopeRadians) * 5)
+				: 0
+			vehicle.wheeliePitchVelocity +=
+				(surgeTorque + uphillTorque) * wheelRadiusLeverage * deltaSeconds
 		} else if(vehicle.wheeliePitchRadians > Math.PI * 0.52) {
 			vehicle.wheeliePitchVelocity +=
 				(wheeliePhysics.tippedBackRestRadians - vehicle.wheeliePitchRadians) * 10 * deltaSeconds
+		} else if(!vehicle.isGrounded) {
+			// Hold launch pitch while rising and gradually level out near/past the jump apex
+			const apexProgress = Math.min(1, Math.max(0, (vehicle.velocityY + 220) / 520))
+			const airborneRestoreRate = wheeliePhysics.restoreStiffness * 0.35 * apexProgress
+			vehicle.wheeliePitchVelocity -=
+				vehicle.wheeliePitchRadians * airborneRestoreRate * deltaSeconds
 		} else {
 			vehicle.wheeliePitchVelocity -=
 				vehicle.wheeliePitchRadians * wheeliePhysics.restoreStiffness * deltaSeconds
@@ -110,7 +148,10 @@ export function stepVehiclePhysics(parameters: VehicleStepParameters): void {
 		vehicle.wheeliePitchVelocity *= Math.max(0, 1 - deltaSeconds * 5.5)
 		vehicle.wheeliePitchRadians = Math.max(
 			0,
-			Math.min(Math.PI * 0.92, vehicle.wheeliePitchRadians + vehicle.wheeliePitchVelocity * deltaSeconds),
+			Math.min(
+				wheeliePhysics.maximumPitchRadians,
+				vehicle.wheeliePitchRadians + vehicle.wheeliePitchVelocity * deltaSeconds,
+			),
 		)
 	}
 
@@ -128,7 +169,17 @@ export function stepVehiclePhysics(parameters: VehicleStepParameters): void {
 	} else {
 		vehicle.velocityY += GRAVITY_PIXELS_PER_SECOND_SQ * speedScale * deltaSeconds
 		vehicle.worldY += vehicle.velocityY * deltaSeconds
-		vehicle.tiltRadians += (nextSlopeAngle * 0.45 - vehicle.tiltRadians) * Math.min(1, deltaSeconds * 8)
+
+		// Preserve take-off tilt while rising, flatten toward 0 near the apex, and match landing slope on descent
+		if(vehicle.velocityY < -140) {
+			vehicle.tiltRadians *= Math.max(0, 1 - deltaSeconds * 0.6)
+		} else if(vehicle.velocityY <= 140) {
+			vehicle.tiltRadians += (0 - vehicle.tiltRadians) * Math.min(1, deltaSeconds * 3.8)
+		} else {
+			const descentRatio = Math.min(1, (vehicle.velocityY - 140) / 420)
+			const targetLandingTilt = nextSlopeAngle * 0.65 * descentRatio
+			vehicle.tiltRadians += (targetLandingTilt - vehicle.tiltRadians) * Math.min(1, deltaSeconds * 5)
+		}
 
 		if(vehicle.worldY >= groundY) {
 			vehicle.worldY = groundY
@@ -155,7 +206,6 @@ export function launchVehicleHop(
 	const terrainVelocityY = Math.min(0, vehicle.velocityX * Math.tan(slopeAngle))
 	vehicle.isGrounded = false
 	vehicle.velocityY = terrainVelocityY + HOP_IMPULSE_PIXELS_PER_SECOND * speedScale
-	vehicle.wheeliePitchRadians = 0
-	vehicle.wheeliePitchVelocity = 0
+	vehicle.wheeliePitchVelocity = Math.min(vehicle.wheeliePitchVelocity, 0.8)
 	return true
 }

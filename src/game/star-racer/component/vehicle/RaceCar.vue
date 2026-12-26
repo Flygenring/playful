@@ -10,7 +10,8 @@ const props = defineProps<{
 }>()
 
 const transformAttribute = computed(() => {
-	const degrees = (props.vehicle.tiltRadians * 180) / Math.PI
+	const totalRadians = props.vehicle.tiltRadians - props.vehicle.wheeliePitchRadians
+	const degrees = (totalRadians * 180) / Math.PI
 	return `translate(${props.screenX.toFixed(1)}, ${props.vehicle.worldY.toFixed(1)}) rotate(${degrees.toFixed(2)}) scale(${CAR_SCALE})`
 })
 

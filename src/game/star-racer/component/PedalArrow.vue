@@ -74,8 +74,8 @@ const arrowRotation = computed(() => {
 
 <style scoped>
 .pedal-arrow {
-	width: clamp(5rem, 12vw, 6.75rem);
-	height: clamp(5rem, 12vw, 6.75rem);
+	width: clamp(6rem, 14.5vw, 8.25rem);
+	height: clamp(6rem, 14.5vw, 8.25rem);
 	padding: 0;
 	border: none;
 	background: transparent;

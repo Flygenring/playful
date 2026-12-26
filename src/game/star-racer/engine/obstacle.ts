@@ -1,11 +1,12 @@
 import {
 	GENTLE_SPEED_SCALE,
 	GRAVITY_PIXELS_PER_SECOND_SQ,
-	OBSTACLE_BIG_INTERVAL,
 	OBSTACLE_BIG_BUMP_ASSIST_COOLDOWN_SECONDS,
 	OBSTACLE_BIG_BUMP_ASSIST_IMPULSE,
+	OBSTACLE_BIG_INTERVAL,
 	OBSTACLE_MAX_GROUND_SLOPE_RADIANS,
 	OBSTACLE_SMALL_DRAG_DECELERATION,
+	OBSTACLE_SMALL_MAX_HITS,
 	OBSTACLE_SMALL_PUSH_TRANSFER,
 	OBSTACLE_SMALL_VEHICLE_DAMPING,
 	OBSTACLE_VEHICLE_HALF_SPAN_PIXELS,
@@ -14,7 +15,7 @@ import {
 	STAR_TRAIL_STEP_PIXELS,
 } from '../constant/physics'
 import {VEHICLE_OBSTACLE_THEMES} from '../constant/obstacles'
-import type {ObstacleSize, VehicleState, VehicleType, TrackObstacle} from '../types'
+import type {ObstacleSize, TrackObstacle, VehicleState, VehicleType} from '../types'
 import {evaluateTerrainHeight, evaluateTerrainSlopeAngle, type TrackHarmonic} from './track'
 
 export interface ObstacleClusterSpawnResult {
@@ -32,6 +33,9 @@ export interface ObstacleSimulationParameters {
 	readonly onObstaclePushed: () => void
 	readonly onMoundBumped: () => void
 }
+
+const SMALL_HIT_DEBOUNCE_SECONDS = 0.24
+const SMALL_FADE_RATE_PER_SECOND = 2.6
 
 /**
  * Evaluates the bell-curve surface height of a big obstacle (`haystack` or `tyre-mound`)
@@ -67,7 +71,7 @@ export function evaluateBigObstacleSlopeAngle(
 }
 
 /**
- * * Spawns either a small pushable obstacle or a big jumpable bell mound at `anchorWorldX`,
+ * Spawns either a small pushable obstacle or a big jumpable bell mound at `anchorWorldX`,
  * checking terrain slope so big mounds never spawn on overly steep hill crests.
  */
 export function createClusterObstacle(
@@ -105,9 +109,30 @@ export function createClusterObstacle(
 			angularVelocity: 0,
 			tiltRadians: slopeAngle,
 			bumpAssistCooldown: 0,
+			hitCount: 0,
+			opacity: 1,
 		},
 		nextId: nextObstacleId + 1,
 		shouldElevateStars: size === 'big',
+	}
+}
+
+function clampSmallObstacleAgainstBigMounds(
+	obstacle: TrackObstacle,
+	bigObstacles: ReadonlyArray<TrackObstacle>,
+): void {
+	const smallHalfWidth = obstacle.widthPixels * 0.5
+	for(const mound of bigObstacles) {
+		const combinedHalfWidth = mound.widthPixels * 0.5 + smallHalfWidth + 4
+		const deltaX = obstacle.worldX - mound.worldX
+		if(Math.abs(deltaX) < combinedHalfWidth) {
+			const side = deltaX <= 0 ? -1 : 1
+			obstacle.worldX = Math.max(0, mound.worldX + side * combinedHalfWidth)
+			if(Math.sign(obstacle.velocityX) === -side) {
+				obstacle.velocityX = side * Math.abs(obstacle.velocityX) * 0.35
+				obstacle.angularVelocity = -obstacle.angularVelocity * 0.5
+			}
+		}
 	}
 }
 
@@ -115,14 +140,25 @@ function stepSmallObstacleInteraction(
 	obstacle: TrackObstacle,
 	vehicle: VehicleState,
 	harmonics: ReadonlyArray<TrackHarmonic>,
+	bigObstacles: ReadonlyArray<TrackObstacle>,
 	deltaSeconds: number,
 	onObstaclePushed: () => void,
 ): void {
+	if(obstacle.bumpAssistCooldown > 0) {
+		obstacle.bumpAssistCooldown = Math.max(0, obstacle.bumpAssistCooldown - deltaSeconds)
+	}
+
+	const isDisintegrating = obstacle.hitCount >= OBSTACLE_SMALL_MAX_HITS
+	if(isDisintegrating) {
+		obstacle.opacity = Math.max(0, obstacle.opacity - SMALL_FADE_RATE_PER_SECOND * deltaSeconds)
+	}
+
 	const halfCombinedSpan = OBSTACLE_VEHICLE_HALF_SPAN_PIXELS + obstacle.widthPixels * 0.5
 	const horizontalDelta = obstacle.worldX - vehicle.worldX
 	const verticalClearance = obstacle.worldY + obstacle.offsetY - vehicle.worldY
 
 	if(
+		!isDisintegrating &&
 		Math.abs(horizontalDelta) < halfCombinedSpan &&
 		verticalClearance < obstacle.heightPixels * 0.85
 	) {
@@ -130,14 +166,22 @@ function stepSmallObstacleInteraction(
 		const overlap = halfCombinedSpan - Math.abs(horizontalDelta)
 		obstacle.worldX = Math.max(0, obstacle.worldX + pushDirection * overlap)
 
-		const impactSpeed = Math.max(Math.abs(vehicle.velocityX), 150)
+		const impactSpeed = Math.max(Math.abs(vehicle.velocityX), 180)
 		const transferredVelocity = pushDirection * impactSpeed * OBSTACLE_SMALL_PUSH_TRANSFER
-		if(Math.abs(transferredVelocity) > Math.abs(obstacle.velocityX)) {
+		if(
+			obstacle.bumpAssistCooldown === 0 ||
+			Math.abs(transferredVelocity) > Math.abs(obstacle.velocityX)
+		) {
 			obstacle.velocityX = transferredVelocity
-			obstacle.velocityY = -Math.min(280, 145 + impactSpeed * 0.22)
-			obstacle.angularVelocity = pushDirection * Math.min(8.5, impactSpeed / 55)
+			obstacle.velocityY = -Math.min(460, 265 + impactSpeed * 0.36)
+			obstacle.angularVelocity = pushDirection * Math.min(10.5, impactSpeed / 45)
 			vehicle.velocityX *= OBSTACLE_SMALL_VEHICLE_DAMPING
-			onObstaclePushed()
+
+			if(obstacle.bumpAssistCooldown === 0) {
+				obstacle.hitCount += 1
+				obstacle.bumpAssistCooldown = SMALL_HIT_DEBOUNCE_SECONDS
+				onObstaclePushed()
+			}
 		}
 	}
 
@@ -150,9 +194,11 @@ function stepSmallObstacleInteraction(
 			obstacle.angularVelocity = 0
 		} else {
 			obstacle.velocityX -= Math.sign(obstacle.velocityX) * drag
-			obstacle.angularVelocity *= Math.max(0, 1 - deltaSeconds * 4)
+			obstacle.angularVelocity *= Math.max(0, 1 - deltaSeconds * 4.5)
 		}
 	}
+
+	clampSmallObstacleAgainstBigMounds(obstacle, bigObstacles)
 
 	// Keep rolling/tumbled obstacles riding on top of the ground without dipping beneath the surface
 	if(obstacle.offsetY < 0 || obstacle.velocityY !== 0) {
@@ -160,8 +206,8 @@ function stepSmallObstacleInteraction(
 		obstacle.offsetY += obstacle.velocityY * deltaSeconds
 		if(obstacle.offsetY >= 0) {
 			obstacle.offsetY = 0
-			if(obstacle.velocityY > 130) {
-				obstacle.velocityY = -obstacle.velocityY * 0.36
+			if(obstacle.velocityY > 140) {
+				obstacle.velocityY = -obstacle.velocityY * 0.32
 			} else {
 				obstacle.velocityY = 0
 			}
@@ -227,8 +273,8 @@ function stepBigObstacleInteraction(
 }
 
 /**
- * Advances all active track obstacles, handling pushable cones/bales and
- * traversable haystacks/tyre mounds.
+• Advances all active track obstacles, handling pushable cones/bales (with hit disintegration
+• and mound collision bounds) and traversable haystacks/tyre mounds.
  */
 export function stepTrackObstacles(parameters: ObstacleSimulationParameters): void {
 	const {
@@ -240,18 +286,30 @@ export function stepTrackObstacles(parameters: ObstacleSimulationParameters): vo
 		onObstaclePushed,
 		onMoundBumped,
 	} = parameters
-
+	const bigObstacles = obstacles.filter((item) => item.size === 'big')
 	for(const obstacle of obstacles) {
 		if(obstacle.size === 'small') {
-			stepSmallObstacleInteraction(obstacle, vehicle, harmonics, deltaSeconds, onObstaclePushed)
+			stepSmallObstacleInteraction(
+				obstacle,
+				vehicle,
+				harmonics,
+				bigObstacles,
+				deltaSeconds,
+				onObstaclePushed,
+			)
 		} else {
 			stepBigObstacleInteraction(obstacle, vehicle, gentleSpeed, deltaSeconds, onMoundBumped)
 		}
 	}
+	for(let index = obstacles.length - 1; index >= 0; index -= 1) {
+		const obstacle = obstacles.at(index)
+		if(obstacle && obstacle.opacity <= 0) {
+			obstacles.splice(index, 1)
+		}
+	}
 }
-
 /**
- * Computes the minimum safe Y coordinate for a star above any overlapping big obstacle.
+• Computes the minimum safe Y coordinate for a star above any overlapping big obstacle.
  */
 export function resolveObstacleClearedStarY(
 	obstacles: ReadonlyArray<TrackObstacle>,

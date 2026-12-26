@@ -59,6 +59,25 @@ describe('Star Racer obstacle engine', () => {
 		expect(bale.velocityX).toBeGreaterThan(0)
 		expect(bale.offsetY).toBeLessThan(0)
 		expect(bale.rotationRadians).toBeGreaterThan(0)
+		expect(bale.hitCount).toBe(1)
+
+		// Small obstacles cannot roll past a big obstacle ahead
+		const moundResult = createClusterObstacle(FLAT_HARMONICS, bale.worldX + 200, 1, 'tractor', 2)
+		const mound = moundResult.obstacle!
+		bale.worldX = mound.worldX - mound.widthPixels * 0.5 - bale.widthPixels * 0.5 - 8
+		bale.velocityX = 400
+
+		stepTrackObstacles({
+			obstacles: Array.of(bale, mound),
+			vehicle: car,
+			harmonics: FLAT_HARMONICS,
+			gentleSpeed: false,
+			deltaSeconds: 0.05,
+			onObstaclePushed: vi.fn(),
+			onMoundBumped: vi.fn(),
+		})
+
+		expect(bale.worldX).toBeLessThanOrEqual(mound.worldX - mound.widthPixels * 0.5)
 	})
 
 	it('allows riding down a big mound after landing on top while blocking direct ground climbs', () => {

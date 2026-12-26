@@ -13,6 +13,7 @@ import {
 	LEVEL_CELEBRATION_DURATION_SECONDS,
 	OBSTACLE_BIG_ARC_INTERVAL,
 	OBSTACLE_DESPAWN_BEHIND_PIXELS,
+	OBSTACLE_SMALL_MAX_ACTIVE,
 	OBSTACLE_SPAWN_SPACING_PIXELS,
 	STAR_CLUSTER_SPACING_PIXELS,
 	STAR_DESPAWN_BEHIND_PIXELS,
@@ -175,7 +176,15 @@ export function useStarRacerSession(
 				)
 				nextObstacleId = obstacleResult.nextId
 				if(obstacleResult.obstacle) {
-					obstacles.value.push(obstacleResult.obstacle)
+					const activeSmallCount = obstacles.value.filter(
+						(item) => item.size === 'small',
+					).length
+					if(
+						obstacleResult.obstacle.size === 'big' ||
+						activeSmallCount < OBSTACLE_SMALL_MAX_ACTIVE
+					) {
+						obstacles.value.push(obstacleResult.obstacle)
+					}
 					if(obstacleResult.shouldElevateStars) {
 						spawnedBigObstacleCount += 1
 						const shouldSpawnArcOverMound =

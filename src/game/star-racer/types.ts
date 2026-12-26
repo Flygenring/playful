@@ -26,6 +26,8 @@ export interface TrackObstacle {
 	angularVelocity: number
 	tiltRadians: number
 	bumpAssistCooldown: number
+	hitCount: number
+	opacity: number
 }
 
 export interface ObstacleThemeDefinition {

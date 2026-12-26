@@ -312,6 +312,7 @@ onUnmounted(() => {
 					:key="`obstacle-${obstacle.id}`"
 					:obstacle="obstacle"
 					:camera-world-x="session.cameraWorldX.value"
+					:opacity="obstacle.opacity.toFixed(2)"
 				/>
 
 				<!-- Floating Collectible Stars -->

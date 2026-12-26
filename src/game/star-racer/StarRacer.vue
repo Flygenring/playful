@@ -10,6 +10,7 @@ import type {GameStageProps} from '@/type/game'
 import ModalStarRacerOptions from './component/ModalStarRacerOptions.vue'
 import ModalVehiclePicker from './component/ModalVehiclePicker.vue'
 import PedalArrow from './component/PedalArrow.vue'
+import SpringFlipTrigger from './component/SpringFlipTrigger.vue'
 import StarItem from './component/StarItem.vue'
 import {useStarRacerSession} from './composable/useStarRacerSession'
 import {useStarRacerSettings} from './composable/useStarRacerSettings'
@@ -38,6 +39,7 @@ const isVehiclePickerOpen = ref(false)
 const reversePointerIds = ref<Set<number>>(new Set())
 const forwardPointerIds = ref<Set<number>>(new Set())
 const hopPointerIds = ref<Set<number>>(new Set())
+const isSpringPressed = ref(false)
 const pressedArrowKeys = ref<Set<string>>(new Set())
 const stageReference = ref<HTMLElement | null>(null)
 const viewportAspectRatio = ref(TRACK_REFERENCE_ASPECT_RATIO)
@@ -143,6 +145,14 @@ function endHopPress(event: PointerEvent): void {
 	hopPointerIds.value.delete(event.pointerId)
 }
 
+function activateSpringFlip(): void {
+	isSpringPressed.value = true
+	session.triggerRightingFlip()
+	window.setTimeout(() => {
+		isSpringPressed.value = false
+	}, 140)
+}
+
 function beginArrowKeyPress(event: KeyboardEvent): void {
 	if(
 		session.phase.value !== 'playing' ||
@@ -150,6 +160,13 @@ function beginArrowKeyPress(event: KeyboardEvent): void {
 		isVehiclePickerOpen.value ||
 		isGamePaused.value
 	) {
+		return
+	}
+	if((event.code === 'Space' || event.key === ' ') && session.isUpsideDown.value) {
+		event.preventDefault()
+		if(!event.repeat) {
+			activateSpringFlip()
+		}
 		return
 	}
 	if(event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'ArrowUp') {
@@ -384,6 +401,14 @@ onUnmounted(() => {
 					/>
 				</div>
 
+				<div v-if="session.isUpsideDown.value" class="pedal-cluster is-center">
+					<SpringFlipTrigger
+						:aria-label="copy.play.flipRightAria"
+						:is-pressed="isSpringPressed"
+						@activate="activateSpringFlip"
+					/>
+				</div>
+
 				<div class="pedal-cluster is-right">
 					<PedalArrow
 						action="reverse"
@@ -488,6 +513,11 @@ onUnmounted(() => {
 
 .pedal-cluster.is-left {
 	left: max(1.25rem, env(safe-area-inset-left, 1.25rem));
+}
+
+.pedal-cluster.is-center {
+	left: 50%;
+	transform: translateX(-50%);
 }
 
 .pedal-cluster.is-right {

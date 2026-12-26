@@ -29,6 +29,13 @@ export interface VehicleStepParameters {
 
 const LAUNCH_SURGE_DURATION_SECONDS = 0.36
 const LAUNCH_SURGE_ACCELERATION_MULTIPLIER = 1.65
+const UPSIDE_DOWN_PITCH_THRESHOLD_RADIANS = Math.PI * 0.55
+const RIGHTING_FLIP_IMPULSE_SCALE = 1.28
+const FULL_TURN_RADIANS = Math.PI * 2
+
+export function isVehicleUpsideDown(vehicle: VehicleState): boolean {
+	return vehicle.isGrounded && !vehicle.isRightingFlip && vehicle.wheeliePitchRadians > UPSIDE_DOWN_PITCH_THRESHOLD_RADIANS
+}
 
 /**
  * Advances vehicle horizontal velocity, launch surges on fresh forward presses,
@@ -109,6 +116,21 @@ export function stepVehiclePhysics(parameters: VehicleStepParameters): void {
 	if(!wheeliePhysics) {
 		vehicle.wheeliePitchRadians = 0
 		vehicle.wheeliePitchVelocity = 0
+		vehicle.isRightingFlip = false
+		vehicle.rightingFlipAngularSpeed = 0
+		vehicle.rightingFlipRemainingRadians = 0
+	} else if(vehicle.isRightingFlip) {
+		// Spin anti-clockwise through 1 or 2 complete 360-degree flips and land upright at 0
+		vehicle.wheeliePitchVelocity = 0
+		const stepRadians = Math.min(
+			vehicle.rightingFlipRemainingRadians,
+			vehicle.rightingFlipAngularSpeed * deltaSeconds,
+		)
+		vehicle.rightingFlipRemainingRadians -= stepRadians
+		vehicle.wheeliePitchRadians =
+			vehicle.rightingFlipRemainingRadians > 0
+				? (vehicle.wheeliePitchRadians + stepRadians) % FULL_TURN_RADIANS
+				: 0
 	} else {
 		// Larger drive wheels exert greater rotational leverage during acceleration and hill climbs
 		const wheelRadiusLeverage = vehicleConfig.wheelRadiusPixels / CAR_WHEEL_RADIUS_PIXELS
@@ -185,9 +207,51 @@ export function stepVehiclePhysics(parameters: VehicleStepParameters): void {
 			vehicle.worldY = groundY
 			vehicle.velocityY = 0
 			vehicle.isGrounded = true
+			if(vehicle.isRightingFlip) {
+				vehicle.isRightingFlip = false
+				vehicle.wheeliePitchRadians = 0
+				vehicle.wheeliePitchVelocity = 0
+				vehicle.rightingFlipAngularSpeed = 0
+				vehicle.rightingFlipRemainingRadians = 0
+			}
 			onLanded()
 		}
 	}
+}
+
+/**
+ * Launches an upside-down grounded vehicle into the air with a whimsical self-righting spin
+ * so it lands upright on its wheels.
+ */
+export function launchRightingFlip(
+	vehicle: VehicleState,
+	harmonics: ReadonlyArray<TrackHarmonic>,
+	gentleSpeed: boolean,
+): boolean {
+	if(!isVehicleUpsideDown(vehicle)) {
+		return false
+	}
+	const speedScale = gentleSpeed ? GENTLE_SPEED_SCALE : 1
+	const slopeAngle = evaluateTerrainSlopeAngle(harmonics, vehicle.worldX)
+	const terrainVelocityY = Math.min(0, vehicle.velocityX * Math.tan(slopeAngle))
+	const upwardImpulse =
+		HOP_IMPULSE_PIXELS_PER_SECOND * RIGHTING_FLIP_IMPULSE_SCALE * speedScale
+	const extraFlipCount = Math.random() >= 0.5 ? 2 : 1
+	const totalAntiClockwiseRotation =
+		(FULL_TURN_RADIANS - (vehicle.wheeliePitchRadians % FULL_TURN_RADIANS)) +
+		extraFlipCount * FULL_TURN_RADIANS
+	const estimatedAirtimeSeconds = Math.max(
+		0.55,
+		(2 * Math.abs(upwardImpulse)) / (GRAVITY_PIXELS_PER_SECOND_SQ * speedScale) * 0.94,
+	)
+	vehicle.isGrounded = false
+	vehicle.isRightingFlip = true
+	vehicle.velocityY = terrainVelocityY + upwardImpulse
+	vehicle.wheeliePitchVelocity = 0
+	vehicle.rightingFlipRemainingRadians = totalAntiClockwiseRotation
+	vehicle.rightingFlipAngularSpeed = totalAntiClockwiseRotation / estimatedAirtimeSeconds
+
+	return true
 }
 
 /**

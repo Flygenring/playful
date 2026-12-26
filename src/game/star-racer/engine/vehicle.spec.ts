@@ -1,7 +1,7 @@
 import {describe, expect, it, vi} from 'vitest'
 import {TRACK_BASE_GROUND_Y} from '../constant/physics'
 import {createVehiclePreviewState} from '../constant/vehicles'
-import {launchVehicleHop, stepVehiclePhysics} from './vehicle'
+import {isVehicleUpsideDown, launchRightingFlip, launchVehicleHop, stepVehiclePhysics,} from './vehicle'
 
 const FLAT_HARMONICS = Array.of({amplitude: 0, frequency: 0.01, phase: 0})
 
@@ -17,6 +17,7 @@ describe('Star Racer vehicle physics', () => {
 			vehicleType: 'car',
 			gentleSpeed: false,
 			isForwardHeld: true,
+			isNewForwardPress: true,
 			isReverseHeld: false,
 			deltaSeconds: 0.1,
 			onLanded,
@@ -33,6 +34,7 @@ describe('Star Racer vehicle physics', () => {
 			vehicleType: 'car',
 			gentleSpeed: false,
 			isForwardHeld: false,
+			isNewForwardPress: false,
 			isReverseHeld: false,
 			deltaSeconds: 0.1,
 			onLanded,
@@ -48,6 +50,7 @@ describe('Star Racer vehicle physics', () => {
 			vehicleType: 'car',
 			gentleSpeed: false,
 			isForwardHeld: false,
+			isNewForwardPress: false,
 			isReverseHeld: true,
 			deltaSeconds: 0.1,
 			onLanded,
@@ -75,6 +78,7 @@ describe('Star Racer vehicle physics', () => {
 				vehicleType: 'car',
 				gentleSpeed: false,
 				isForwardHeld: false,
+				isNewForwardPress: false,
 				isReverseHeld: false,
 				deltaSeconds: 0.05,
 				onLanded,
@@ -104,6 +108,7 @@ describe('Star Racer vehicle physics', () => {
 				vehicleType: 'car',
 				gentleSpeed: false,
 				isForwardHeld: true,
+				isNewForwardPress: step === 0,
 				isReverseHeld: false,
 				deltaSeconds: 0.05,
 				onLanded: vi.fn(),
@@ -113,6 +118,7 @@ describe('Star Racer vehicle physics', () => {
 				vehicleType: 'tractor',
 				gentleSpeed: false,
 				isForwardHeld: true,
+				isNewForwardPress: step === 0,
 				isReverseHeld: false,
 				deltaSeconds: 0.05,
 				onLanded: vi.fn(),
@@ -121,5 +127,38 @@ describe('Star Racer vehicle physics', () => {
 
 		expect(smallWheelCar.wheeliePitchRadians).toBeGreaterThan(0)
 		expect(largeWheelTractor.wheeliePitchRadians).toBeGreaterThan(smallWheelCar.wheeliePitchRadians,)
+	})
+
+	it('launches an upside-down tractor high into 1 or 2 anti-clockwise flips and lands upright', () => {
+		const tractor = createVehiclePreviewState()
+		tractor.worldY = TRACK_BASE_GROUND_Y
+		tractor.wheeliePitchRadians = 2.45
+
+		expect(isVehicleUpsideDown(tractor)).toBe(true)
+		expect(launchRightingFlip(tractor, FLAT_HARMONICS, false)).toBe(true)
+		expect(tractor.isGrounded).toBe(false)
+		expect(tractor.isRightingFlip).toBe(true)
+		expect(tractor.rightingFlipRemainingRadians).toBeGreaterThan(Math.PI * 2)
+
+		for(let step = 0; step < 40; step += 1) {
+			stepVehiclePhysics({
+				vehicle: tractor,
+				harmonics: FLAT_HARMONICS,
+				vehicleType: 'tractor',
+				gentleSpeed: false,
+				isForwardHeld: false,
+				isNewForwardPress: false,
+				isReverseHeld: false,
+				deltaSeconds: 0.05,
+				onLanded: vi.fn(),
+			})
+			if(tractor.isGrounded) {
+				break
+			}
+		}
+
+		expect(tractor.isGrounded).toBe(true)
+		expect(tractor.isRightingFlip).toBe(false)
+		expect(tractor.wheeliePitchRadians).toBe(0)
 	})
 })

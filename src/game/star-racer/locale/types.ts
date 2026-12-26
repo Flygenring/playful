@@ -35,6 +35,7 @@ export interface StarRacerLocale extends GameLocaleEntry {
 		reverseAria: string
 		forwardAria: string
 		hopAria: string
+		flipRightAria: string
 		levelCompleteTitle: string
 		levelCompleteSubtitle: string
 		wellDonePlayer: string

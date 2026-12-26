@@ -76,6 +76,9 @@ export interface VehicleState {
 	wheeliePitchVelocity: number
 	isGrounded: boolean
 	isBoosting: boolean
+	isRightingFlip: boolean
+	rightingFlipAngularSpeed: number
+	rightingFlipRemainingRadians: number
 }
 
 export interface VehicleWheeliePhysics {

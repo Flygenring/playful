@@ -41,6 +41,7 @@ export const STAR_RACER_DANISH: StarRacerLocale = {
 		reverseAria: 'Bak',
 		forwardAria: 'Kør frem',
 		hopAria: 'Hop',
+		flipRightAria: 'Fjederhop op på hjulene igen',
 		levelCompleteTitle: 'Bane {level} klaret!',
 		levelCompleteSubtitle: 'Gør klar til næste bakkebane...',
 		wellDonePlayer: 'Sejt kørt, {name}!',

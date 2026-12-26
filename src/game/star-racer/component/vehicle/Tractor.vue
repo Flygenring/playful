@@ -6,19 +6,28 @@ import type {VehicleState} from '../../types'
 
 const REAR_WHEEL_TOOTH_COUNT = 12
 const FRONT_WHEEL_TOOTH_COUNT = 8
+const REAR_AXLE_LOCAL_X = -38
+const REAR_AXLE_LOCAL_Y = -25
+const REAR_WHEEL_RADIUS_PIXELS = 50
+const BODY_CENTER_LOCAL_X = 0
+const BODY_CENTER_LOCAL_Y = -45
 
 const props = defineProps<{
 	vehicle: VehicleState
 	screenX: number
 }>()
 
-const isTippedBack = computed(() => props.vehicle.wheeliePitchRadians > 1.35)
-
 const transformAttribute = computed(() => {
 	const totalRadians = props.vehicle.tiltRadians - props.vehicle.wheeliePitchRadians
 	const degrees = (totalRadians * 180) / Math.PI
-	const groundLift = isTippedBack.value ? -14 : 0
-	return `translate(${props.screenX.toFixed(1)}, ${(props.vehicle.worldY + groundLift).toFixed(1)}) rotate(${degrees.toFixed(2)}) scale(${CAR_SCALE})`
+
+	const flipPivotBlend = props.vehicle.isRightingFlip ? Math.min(1, props.vehicle.rightingFlipRemainingRadians / 1.4) : 0
+	const pivotLocalX = REAR_AXLE_LOCAL_X + (BODY_CENTER_LOCAL_X - REAR_AXLE_LOCAL_X) * flipPivotBlend
+	const pivotLocalY = REAR_AXLE_LOCAL_Y + (BODY_CENTER_LOCAL_Y - REAR_AXLE_LOCAL_Y) * flipPivotBlend
+	const pivotScreenX = props.screenX + pivotLocalX * CAR_SCALE
+	const pivotScreenY = props.vehicle.worldY - REAR_WHEEL_RADIUS_PIXELS + (pivotLocalY - REAR_AXLE_LOCAL_Y) * CAR_SCALE
+
+	return `translate(${pivotScreenX.toFixed(1)}, ${pivotScreenY.toFixed(1)}) rotate(${degrees.toFixed(2)}) scale(${CAR_SCALE}) translate(${-pivotLocalX.toFixed(2)}, ${-pivotLocalY.toFixed(2)})`
 })
 
 const rearWheelAngleDegrees = computed(

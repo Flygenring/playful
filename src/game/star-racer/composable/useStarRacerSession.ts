@@ -39,7 +39,12 @@ import {
 	evaluateTerrainSlopeAngle,
 	type TrackHarmonic,
 } from '../engine/track'
-import {launchVehicleHop, stepVehiclePhysics} from '../engine/vehicle'
+import {
+	isVehicleUpsideDown,
+	launchRightingFlip,
+	launchVehicleHop,
+	stepVehiclePhysics,
+} from '../engine/vehicle'
 import {STAR_RACER_GAME_ID} from '../locale'
 import type {
 	ExhaustSmokePuff,
@@ -97,6 +102,7 @@ export function useStarRacerSession(
 	let nextSmokePuffId = 1
 	let smokeSpawnTimer = 0
 	let levelCompleteTimer = 0
+	let wasForwardHeld = false
 
 	const vehicle = reactive<VehicleState>({
 		worldX: 0,
@@ -110,6 +116,9 @@ export function useStarRacerSession(
 		wheeliePitchVelocity: 0,
 		isGrounded: true,
 		isBoosting: false,
+		isRightingFlip: false,
+		rightingFlipAngularSpeed: 0,
+		rightingFlipRemainingRadians: 0,
 	})
 
 	const stars = ref<Array<StarCollectible>>(new Array<StarCollectible>())
@@ -117,6 +126,7 @@ export function useStarRacerSession(
 	const smokePuffs = ref<Array<ExhaustSmokePuff>>(new Array<ExhaustSmokePuff>())
 
 	const levelStarQuota = computed(() => computeLevelStarQuota(level.value))
+	const isUpsideDown = computed(() => isVehicleUpsideDown(vehicle))
 	const cameraWorldX = computed(() => vehicle.worldX - trackViewBoxWidth.value * screenAnchorRatio.value,)
 	const terrainPath = computed(() =>
 		buildVisibleTerrainPath(
@@ -162,6 +172,7 @@ export function useStarRacerSession(
 	function clearPedalInputs(): void {
 		isReverseHeld.value = false
 		isForwardHeld.value = false
+		wasForwardHeld = false
 	}
 
 	function populateAheadStars(): void {
@@ -273,24 +284,31 @@ export function useStarRacerSession(
 		vehicle.worldY = evaluateTerrainHeight(harmonics, startWorldX)
 		vehicle.velocityX = 0
 		vehicle.velocityY = 0
-		vehicle.launchSurgeTimer = 0,
-			vehicle.wheelRotationRadians = 0
+		vehicle.launchSurgeTimer = 0
+		vehicle.wheelRotationRadians = 0
 		vehicle.tiltRadians = evaluateTerrainSlopeAngle(harmonics, startWorldX)
 		vehicle.wheeliePitchRadians = 0
 		vehicle.wheeliePitchVelocity = 0
 		vehicle.isGrounded = true
 		vehicle.isBoosting = false
+		vehicle.isRightingFlip = false
+		vehicle.rightingFlipAngularSpeed = 0
+		vehicle.rightingFlipRemainingRadians = 0
 
 		populateAheadStars()
 	}
 
 	function advanceSimulationFrame(deltaSeconds: number): void {
+		const isNewForwardPress = isForwardHeld.value && !wasForwardHeld
+		wasForwardHeld = isForwardHeld.value
+
 		stepVehiclePhysics({
 			vehicle: vehicle,
 			harmonics,
 			vehicleType: preferences.vehicle,
 			gentleSpeed: preferences.gentleSpeed,
 			isForwardHeld: isForwardHeld.value,
+			isNewForwardPress,
 			isReverseHeld: isReverseHeld.value,
 			deltaSeconds,
 			onLanded: () => {
@@ -444,6 +462,16 @@ export function useStarRacerSession(
 		}
 	}
 
+	function triggerRightingFlip(): void {
+		if(phase.value !== 'playing') {
+			return
+		}
+		void unlockAudioEngine()
+		if(launchRightingFlip(vehicle, harmonics, preferences.gentleSpeed)) {
+			playSynthesizedTone('celebrate')
+		}
+	}
+
 	return {
 		phase,
 		level,
@@ -454,6 +482,7 @@ export function useStarRacerSession(
 		hasResumableGame,
 		isReverseHeld,
 		isForwardHeld,
+		isUpsideDown,
 		vehicle,
 		stars,
 		obstacles,
@@ -466,5 +495,6 @@ export function useStarRacerSession(
 		setReverseActive,
 		setForwardActive,
 		triggerHop,
+		triggerRightingFlip,
 	}
 }

@@ -41,6 +41,7 @@ export const STAR_RACER_ENGLISH_BRITISH: StarRacerLocale = {
 		reverseAria: 'Reverse',
 		forwardAria: 'Drive forward',
 		hopAria: 'Hop',
+		flipRightAria: 'Spring flip back on track',
 		levelCompleteTitle: 'Stage {level} Complete!',
 		levelCompleteSubtitle: 'Get ready for the next hill track...',
 		wellDonePlayer: 'Super driving, {name}!',

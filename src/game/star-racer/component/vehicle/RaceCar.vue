@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import {computed} from 'vue'
 import {STAR_RACER_PALETTE} from '../../constant/palette'
-import {CAR_SCALE} from '../../constant/physics'
+import {CAR_SCALE, CAR_WHEEL_RADIUS_PIXELS} from '../../constant/physics'
 import type {VehicleState} from '../../types'
+
+const REAR_AXLE_LOCAL_X = -34
+const REAR_AXLE_LOCAL_Y = -17
+const BODY_CENTER_LOCAL_X = 0
+const BODY_CENTER_LOCAL_Y = -42
 
 const props = defineProps<{
 	vehicle: VehicleState
@@ -12,7 +17,13 @@ const props = defineProps<{
 const transformAttribute = computed(() => {
 	const totalRadians = props.vehicle.tiltRadians - props.vehicle.wheeliePitchRadians
 	const degrees = (totalRadians * 180) / Math.PI
-	return `translate(${props.screenX.toFixed(1)}, ${props.vehicle.worldY.toFixed(1)}) rotate(${degrees.toFixed(2)}) scale(${CAR_SCALE})`
+	const flipPivotBlend = props.vehicle.isRightingFlip ? Math.min(1, props.vehicle.rightingFlipRemainingRadians / 1.4) : 0
+	const pivotLocalX = REAR_AXLE_LOCAL_X + (BODY_CENTER_LOCAL_X - REAR_AXLE_LOCAL_X) * flipPivotBlend
+	const pivotLocalY = REAR_AXLE_LOCAL_Y + (BODY_CENTER_LOCAL_Y - REAR_AXLE_LOCAL_Y) * flipPivotBlend
+	const pivotScreenX = props.screenX + pivotLocalX * CAR_SCALE
+	const pivotScreenY = props.vehicle.worldY - CAR_WHEEL_RADIUS_PIXELS + (pivotLocalY - REAR_AXLE_LOCAL_Y) * CAR_SCALE
+
+	return `translate(${pivotScreenX.toFixed(1)}, ${pivotScreenY.toFixed(1)}) rotate(${degrees.toFixed(2)}) scale(${CAR_SCALE}) translate(${-pivotLocalX.toFixed(2)}, ${-pivotLocalY.toFixed(2)})`
 })
 
 const wheelAngleDegrees = computed(

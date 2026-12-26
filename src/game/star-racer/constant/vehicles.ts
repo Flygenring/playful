@@ -25,11 +25,11 @@ export const STAR_RACER_VEHICLES: ReadonlyArray<VehicleDefinition> = Array.of<Ve
 		component: Tractor,
 		previewViewBox: '-160 -205 320 225',
 		maxSpeedMultiplier: 0.8,
-		accelerationMultiplier: 1.45,
+		accelerationMultiplier: 1.2,
 		wheelRadiusPixels: 50,
 		wheelie: {
 			torqueRate: 6.2,
-			launchTorqueRate: 13.5,
+			launchTorqueRate: 7.5,
 			steepSlopeRadians: 0.16,
 			restoreStiffness: 11,
 			maximumPitchRadians: Math.PI * 0.88,
@@ -61,5 +61,8 @@ export function createVehiclePreviewState(): VehicleState {
 		wheeliePitchVelocity: 0,
 		isGrounded: true,
 		isBoosting: false,
+		isRightingFlip: false,
+		rightingFlipAngularSpeed: 0,
+		rightingFlipRemainingRadians: 0,
 	}
 }

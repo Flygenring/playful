@@ -28,8 +28,8 @@ const {activeLocale} = useLocale()
  */
 const previewLocale = ref<SupportedLocale>(activeLocale.value)
 const activeTab = ref<HelpTabKey>('about')
-const areExternalLinksUnlocked = ref(false)
-const isLinksGateOpen = ref(false)
+const isTechnicalUnlocked = ref(false)
+const isTechnicalGateOpen = ref(false)
 
 const previewDictionary = computed<LocaleDictionary>(() =>
 	previewLocale.value === 'da-DK' ? DANISH_DICTIONARY : ENGLISH_BRITISH_DICTIONARY,
@@ -41,9 +41,9 @@ function formatCompactLocale(localeCode: SupportedLocale): string {
 	return localeCode === 'da-DK' ? 'DA' : 'EN'
 }
 
-function unlockExternalLinks(): void {
-	isLinksGateOpen.value = false
-	areExternalLinksUnlocked.value = true
+function unlockTechnicalActions(): void {
+	isTechnicalGateOpen.value = false
+	isTechnicalUnlocked.value = true
 }
 </script>
 
@@ -103,15 +103,15 @@ function unlockExternalLinks(): void {
 			<TabTechnical
 				v-else
 				:copy="helpCopy"
-				:are-external-links-unlocked="areExternalLinksUnlocked"
-				@request-unlock-links="isLinksGateOpen = true"
+				:is-technical-unlocked="isTechnicalUnlocked"
+				@request-unlock-technical="isTechnicalGateOpen = true"
 			/>
 		</div>
 
 		<ParentalGate
-			v-if="isLinksGateOpen"
-			@unlocked="unlockExternalLinks"
-			@cancelled="isLinksGateOpen = false"
+			v-if="isTechnicalGateOpen"
+			@unlocked="unlockTechnicalActions"
+			@cancelled="isTechnicalGateOpen = false"
 		/>
 	</ModalBase>
 </template>

@@ -65,6 +65,14 @@ export interface LocaleDictionary {
 				updateErrorLabel: string
 				checkUpdatesAction: string
 				applyUpdateAction: string
+				showCacheDetailsAction: string
+				hideCacheDetailsAction: string
+				downloadingFilesHeading: string
+				currentFileLabel: string
+				cachedBucketsHeading: string
+				cacheEmptyLabel: string
+				deleteBucketAction: string
+				removeCachedFileAria: string
 				offlineHeading: string
 				offlineReady: string
 				offlineChecking: string
@@ -80,6 +88,8 @@ export interface LocaleDictionary {
 					translationGuide: string
 				}
 				resetHeading: string
+				resetLockedHint: string
+				unlockResetAction: string
 				resetScoresAction: string
 				resetSettingsAction: string
 				resetAllAction: string

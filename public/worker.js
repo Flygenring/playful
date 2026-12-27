@@ -17,11 +17,19 @@ async function precacheWithProgress() {
 	await broadcastToClients({
 		type: 'SW_UPDATE_PROGRESS',
 		version: APP_VERSION,
+		currentFile: null,
 		loaded,
 		total,
 	})
 
 	for (const url of PRECACHE_URLS) {
+		await broadcastToClients({
+			type: 'SW_UPDATE_PROGRESS',
+			version: APP_VERSION,
+			currentFile: url,
+			loaded,
+			total,
+		})
 		const request = new Request(url, {cache: 'reload'})
 		const response = await fetch(request)
 		if (!response || !response.ok) {
@@ -32,6 +40,7 @@ async function precacheWithProgress() {
 		await broadcastToClients({
 			type: 'SW_UPDATE_PROGRESS',
 			version: APP_VERSION,
+			currentFile: url,
 			loaded,
 			total,
 		})
@@ -74,17 +83,17 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('fetch', (event) => {
 	const {request} = event
-	if(request.method !== 'GET') {
+	if (request.method !== 'GET') {
 		return
 	}
 
 	const url = new URL(request.url)
-	if(url.origin !== self.location.origin) {
+	if (url.origin !== self.location.origin) {
 		return
 	}
 
 	// Network-first for HTML navigations so online updates arrive immediately, falling back to cached index.html offline
-	if(request.mode === 'navigate') {
+	if (request.mode === 'navigate') {
 		event.respondWith(
 			fetch(request)
 				.then((networkResponse) => {
@@ -100,11 +109,11 @@ self.addEventListener('fetch', (event) => {
 	// Cache-first for all static assets (JS, CSS, fonts, game tiles, icons), caching newly fetched files on the fly
 	event.respondWith(
 		caches.match(request).then((cachedResponse) => {
-			if(cachedResponse) {
+			if (cachedResponse) {
 				return cachedResponse
 			}
 			return fetch(request).then((networkResponse) => {
-				if(networkResponse && networkResponse.ok) {
+				if (networkResponse && networkResponse.ok) {
 					const copy = networkResponse.clone()
 					void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
 				}

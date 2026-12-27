@@ -8,38 +8,83 @@ export type ServiceWorkerUpdateStatus =
 	| 'ready'
 	| 'error'
 
+export interface CacheBucketSummary {
+	readonly cacheName: string
+	readonly urls: ReadonlyArray<string>
+}
+
 interface ServiceWorkerUpdateMessage {
 	readonly type?: string
 	readonly version?: string
+	readonly currentFile?: string | null
 	readonly loaded?: number
 	readonly total?: number
 }
 
+const OFFLINE_CACHE_PREFIX = 'playful-offline-'
 const currentVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0'
 const status = ref<ServiceWorkerUpdateStatus>('checking')
 const availableVersion = ref<string | null>(null)
+const currentDownloadFile = ref<string | null>(null)
+const downloadedFileUrls = ref<Array<string>>(new Array<string>())
 const downloadedFiles = ref(0)
 const totalFiles = ref(0)
+const cacheBuckets = ref<Array<CacheBucketSummary>>(new Array<CacheBucketSummary>())
 
 let activeRegistration: ServiceWorkerRegistration | null = null
 let isInitialized = false
 let isReloadingForUpdate = false
+
+async function refreshCacheBuckets(): Promise<void> {
+	if(typeof window === 'undefined' || !('caches' in window)) {
+		cacheBuckets.value = new Array<CacheBucketSummary>()
+		return
+	}
+	try {
+		const keys = await window.caches.keys()
+		const relevantKeys = keys.filter((key) => key.startsWith(OFFLINE_CACHE_PREFIX)).sort()
+		const summaries = new Array<CacheBucketSummary>()
+		for(const cacheName of relevantKeys) {
+			const cache = await window.caches.open(cacheName)
+			const requests = await cache.keys()
+			const urls = requests
+				.map((request) => {
+					try {
+						const parsed = new URL(request.url)
+						return parsed.pathname
+					} catch {
+						return request.url
+					}
+				})
+				.sort()
+			summaries.push({cacheName, urls})
+		}
+		cacheBuckets.value = summaries
+	} catch {
+		cacheBuckets.value = new Array<CacheBucketSummary>()
+	}
+}
 
 function attachInstallingWorker(worker: ServiceWorker | null): void {
 	if(!worker) {
 		return
 	}
 	status.value = 'downloading'
+	currentDownloadFile.value = null
+	downloadedFileUrls.value = new Array<string>()
 	worker.postMessage({type: 'GET_SW_VERSION'})
 
 	worker.addEventListener('statechange', () => {
 		if(worker.state === 'installed' && navigator.serviceWorker.controller) {
 			status.value = 'ready'
+			currentDownloadFile.value = null
 			if(totalFiles.value > 0) {
 				downloadedFiles.value = totalFiles.value
 			}
+			void refreshCacheBuckets()
 		} else if(worker.state === 'redundant' && status.value === 'downloading') {
 			status.value = 'error'
+			currentDownloadFile.value = null
 		}
 	})
 }
@@ -55,6 +100,14 @@ function handleServiceWorkerMessage(event: MessageEvent<ServiceWorkerUpdateMessa
 		if(typeof data.version === 'string') {
 			availableVersion.value = data.version
 		}
+		if(typeof data.currentFile === 'string') {
+			currentDownloadFile.value = data.currentFile
+			if(!downloadedFileUrls.value.includes(data.currentFile)) {
+				downloadedFileUrls.value = downloadedFileUrls.value.concat(data.currentFile)
+			}
+		} else if(data.currentFile === null) {
+			currentDownloadFile.value = null
+		}
 		if(typeof data.loaded === 'number') {
 			downloadedFiles.value = data.loaded
 		}
@@ -64,6 +117,7 @@ function handleServiceWorkerMessage(event: MessageEvent<ServiceWorkerUpdateMessa
 		if(status.value !== 'ready') {
 			status.value = 'downloading'
 		}
+		void refreshCacheBuckets()
 	}
 }
 
@@ -73,6 +127,7 @@ function syncRegistrationState(registration: ServiceWorkerRegistration): void {
 	if(registration.waiting) {
 		status.value = 'ready'
 		registration.waiting.postMessage({type: 'GET_SW_VERSION'})
+		void refreshCacheBuckets()
 		return
 	}
 
@@ -83,6 +138,7 @@ function syncRegistrationState(registration: ServiceWorkerRegistration): void {
 
 	if(registration.active || navigator.serviceWorker.controller) {
 		status.value = 'up-to-date'
+		void refreshCacheBuckets()
 	} else {
 		status.value = 'unsupported'
 	}
@@ -130,9 +186,14 @@ export function useServiceWorkerUpdate() {
 		() => status.value === 'downloading' || status.value === 'ready',
 	)
 
+	const totalCachedFilesCount = computed(() =>
+		cacheBuckets.value.reduce((sum, bucket) => sum + bucket.urls.length, 0),
+	)
+
 	async function checkForUpdates(): Promise<void> {
 		if(!activeRegistration) {
 			await initializeServiceWorkerTracking()
+			await refreshCacheBuckets()
 			return
 		}
 		if(status.value !== 'downloading' && status.value !== 'ready') {
@@ -145,6 +206,38 @@ export function useServiceWorkerUpdate() {
 			if(status.value === 'checking') {
 				status.value = activeRegistration.active ? 'up-to-date' : 'error'
 			}
+		}
+		await refreshCacheBuckets()
+	}
+
+	async function removeCachedFile(cacheName: string, pathname: string): Promise<void> {
+		if(typeof window === 'undefined' || !('caches' in window)) {
+			return
+		}
+		try {
+			const cache = await window.caches.open(cacheName)
+			const requests = await cache.keys()
+			for(const request of requests) {
+				const requestPath = new URL(request.url).pathname
+				if(requestPath === pathname || request.url === pathname) {
+					await cache.delete(request)
+				}
+			}
+			await refreshCacheBuckets()
+		} catch {
+			// Ignore cache deletion failures
+		}
+	}
+
+	async function deleteCacheBucket(cacheName: string): Promise<void> {
+		if(typeof window === 'undefined' || !('caches' in window)) {
+			return
+		}
+		try {
+			await window.caches.delete(cacheName)
+			await refreshCacheBuckets()
+		} catch {
+			// Ignore cache deletion failures
 		}
 	}
 
@@ -162,10 +255,17 @@ export function useServiceWorkerUpdate() {
 		currentVersion,
 		availableVersion,
 		status,
+		currentDownloadFile,
+		downloadedFileUrls,
 		downloadedFiles,
 		totalFiles,
 		progressPercent,
 		isUpdateAvailable,
+		cacheBuckets,
+		totalCachedFilesCount,
+		refreshCacheBuckets,
+		removeCachedFile,
+		deleteCacheBucket,
 		checkForUpdates,
 		applyUpdateAndReload,
 	}

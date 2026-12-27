@@ -22,11 +22,11 @@ type ResetActionKey = 'scores' | 'settings' | 'all'
 
 const props = defineProps<{
 	copy: LocaleDictionary['views']['help']
-	areExternalLinksUnlocked: boolean
+	isTechnicalUnlocked: boolean
 }>()
 
 const emit = defineEmits<{
-	requestUnlockLinks: []
+	requestUnlockTechnical: []
 }>()
 
 const {formatText} = useLocale()
@@ -35,13 +35,21 @@ const {
 	currentVersion,
 	availableVersion,
 	status: updateStatus,
+	currentDownloadFile,
+	downloadedFileUrls,
 	downloadedFiles,
 	totalFiles,
 	progressPercent,
+	cacheBuckets,
+	totalCachedFilesCount,
+	refreshCacheBuckets,
+	removeCachedFile,
+	deleteCacheBucket,
 	checkForUpdates,
 	applyUpdateAndReload,
 } = useServiceWorkerUpdate()
 
+const isCacheDetailsOpen = ref(false)
 const isStorageViewerOpen = ref(false)
 const storedEntries = ref<Array<StoredDataEntry>>(new Array<StoredDataEntry>())
 const completedResets = ref<Set<ResetActionKey>>(new Set())
@@ -87,6 +95,11 @@ function handleResetAll(): void {
 function toggleStorageViewer(): void {
 	refreshStoredEntries()
 	isStorageViewerOpen.value = !isStorageViewerOpen.value
+}
+
+function toggleCacheDetails(): void {
+	void refreshCacheBuckets()
+	isCacheDetailsOpen.value = !isCacheDetailsOpen.value
 }
 
 onMounted(() => {
@@ -165,12 +178,81 @@ onMounted(() => {
 						: copy.technical.checkUpdatesAction
 				}}
 			</ActionTrigger>
+			<ActionTrigger variant="outline" @activate="toggleCacheDetails">
+				{{
+					isCacheDetailsOpen
+						? copy.technical.hideCacheDetailsAction
+						: formatText(copy.technical.showCacheDetailsAction, {count: totalCachedFilesCount})
+				}}
+			</ActionTrigger>
+		</div>
+
+		<!-- Expandable Cache & Incoming Download Inspector -->
+		<div v-if="isCacheDetailsOpen" class="cache-details-panel">
+			<div
+				v-if="updateStatus === 'downloading' || downloadedFileUrls.length > 0"
+				class="cache-bucket-card"
+			>
+				<strong class="cache-bucket-title">{{ copy.technical.downloadingFilesHeading }}</strong>
+				<p v-if="currentDownloadFile" class="current-download-line">
+					{{ formatText(copy.technical.currentFileLabel, {file: currentDownloadFile}) }}
+				</p>
+				<ul class="cache-file-list">
+					<li
+						v-for="fileUrl in downloadedFileUrls"
+						:key="`dl-${fileUrl}`"
+						class="cache-file-row"
+					>
+						<code class="cache-file-path">{{ fileUrl }}</code>
+					</li>
+				</ul>
+			</div>
+
+			<strong class="cache-bucket-title">{{ copy.technical.cachedBucketsHeading }}</strong>
+			<p v-if="cacheBuckets.length === 0" class="section-summary">
+				{{ copy.technical.cacheEmptyLabel }}
+			</p>
+			<div
+				v-for="bucket in cacheBuckets"
+				:key="bucket.cacheName"
+				class="cache-bucket-card"
+			>
+				<div class="cache-bucket-header">
+					<strong class="cache-bucket-name">
+						{{ bucket.cacheName }} ({{ bucket.urls.length }})
+					</strong>
+					<button
+						type="button"
+						class="cache-delete-bucket-action"
+						@click="deleteCacheBucket(bucket.cacheName)"
+					>
+						{{ copy.technical.deleteBucketAction }}
+					</button>
+				</div>
+				<ul class="cache-file-list">
+					<li
+						v-for="fileUrl in bucket.urls"
+						:key="`${bucket.cacheName}-${fileUrl}`"
+						class="cache-file-row"
+					>
+						<code class="cache-file-path">{{ fileUrl }}</code>
+						<button
+							type="button"
+							class="cache-remove-file-action"
+							:aria-label="formatText(copy.technical.removeCachedFileAria, {file: fileUrl})"
+							@click="removeCachedFile(bucket.cacheName, fileUrl)"
+						>
+							✕
+						</button>
+					</li>
+				</ul>
+			</div>
 		</div>
 	</section>
 
 	<section class="help-section">
 		<h3 class="section-heading">{{ copy.technical.linksHeading }}</h3>
-		<ul v-if="areExternalLinksUnlocked" class="tech-links-list">
+		<ul v-if="isTechnicalUnlocked" class="tech-links-list">
 			<li v-for="link in externalProjectLinks" :key="link.href">
 				<a
 					:href="link.href"
@@ -184,7 +266,7 @@ onMounted(() => {
 		</ul>
 		<div v-else class="locked-links-row">
 			<p class="section-summary">{{ copy.technical.linksLockedHint }}</p>
-			<ActionTrigger variant="outline" @activate="emit('requestUnlockLinks')">
+			<ActionTrigger variant="outline" @activate="emit('requestUnlockTechnical')">
 				{{ copy.technical.unlockLinksAction }}
 			</ActionTrigger>
 		</div>
@@ -192,7 +274,7 @@ onMounted(() => {
 
 	<section class="help-section">
 		<h3 class="section-heading">{{ copy.technical.resetHeading }}</h3>
-		<div class="reset-actions-row">
+		<div v-if="isTechnicalUnlocked" class="reset-actions-row">
 			<ActionTrigger
 				variant="secondary"
 				:disabled="completedResets.has('scores')"
@@ -227,6 +309,12 @@ onMounted(() => {
 						? copy.technical.resetDoneLabel
 						: copy.technical.resetAllAction
 				}}
+			</ActionTrigger>
+		</div>
+		<div v-else class="locked-links-row">
+			<p class="section-summary">{{ copy.technical.resetLockedHint }}</p>
+			<ActionTrigger variant="outline" @activate="emit('requestUnlockTechnical')">
+				{{ copy.technical.unlockResetAction }}
 			</ActionTrigger>
 		</div>
 	</section>
@@ -351,6 +439,98 @@ onMounted(() => {
 	flex-wrap: wrap;
 	gap: 0.5rem;
 	margin-top: 0.25rem;
+}
+
+.cache-details-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+	margin-top: 0.35rem;
+}
+
+.cache-bucket-card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	padding: 0.6rem 0.75rem;
+	border-radius: 0.65rem;
+	background: #ffffff;
+	border: 1px solid #cbd5e1;
+}
+
+.cache-bucket-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.cache-bucket-title,
+.cache-bucket-name {
+	font-size: 0.82rem;
+	font-weight: 700;
+	color: #0369a1;
+	word-break: break-all;
+}
+
+.current-download-line {
+	margin: 0;
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: #b45309;
+	word-break: break-all;
+}
+
+.cache-file-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	max-height: 11rem;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.cache-file-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.25rem 0.45rem;
+	border-radius: 0.45rem;
+	background: #f8fafc;
+}
+
+.cache-file-path {
+	font-size: 0.74rem;
+	color: #334155;
+	word-break: break-all;
+}
+
+.cache-delete-bucket-action {
+	flex-shrink: 0;
+	padding: 0.2rem 0.55rem;
+	border: 1px solid #fca5a5;
+	border-radius: 0.45rem;
+	background: #fef2f2;
+	color: #b91c1c;
+	font-size: 0.74rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.cache-remove-file-action {
+	flex-shrink: 0;
+	width: 1.45rem;
+	height: 1.45rem;
+	border: none;
+	border-radius: 0.35rem;
+	background: #e2e8f0;
+	color: #475569;
+	font-size: 0.72rem;
+	font-weight: 800;
+	cursor: pointer;
 }
 
 .locked-links-row,

@@ -51,7 +51,8 @@ function serviceWorkerManifestPlugin(): Plugin {
 		name: 'playful-sw-manifest',
 		apply: 'build',
 		generateBundle(_options, bundle) {
-			const buildTag = `${packageJson.version ?? '0.0.0'}-${Date.now()}`
+			const appVersion = packageJson.version ?? '0.0.0'
+			const buildTag = `${appVersion}-${Date.now()}`
 			const emittedFiles = Object.keys(bundle)
 				.filter((fileName) => !fileName.endsWith('.map'))
 				.map((fileName) => `./${fileName}`)
@@ -62,6 +63,7 @@ function serviceWorkerManifestPlugin(): Plugin {
 
 			const swSource = readFileSync(new URL('./public/worker.js', import.meta.url), 'utf8')
 				.replace("'playful-offline-v1'", `'playful-offline-${buildTag}'`)
+				.replace('self.__APP_VERSION', JSON.stringify(appVersion))
 				.replace('self.__PRECACHE_MANIFEST', JSON.stringify(precacheList))
 
 			this.emitFile({

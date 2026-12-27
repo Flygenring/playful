@@ -3,9 +3,11 @@ import {ref} from 'vue'
 import Modal from '@/component/help/Modal.vue'
 import HelpQuestionMark from '@/component/svg/HelpQuestionMark.vue'
 import {useLocale} from '@/composable/useLocale'
+import {useServiceWorkerUpdate} from '@/composable/useServiceWorkerUpdate'
 import {useSoundEffects} from '@/composable/useSoundEffects'
 
 const {messages} = useLocale()
+const {isUpdateAvailable} = useServiceWorkerUpdate()
 const {playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
 const isHelpOpen = ref(false)
@@ -30,6 +32,7 @@ function closeHelpModal(): void {
 			@click="openHelpModal"
 		>
 			<HelpQuestionMark/>
+			<span v-if="isUpdateAvailable" class="update-indicator-dot" aria-hidden="true"/>
 		</button>
 
 		<Teleport to="body">
@@ -46,6 +49,7 @@ function closeHelpModal(): void {
 }
 
 .help-trigger-action {
+	position: relative;
 	pointer-events: auto;
 	width: clamp(3.25rem, 6.75vw, 4rem);
 	height: clamp(3.25rem, 6.75vw, 4rem);
@@ -63,5 +67,18 @@ function closeHelpModal(): void {
 
 .help-trigger-action:active {
 	transform: rotate(-16deg) scale(0.91) translateY(3px);
+}
+
+.update-indicator-dot {
+	position: absolute;
+	top: 0.25rem;
+	right: 0.25rem;
+	width: 0.9rem;
+	height: 0.9rem;
+	border: 2.5px solid #ffffff;
+	border-radius: 999px;
+	background: #f59e0b;
+	box-shadow: 0 2px 5px rgba(15, 23, 42, 0.28);
+	pointer-events: none;
 }
 </style>

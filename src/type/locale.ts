@@ -56,6 +56,15 @@ export interface LocaleDictionary {
 			technical: {
 				versionHeading: string
 				versionLabel: string
+				currentVersionLabel: string
+				availableVersionLabel: string
+				upToDateLabel: string
+				updateDownloadingLabel: string
+				updateProgressFiles: string
+				updateReadyLabel: string
+				updateErrorLabel: string
+				checkUpdatesAction: string
+				applyUpdateAction: string
 				offlineHeading: string
 				offlineReady: string
 				offlineChecking: string

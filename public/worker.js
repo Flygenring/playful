@@ -1,13 +1,45 @@
 const CACHE_NAME = 'playful-offline-v1'
+const APP_VERSION = self.__APP_VERSION || '0.0.0'
 const PRECACHE_URLS = self.__PRECACHE_MANIFEST || ['./', './index.html', './manifest.webmanifest']
 
+async function broadcastToClients(payload) {
+	const clients = await self.clients.matchAll({type: 'window', includeUncontrolled: true})
+	for (const client of clients) {
+		client.postMessage(payload)
+	}
+}
+
+async function precacheWithProgress() {
+	const cache = await caches.open(CACHE_NAME)
+	const total = PRECACHE_URLS.length
+	let loaded = 0
+
+	await broadcastToClients({
+		type: 'SW_UPDATE_PROGRESS',
+		version: APP_VERSION,
+		loaded,
+		total,
+	})
+
+	for (const url of PRECACHE_URLS) {
+		const request = new Request(url, {cache: 'reload'})
+		const response = await fetch(request)
+		if (!response || !response.ok) {
+			throw new Error(`Failed to precache ${url}`)
+		}
+		await cache.put(url, response)
+		loaded += 1
+		await broadcastToClients({
+			type: 'SW_UPDATE_PROGRESS',
+			version: APP_VERSION,
+			loaded,
+			total,
+		})
+	}
+}
+
 self.addEventListener('install', (event) => {
-	event.waitUntil(
-		caches
-			.open(CACHE_NAME)
-			.then((cache) => cache.addAll(PRECACHE_URLS))
-			.then(() => self.skipWaiting()),
-	)
+	event.waitUntil(precacheWithProgress())
 })
 
 self.addEventListener('activate', (event) => {
@@ -23,6 +55,21 @@ self.addEventListener('activate', (event) => {
 			)
 			.then(() => self.clients.claim()),
 	)
+})
+
+self.addEventListener('message', (event) => {
+	const data = event.data
+	if (!data || typeof data !== 'object') {
+		return
+	}
+	if (data.type === 'GET_SW_VERSION') {
+		event.source?.postMessage({
+			type: 'SW_VERSION_INFO',
+			version: APP_VERSION,
+		})
+	} else if (data.type === 'SKIP_WAITING') {
+		void self.skipWaiting()
+	}
 })
 
 self.addEventListener('fetch', (event) => {

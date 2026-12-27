@@ -3,6 +3,7 @@ import {computed, onMounted, ref} from 'vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
 import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
+import {useServiceWorkerUpdate} from '@/composable/useServiceWorkerUpdate'
 import {
 	PROJECT_ISSUES_URL,
 	PROJECT_NEW_GAME_GUIDE_URL,
@@ -17,7 +18,6 @@ import {
 import {resetAllGameScores} from '@/game/registry'
 import type {LocaleDictionary} from '@/type/locale'
 
-type OfflineReadinessState = 'checking' | 'ready' | 'unavailable'
 type ResetActionKey = 'scores' | 'settings' | 'all'
 
 const props = defineProps<{
@@ -31,9 +31,17 @@ const emit = defineEmits<{
 
 const {formatText} = useLocale()
 const {resetParentalSettings} = useParentalSession()
+const {
+	currentVersion,
+	availableVersion,
+	status: updateStatus,
+	downloadedFiles,
+	totalFiles,
+	progressPercent,
+	checkForUpdates,
+	applyUpdateAndReload,
+} = useServiceWorkerUpdate()
 
-const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0'
-const offlineState = ref<OfflineReadinessState>('checking')
 const isStorageViewerOpen = ref(false)
 const storedEntries = ref<Array<StoredDataEntry>>(new Array<StoredDataEntry>())
 const completedResets = ref<Set<ResetActionKey>>(new Set())
@@ -54,20 +62,6 @@ const externalProjectLinks = computed(() =>
 
 function refreshStoredEntries(): void {
 	storedEntries.value = collectStoredApplicationData()
-}
-
-async function detectOfflineReadiness(): Promise<void> {
-	if(typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
-		offlineState.value = 'unavailable'
-		return
-	}
-	try {
-		const registration = await navigator.serviceWorker.getRegistration()
-		offlineState.value =
-			registration?.active || navigator.serviceWorker.controller ? 'ready' : 'unavailable'
-	} catch {
-		offlineState.value = 'unavailable'
-	}
 }
 
 function handleResetScores(): void {
@@ -97,7 +91,7 @@ function toggleStorageViewer(): void {
 
 onMounted(() => {
 	refreshStoredEntries()
-	void detectOfflineReadiness()
+	void checkForUpdates()
 })
 </script>
 
@@ -106,21 +100,71 @@ onMounted(() => {
 		<h3 class="section-heading">{{ copy.technical.versionHeading }}</h3>
 		<div class="tech-status-grid">
 			<span class="tech-badge is-version">
-				{{ formatText(copy.technical.versionLabel, {version: appVersion}) }}
+						{{ formatText(copy.technical.currentVersionLabel, {version: currentVersion}) }}
 			</span>
 			<span
+				v-if="availableVersion && (updateStatus === 'downloading' || updateStatus === 'ready')"
+				class="tech-badge is-update-available"
+			>
+				{{ formatText(copy.technical.availableVersionLabel, {version: availableVersion}) }}
+ 			</span>
+			<span
 				class="tech-badge"
-				:class="offlineState === 'ready' ? 'is-ready' : 'is-offline-muted'"
+				:class="updateStatus === 'unsupported' ? 'is-offline-muted' : 'is-ready'"
 				role="status"
 			>
 				{{
-					offlineState === 'ready'
-						? copy.technical.offlineReady
-						: offlineState === 'checking'
+					updateStatus === 'unsupported'
+						? copy.technical.offlineUnavailable
+						: updateStatus === 'checking'
 							? copy.technical.offlineChecking
-							: copy.technical.offlineUnavailable
+							: copy.technical.offlineReady
 				}}
 			</span>
+		</div>
+
+		<!-- Download Progress Bar While New Service Worker Caches Assets -->
+		<div v-if="updateStatus === 'downloading'" class="update-progress-block" role="status">
+			<div class="update-progress-labels">
+				<strong>
+					{{ formatText(copy.technical.updateDownloadingLabel, {percent: progressPercent}) }}
+				</strong>
+				<span v-if="totalFiles > 0">
+					{{ formatText(copy.technical.updateProgressFiles, {loaded: downloadedFiles, total: totalFiles}) }}
+				</span>
+			</div>
+			<div
+				class="update-progress-track"
+				role="progressbar"
+				:aria-valuenow="progressPercent"
+				aria-valuemin="0"
+				aria-valuemax="100"
+			>
+				<div class="update-progress-fill" :style="{width: `${progressPercent}%`}"/>
+			</div>
+		</div>
+
+		<!-- Update Ready / Manual Check Controls -->
+		<div class="update-actions-row">
+			<ActionTrigger
+				v-if="updateStatus === 'ready'"
+				variant="primary"
+				@activate="applyUpdateAndReload"
+			>
+				{{ copy.technical.applyUpdateAction }}
+			</ActionTrigger>
+			<ActionTrigger
+				v-else-if="updateStatus !== 'downloading' && updateStatus !== 'unsupported'"
+				variant="secondary"
+				:disabled="updateStatus === 'checking'"
+				@activate="checkForUpdates"
+			>
+				{{
+					updateStatus === 'up-to-date'
+						? `${copy.technical.upToDateLabel} · ${copy.technical.checkUpdatesAction}`
+						: copy.technical.checkUpdatesAction
+				}}
+			</ActionTrigger>
 		</div>
 	</section>
 
@@ -265,6 +309,48 @@ onMounted(() => {
 .tech-badge.is-offline-muted {
 	background: #e2e8f0;
 	color: #475569;
+}
+
+.tech-badge.is-update-available {
+	background: #fef3c7;
+	color: #b45309;
+}
+
+.update-progress-block {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	margin-top: 0.2rem;
+}
+
+.update-progress-labels {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+	font-size: 0.84rem;
+	color: #334155;
+}
+
+.update-progress-track {
+	width: 100%;
+	height: 0.65rem;
+	border-radius: 999px;
+	background: #e2e8f0;
+	overflow: hidden;
+}
+
+.update-progress-fill {
+	height: 100%;
+	border-radius: 999px;
+	background: #0284c7;
+	transition: width 160ms ease;
+}
+
+.update-actions-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: 0.25rem;
 }
 
 .locked-links-row,

@@ -89,7 +89,7 @@ export function stepVehiclePhysics(parameters: VehicleStepParameters): void {
 		if(vehicle.velocityX < UPHILL_MINIMUM_ASSIST_SPEED * speedScale) {
 			vehicle.velocityX = UPHILL_MINIMUM_ASSIST_SPEED * speedScale
 		}
-		vehicle.isBoosting = vehicle.velocityX > maxForwardSpeed * 0.72 || surgeRatio > 0.35
+		vehicle.isBoosting = surgeRatio > 0
 	} else if(isReverseHeld && !isForwardHeld) {
 		vehicle.velocityX = Math.max(maxReverseSpeed, vehicle.velocityX - baseAcceleration * deltaSeconds)
 		vehicle.isBoosting = false

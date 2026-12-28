@@ -6,6 +6,7 @@ import LevelComplete from '@/component/overlay/LevelComplete.vue'
 import ProceduralBackdrop from '@/component/ProceduralBackdrop.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
 import {useParentalSession} from '@/composable/useParentalSession'
+import {STAR_RACER_BACKDROP_ELEVATION_RATIO} from '@/constant/interface'
 import type {GameStageProps} from '@/type/game'
 import ModalStarRacerOptions from './component/ModalStarRacerOptions.vue'
 import ModalVehiclePicker from './component/ModalVehiclePicker.vue'
@@ -284,6 +285,7 @@ onUnmounted(() => {
 				:scroll-distance="session.vehicle.worldX * 0.45"
 				:palette="activeWorldTheme.backdropPalette"
 				:scenery-variant="activeWorldTheme.sceneryVariant"
+				:elevation-ratio="STAR_RACER_BACKDROP_ELEVATION_RATIO"
 				time-of-day="day"
 			/>
 

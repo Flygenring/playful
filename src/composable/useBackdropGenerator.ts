@@ -1,10 +1,16 @@
-import {computed, type Ref} from 'vue'
+import {computed, ref, type Ref} from 'vue'
 import {
+	BACKDROP_CLOUD_BASE_Y_RATIO,
 	BACKDROP_CLOUD_COUNT,
+	BACKDROP_CLOUD_MINIMUM_Y_RATIO,
+	BACKDROP_CLOUD_SPAN_Y_RATIO,
+	BACKDROP_DISTANT_HILL_BASE_RATIO,
+	BACKDROP_FOREGROUND_HILL_BASE_RATIO,
 	BACKDROP_HILL_EXTENDED_HANDLE_RATIO,
 	BACKDROP_HILL_GENTLE_HANDLE_RATIO,
 	BACKDROP_HILL_SEGMENTS,
 	BACKDROP_HILL_STEEP_HANDLE_RATIO,
+	BACKDROP_MIDGROUND_HILL_BASE_RATIO,
 	BACKDROP_STAR_COUNT,
 	BACKDROP_STAR_MAXIMUM_Y,
 	BACKDROP_STAR_MINIMUM_RADIUS,
@@ -154,18 +160,37 @@ function buildHillRibbonPath(
  * Deterministically generates cloud placements, twinkling stars, and three layered parallax hill paths
  * from a numeric seed for crisp, infinitely replayable SVG backgrounds.
  */
-export function useBackdropGenerator(seed: Ref<number>) {
+export function useBackdropGenerator(seed: Ref<number>, elevationRatio: Ref<number> = ref(0)) {
 	const sceneData = computed<BackdropSceneData>(() => {
 		const randomGenerator = createSeededRandom(seed.value)
+		const safeElevation = Math.max(-0.25, Math.min(0.35, elevationRatio.value))
 
-		const distantHill = buildHillRibbonPath(randomGenerator, 0.54, 0.14)
-		const midgroundHill = buildHillRibbonPath(randomGenerator, 0.68, 0.12)
-		const foregroundHill = buildHillRibbonPath(randomGenerator, 0.82, 0.08)
+		const distantHill = buildHillRibbonPath(
+			randomGenerator,
+			BACKDROP_DISTANT_HILL_BASE_RATIO - safeElevation,
+			0.14,
+		)
+		const midgroundHill = buildHillRibbonPath(
+			randomGenerator,
+			BACKDROP_MIDGROUND_HILL_BASE_RATIO - safeElevation,
+			0.12,
+		)
+		const foregroundHill = buildHillRibbonPath(
+			randomGenerator,
+			BACKDROP_FOREGROUND_HILL_BASE_RATIO - safeElevation,
+			0.08,
+		)
+
+		const cloudBaseYRatio = Math.max(
+			BACKDROP_CLOUD_MINIMUM_Y_RATIO,
+			BACKDROP_CLOUD_BASE_Y_RATIO - safeElevation * 0.25,
+		)
+		const cloudSpanYRatio = Math.max(0.12, BACKDROP_CLOUD_SPAN_Y_RATIO - safeElevation * 0.35)
 
 		const clouds = Array.from({length: BACKDROP_CLOUD_COUNT}, (_, index) => ({
 			id: `cloud-${seed.value}-${index}`,
 			centerX: Math.round(randomGenerator() * BACKDROP_VIEWBOX_WIDTH),
-			centerY: Math.round(BACKDROP_VIEWBOX_HEIGHT * (0.12 + randomGenerator() * 0.24)),
+			centerY: Math.round(BACKDROP_VIEWBOX_HEIGHT * (cloudBaseYRatio + randomGenerator() * cloudSpanYRatio),),
 			radius: Math.round(34 + randomGenerator() * 26),
 			speedMultiplier: 0.4 + randomGenerator() * 0.5,
 		}))

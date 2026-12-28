@@ -15,11 +15,11 @@ const props = withDefaults(defineProps<ProceduralBackdropProps>(), {
 	palette: () => CALM_PASTEL_THEME.backdrop,
 	timeOfDay: 'day',
 	sceneryVariant: 'countryside',
-	aspectRatio: undefined,
+	elevationRatio: 0,
 })
 
 const {settings} = useParentalSession()
-const {sceneData, viewBoxWidth, viewBoxHeight} = useBackdropGenerator(toRef(props, 'seed'))
+const {sceneData, viewBoxWidth, viewBoxHeight} = useBackdropGenerator(toRef(props, 'seed'), toRef(props, 'elevationRatio'),)
 
 const activePalette = computed<Required<BackdropPalette>>(() => ({
 	...DEFAULT_BACKDROP_SCENERY_COLORS,
@@ -38,13 +38,19 @@ const midgroundLayerOffset = computed(() => -((effectiveScroll.value * 0.45) % v
 const foregroundLayerOffset = computed(() => -((effectiveScroll.value * 0.8) % viewBoxWidth))
 
 const sunPlacement = computed(() => {
+	const elevationLiftPixels = Math.round(viewBoxHeight * Math.max(0, props.elevationRatio) * 0.25)
 	if(props.timeOfDay === 'morning') {
-		return {centerX: 210, centerY: 430, radius: 58, opacity: 1}
+		return {centerX: 210, centerY: 430 - elevationLiftPixels, radius: 58, opacity: 1}
 	}
 	if(props.timeOfDay === 'evening') {
-		return {centerX: 990, centerY: 435, radius: 60, opacity: 1}
+		return {centerX: 990, centerY: 435 - elevationLiftPixels, radius: 60, opacity: 1}
 	}
-	return {centerX: 960, centerY: 135, radius: 46, opacity: props.timeOfDay === 'day' ? 1 : 0}
+	return {
+		centerX: 960,
+		centerY: Math.max(92, 135 - elevationLiftPixels),
+		radius: 46,
+		opacity: props.timeOfDay === 'day' ? 1 : 0,
+	}
 })
 
 const moonOpacity = computed(() => (props.timeOfDay === 'night' ? 1 : 0))

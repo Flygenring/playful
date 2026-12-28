@@ -83,4 +83,5 @@ export interface ProceduralBackdropProps {
 	palette?: BackdropPalette
 	timeOfDay?: TimeOfDay
 	sceneryVariant?: BackdropSceneryVariant
+	elevationRatio?: number
 }

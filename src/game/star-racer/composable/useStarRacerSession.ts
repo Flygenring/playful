@@ -102,7 +102,7 @@ export function useStarRacerSession(
 	let nextClusterWorldX = 480
 	let nextSmokePuffId = 1
 	let smokeSpawnTimer = 0
-	let levelCompleteTimer = 0
+	let levelCompleteTimer = ref(0)
 	let wasForwardHeld = false
 
 	const vehicle = reactive<VehicleState>({
@@ -127,6 +127,9 @@ export function useStarRacerSession(
 	const smokePuffs = ref<Array<ExhaustSmokePuff>>(new Array<ExhaustSmokePuff>())
 
 	const levelStarQuota = computed(() => computeLevelStarQuota(level.value))
+	const levelCompleteRemainingSeconds = computed(() =>
+		Math.max(1, Math.ceil(LEVEL_CELEBRATION_DURATION_SECONDS - levelCompleteTimer.value)),
+	)
 	const isUpsideDown = computed(() => isVehicleUpsideDown(vehicle))
 	const cameraWorldX = computed(() => vehicle.worldX - trackViewBoxWidth.value * screenAnchorRatio.value,)
 	const terrainPath = computed(() =>
@@ -367,7 +370,7 @@ export function useStarRacerSession(
 					clearPedalInputs()
 					playSynthesizedTone('celebrate')
 					phase.value = 'level-complete'
-					levelCompleteTimer = 0
+					levelCompleteTimer.value = 0
 					return
 				}
 			}
@@ -379,8 +382,8 @@ export function useStarRacerSession(
 		onFrame: (deltaSeconds) => {
 			if(phase.value === 'level-complete') {
 				advanceSimulationFrame(deltaSeconds)
-				levelCompleteTimer += deltaSeconds
-				if(levelCompleteTimer >= LEVEL_CELEBRATION_DURATION_SECONDS) {
+				levelCompleteTimer.value += deltaSeconds
+				if(levelCompleteTimer.value >= LEVEL_CELEBRATION_DURATION_SECONDS) {
 					advanceToNextLevel()
 				}
 				return
@@ -406,7 +409,7 @@ export function useStarRacerSession(
 		level.value = INITIAL_LEVEL
 		starsInLevel.value = 0
 		score.value = 0
-		levelCompleteTimer = 0
+		levelCompleteTimer.value = 0
 		configureStageTrack(INITIAL_LEVEL, 0)
 		phase.value = 'playing'
 		startLoop()
@@ -423,7 +426,7 @@ export function useStarRacerSession(
 		level.value = snapshot.level
 		starsInLevel.value = snapshot.starsInLevel
 		score.value = snapshot.score
-		levelCompleteTimer = 0
+		levelCompleteTimer.value = 0
 		resumableSnapshot.value = null
 		clearGameSnapshot(STAR_RACER_GAME_ID)
 		configureStageTrack(snapshot.level, snapshot.worldX)
@@ -434,7 +437,7 @@ export function useStarRacerSession(
 	function advanceToNextLevel(): void {
 		level.value += 1
 		starsInLevel.value = 0
-		levelCompleteTimer = 0
+		levelCompleteTimer.value = 0
 		clearPedalInputs()
 		configureStageTrack(level.value, 0)
 		phase.value = 'playing'
@@ -479,6 +482,7 @@ export function useStarRacerSession(
 		level,
 		starsInLevel,
 		levelStarQuota,
+		levelCompleteRemainingSeconds,
 		score,
 		highScore,
 		hasResumableGame,

@@ -8,11 +8,13 @@ withDefaults(
 		resumeAriaText: string
 		accentBorderColor?: string
 		accentTextColor?: string
+		size?: 'standard' | 'large'
 	}>(),
 	{
 		canResume: false,
 		accentBorderColor: '#0369a1',
 		accentTextColor: '#0369a1',
+		size: 'standard',
 	},
 )
 
@@ -23,7 +25,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-	<div class="stage-panel">
+	<div class="stage-panel" :class="`is-${size}`">
 		<button
 			v-if="canResume"
 			type="button"
@@ -51,6 +53,10 @@ const emit = defineEmits<{
 			</button>
 		</template>
 	</div>
+
+	<div v-if="!canResume && $slots.footer" class="stage-footer">
+		<slot name="footer"/>
+	</div>
 </template>
 
 <style scoped>
@@ -67,6 +73,23 @@ const emit = defineEmits<{
 	text-align: center;
 }
 
+.stage-footer {
+	position: absolute;
+	left: 50%;
+	bottom: max(1.25rem, env(safe-area-inset-bottom, 1.25rem));
+	transform: translateX(-50%);
+	z-index: 6;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 0 1.25rem;
+	width: 100%;
+	max-width: 36rem;
+	text-align: center;
+	pointer-events: none;
+}
+
 .start-action {
 	padding: 0.95rem 2.75rem;
 	border: 4px solid #0369a1;
@@ -80,6 +103,14 @@ const emit = defineEmits<{
 	touch-action: manipulation;
 	box-shadow: 0 10px 22px rgba(15, 23, 42, 0.2);
 	transition: transform 110ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.stage-panel.is-large .start-action {
+	padding: 1.25rem 3.75rem;
+	border-width: 5px;
+	border-bottom-width: 10px;
+	font-size: clamp(1.55rem, 3.4vw, 1.95rem);
+	box-shadow: 0 14px 28px rgba(15, 23, 42, 0.26);
 }
 
 .start-action:active {

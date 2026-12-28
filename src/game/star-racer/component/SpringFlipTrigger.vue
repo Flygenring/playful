@@ -69,8 +69,9 @@ const emit = defineEmits<{
 
 <style scoped>
 .spring-flip-trigger {
-	width: clamp(6.8rem, 16.5vw, 9.25rem);
-	height: clamp(6.8rem, 16.5vw, 9.25rem);
+	pointer-events: auto;
+	width: clamp(8rem, 19vw, 10.75rem);
+	height: clamp(8rem, 19vw, 10.75rem);
 	padding: 0;
 	border: none;
 	background: transparent;

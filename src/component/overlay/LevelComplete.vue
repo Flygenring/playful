@@ -9,16 +9,20 @@ const props = withDefaults(
 		subtitle?: string
 		playerGreetingTemplate?: string
 		textShadowColor?: string
+		countdownSeconds?: number
 	}>(),
 	{
 		subtitle: undefined,
 		playerGreetingTemplate: undefined,
 		textShadowColor: 'rgba(15, 23, 42, 0.35)',
+		countdownSeconds: undefined,
 	},
 )
 
 const {formatText} = useLocale()
 const {settings} = useParentalSession()
+
+const hasPlaqueSign = computed(() => props.countdownSeconds !== undefined)
 
 const formattedGreeting = computed<string | null>(() => {
 	if(!settings.playerName || !props.playerGreetingTemplate) {
@@ -27,17 +31,21 @@ const formattedGreeting = computed<string | null>(() => {
 	return formatText(props.playerGreetingTemplate, {name: settings.playerName})
 })
 
-const shadowStyle = computed(() => ({
-	textShadow: `0 2px 0 ${props.textShadowColor}`,
-}))
+const shadowStyle = computed(() =>
+	hasPlaqueSign.value ? undefined : {textShadow: `0 2px 0 ${props.textShadowColor}`},
+)
 
-const titleShadowStyle = computed(() => ({
-	textShadow: `0 4px 0 ${props.textShadowColor}`,
-}))
+const titleShadowStyle = computed(() =>
+	hasPlaqueSign.value ? undefined : {textShadow: `0 4px 0 ${props.textShadowColor}`},
+)
 </script>
 
 <template>
-	<div class="center-panel celebration-panel" role="status">
+	<div
+		class="center-panel celebration-panel"
+		:class="{'is-plaque': hasPlaqueSign}"
+		role="status"
+	>
 		<p v-if="formattedGreeting" class="player-shoutout" :style="shadowStyle">
 			{{ formattedGreeting }}
 		</p>
@@ -47,6 +55,9 @@ const titleShadowStyle = computed(() => ({
 		<p v-if="subtitle" class="prompt-line" :style="shadowStyle">
 			{{ subtitle }}
 		</p>
+		<div v-if="countdownSeconds !== undefined" :key="countdownSeconds" class="countdown-badge">
+			{{ countdownSeconds }}
+		</div>
 		<slot/>
 	</div>
 </template>
@@ -62,6 +73,65 @@ const titleShadowStyle = computed(() => ({
 	padding: 1.5rem;
 	max-width: 26rem;
 	text-align: center;
+}
+
+.center-panel.is-plaque {
+	max-width: 28rem;
+	padding: 1.65rem 2rem;
+	border: 5px solid #0369a1;
+	border-bottom-width: 10px;
+	border-radius: 2rem;
+	background: #ffffff;
+	color: #0f172a;
+	box-shadow: 0 18px 34px rgba(15, 23, 42, 0.28),
+	inset 0 4px 0 #bae6fd;
+}
+
+.center-panel.is-plaque .player-shoutout {
+	color: #0284c7;
+}
+
+.center-panel.is-plaque .level-complete-title {
+	color: #15803d;
+}
+
+.center-panel.is-plaque .prompt-line {
+	color: #334155;
+	font-size: 1.15rem;
+}
+
+.countdown-badge {
+	width: 4.25rem;
+	height: 4.25rem;
+	border: 4px solid #854d0e;
+	border-bottom-width: 7px;
+	border-radius: 50%;
+	background: #facc15;
+	color: #78350f;
+	font-size: 2rem;
+	font-weight: 900;
+	line-height: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-variant-numeric: tabular-nums;
+	box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
+	animation: countdown-tick 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes countdown-tick {
+	0% {
+		transform: scale(0.75);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.countdown-badge {
+		animation: none;
+	}
 }
 
 .player-shoutout {

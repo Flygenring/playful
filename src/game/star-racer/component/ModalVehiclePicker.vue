@@ -29,7 +29,7 @@ function chooseVehicle(vehicleId: VehicleType): void {
 <template>
 	<ModalBase
 		class="vehicle-picker-overlay"
-		max-width="32rem"
+		max-width="min(46rem, 94vw)"
 		:z-index="950"
 		:title="copy.vehiclePicker.title"
 		:title-color="STAR_RACER_PALETTE.hillBorder"
@@ -67,17 +67,24 @@ function chooseVehicle(vehicleId: VehicleType): void {
 
 <style scoped>
 .vehicle-grid {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-	gap: 0.9rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
+	gap: clamp(0.65rem, 2vw, 1rem);
+	padding: 0.15rem 0.25rem 0.35rem;
 }
 
 .vehicle-card {
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 0.65rem;
-	padding: 1rem 0.75rem;
+	justify-content: center;
+	gap: clamp(0.45rem, 1.5vh, 0.7rem);
+	padding: clamp(0.75rem, 2vh, 1.1rem) 0.65rem;
 	border: 3.5px solid #cbd5e1;
 	border-bottom-width: 7px;
 	border-radius: 1.25rem;
@@ -100,17 +107,19 @@ function chooseVehicle(vehicleId: VehicleType): void {
 
 .vehicle-preview-svg {
 	width: 100%;
-	max-width: 11rem;
-	height: 7.5rem;
+	max-width: clamp(8.5rem, 22vw, 11.5rem);
+	height: clamp(5.5rem, 16vh, 7.75rem);
 	overflow: visible;
 }
 
 .vehicle-name {
-	font-size: 1.1rem;
+	font-size: clamp(0.98rem, 2.2vw, 1.15rem);
 	font-weight: 800;
+	text-align: center;
 }
 
 .picker-footer {
+	flex-shrink: 0;
 	display: flex;
 	justify-content: flex-end;
 	padding-top: 0.75rem;

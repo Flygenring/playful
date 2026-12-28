@@ -5,7 +5,7 @@ export const STORAGE_KEY_STAR_RACER_HIGH_SCORE = 'playful.starRacer.highScore.v1
 
 export const INITIAL_LEVEL = 1
 export const STARS_PER_LEVEL_MULTIPLIER = 12
-export const LEVEL_CELEBRATION_DURATION_SECONDS = 1.7
+export const LEVEL_CELEBRATION_DURATION_SECONDS = 3
 
 export const TRACK_BASE_GROUND_Y = 445
 export const TRACK_VIEWBOX_WIDTH = 1200

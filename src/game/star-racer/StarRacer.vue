@@ -379,6 +379,8 @@ onUnmounted(() => {
 			<!-- Start / Resume Screen -->
 			<GameStartScreen
 				v-if="session.phase.value === 'start'"
+				placement="bottom"
+				size="large"
 				:can-resume="session.hasResumableGame.value"
 				:start-text="copy.play.startAction"
 				:resume-aria-text="copy.play.resumeAction"
@@ -387,8 +389,10 @@ onUnmounted(() => {
 				@start="beginStarRacer"
 				@resume="resumeStarRacer"
 			>
-				<p class="prompt-line">{{ copy.play.taglinePrimary }}</p>
-				<p class="prompt-line">{{ copy.play.taglineSecondary }}</p>
+				<template #footer>
+					<p class="prompt-line">{{ copy.play.taglinePrimary }}</p>
+					<p class="prompt-line">{{ copy.play.taglineSecondary }}</p>
+				</template>
 			</GameStartScreen>
 
 			<!-- Strictly Three Pedal Controls During Active Play -->
@@ -435,7 +439,7 @@ onUnmounted(() => {
 				:title="formatText(copy.play.levelCompleteTitle, {level: session.level.value})"
 				:subtitle="copy.play.levelCompleteSubtitle"
 				:player-greeting-template="copy.play.wellDonePlayer"
-				text-shadow-color="rgba(15, 23, 42, 0.35)"
+				:countdown-seconds="session.levelCompleteRemainingSeconds.value"
 			/>
 		</div>
 	</GameHud>
@@ -450,9 +454,9 @@ onUnmounted(() => {
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	overflow: hidden;
 	background: linear-gradient(180deg, var(--star-racer-sky-top) 0%, var(--star-racer-sky-bottom) 100%);
 	color: #ffffff;
-	overflow: hidden;
 	touch-action: none;
 	user-select: none;
 	-webkit-user-select: none;
@@ -463,35 +467,38 @@ onUnmounted(() => {
 	inset: 0;
 	width: 100%;
 	height: 100%;
+	display: block;
 	pointer-events: none;
-	z-index: 2;
 }
 
 .hud-pill {
-	color: #ffffff;
 	padding: 0.45rem 1.05rem;
+	border-radius: 999px;
 	border: 3px solid var(--star-racer-hill-border);
 	border-bottom-width: 5px;
-	border-radius: 999px;
 	background: var(--star-racer-badge-overlay);
+	color: #ffffff;
 	font-size: 0.96rem;
 	font-weight: 700;
 	white-space: nowrap;
 }
 
 .vehicle-trigger {
-	height: 2.65rem;
-	padding: 0.2rem 0.65rem;
+	pointer-events: auto;
+	width: 4.1rem;
+	height: 2.85rem;
+	padding: 0.2rem 0.4rem;
+	border-radius: 999px;
 	border: 3px solid var(--star-racer-hill-border);
 	border-bottom-width: 5px;
-	border-radius: 999px;
 	background: #ffffff;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	cursor: pointer;
 	touch-action: manipulation;
-	transition: transform 130ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	-webkit-tap-highlight-color: transparent;
+	transition: transform 110ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .vehicle-trigger:active {
@@ -499,22 +506,31 @@ onUnmounted(() => {
 }
 
 .vehicle-trigger-svg {
-	width: 2.5rem;
-	height: 1.75rem;
+	width: 100%;
+	height: 100%;
 	overflow: visible;
+}
+
+.prompt-line {
+	margin: 0;
+	font-size: 1.3rem;
+	font-weight: 700;
+	line-height: 1.35;
+	text-shadow: 0 2px 0 rgba(15, 23, 42, 0.32);
 }
 
 .pedal-cluster {
 	position: absolute;
-	bottom: max(1.25rem, env(safe-area-inset-bottom, 1.25rem));
-	z-index: 7;
+	bottom: max(18px, env(safe-area-inset-bottom));
+	z-index: 8;
 	display: flex;
 	align-items: center;
-	gap: clamp(0.85rem, 2.2vw, 1.45rem);
+	gap: 16px;
+	pointer-events: none;
 }
 
 .pedal-cluster.is-left {
-	left: max(1.25rem, env(safe-area-inset-left, 1.25rem));
+	left: max(20px, env(safe-area-inset-left));
 }
 
 .pedal-cluster.is-center {
@@ -523,14 +539,12 @@ onUnmounted(() => {
 }
 
 .pedal-cluster.is-right {
-	right: max(1.25rem, env(safe-area-inset-right, 1.25rem));
+	right: max(20px, env(safe-area-inset-right));
 }
 
-.prompt-line {
-	margin: 0;
-	font-size: 1.3rem;
-	font-weight: 700;
-	line-height: 1.35;
-	text-shadow: 0 2px 0 rgba(15, 23, 42, 0.35);
+@media (orientation: portrait) {
+	.pedal-cluster.is-center {
+		bottom: clamp(154px, 25vh, 220px);
+	}
 }
 </style>

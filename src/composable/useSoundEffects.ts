@@ -1,4 +1,4 @@
-import { useParentalSession } from './useParentalSession'
+import {useParentalSession} from './useParentalSession'
 import type {SynthesizedTonePreset} from '@/type/audio'
 
 const TONE_FREQUENCIES: Record<SynthesizedTonePreset, Array<number>> = {
@@ -25,13 +25,13 @@ let sharedAudioContext: AudioContext | null = null
 const decodedBuffers = new Map<string, AudioBuffer>()
 
 function obtainAudioContext(): AudioContext | null {
-	if (typeof window === 'undefined') {
+	if(typeof window === 'undefined') {
 		return null
 	}
-	if (!sharedAudioContext) {
+	if(!sharedAudioContext) {
 		const AudioContextConstructor =
-			window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-		if (AudioContextConstructor) {
+			window.AudioContext || (window as unknown as {webkitAudioContext?: typeof AudioContext}).webkitAudioContext
+		if(AudioContextConstructor) {
 			sharedAudioContext = new AudioContextConstructor()
 		}
 	}
@@ -39,14 +39,14 @@ function obtainAudioContext(): AudioContext | null {
 }
 
 export function useSoundEffects() {
-	const { settings } = useParentalSession()
+	const {settings} = useParentalSession()
 
 	/**
 	 * Unlocks iOS Safari AudioContext on the child's first pointer interaction.
 	 */
 	async function unlockAudioEngine(): Promise<void> {
 		const context = obtainAudioContext()
-		if (context && context.state === 'suspended') {
+		if(context && context.state === 'suspended') {
 			try {
 				await context.resume()
 			} catch {
@@ -57,7 +57,7 @@ export function useSoundEffects() {
 
 	async function preloadAudioBuffer(soundKey: string, relativeUrl: string): Promise<void> {
 		const context = obtainAudioContext()
-		if (!context || decodedBuffers.has(soundKey)) {
+		if(!context || decodedBuffers.has(soundKey)) {
 			return
 		}
 		try {
@@ -70,16 +70,33 @@ export function useSoundEffects() {
 		}
 	}
 
-	function playBufferedSound(soundKey: string): void {
-		if (settings.isMuted) {
-			return
+
+	function resolvePlayableAudioContext(): AudioContext | null {
+		if(settings.isMuted) {
+			return null
 		}
 		const context = obtainAudioContext()
-		const buffer = decodedBuffers.get(soundKey)
-		if (!context || !buffer) {
-			return
+		if(!context) {
+			return null
 		}
 		void unlockAudioEngine()
+		return context
+	}
+
+	async function playAudioUrl(relativeUrl: string): Promise<void> {
+		if(settings.isMuted) {
+			return
+		}
+		await preloadAudioBuffer(relativeUrl, relativeUrl)
+		playBufferedSound(relativeUrl)
+	}
+
+	function playBufferedSound(soundKey: string): void {
+		const context = resolvePlayableAudioContext()
+		const buffer = decodedBuffers.get(soundKey)
+		if(!context || !buffer) {
+			return
+		}
 		const source = context.createBufferSource()
 		source.buffer = buffer
 		source.connect(context.destination)
@@ -87,14 +104,10 @@ export function useSoundEffects() {
 	}
 
 	function playSynthesizedTone(preset: SynthesizedTonePreset): void {
-		if (settings.isMuted) {
+		const context = resolvePlayableAudioContext()
+		if(!context) {
 			return
 		}
-		const context = obtainAudioContext()
-		if (!context) {
-			return
-		}
-		void unlockAudioEngine()
 
 		const frequencies = TONE_FREQUENCIES[preset]
 		const startTime = context.currentTime
@@ -121,14 +134,10 @@ export function useSoundEffects() {
 	}
 
 	function playRisingPop(comboCount: number): void {
-		if(settings.isMuted) {
-			return
-		}
-		const context = obtainAudioContext()
+		const context = resolvePlayableAudioContext()
 		if(!context) {
 			return
 		}
-		void unlockAudioEngine()
 
 		const now = context.currentTime
 		const clampedCombo = Math.min(Math.max(0, comboCount), RISING_POP_COMBO_CAP)
@@ -150,14 +159,10 @@ export function useSoundEffects() {
 	}
 
 	function playCountdownTone(isGo: boolean): void {
-		if(settings.isMuted) {
-			return
-		}
-		const context = obtainAudioContext()
+		const context = resolvePlayableAudioContext()
 		if(!context) {
 			return
 		}
-		void unlockAudioEngine()
 
 		const now = context.currentTime
 		const duration = isGo ? 0.25 : 0.12
@@ -180,6 +185,7 @@ export function useSoundEffects() {
 	return {
 		unlockAudioEngine,
 		preloadAudioBuffer,
+		playAudioUrl,
 		playBufferedSound,
 		playSynthesizedTone,
 		playRisingPop,

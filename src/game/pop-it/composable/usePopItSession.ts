@@ -1,4 +1,4 @@
-import {computed, onUnmounted, ref, watch, type Ref} from 'vue'
+import {computed, ref, watch, type Ref} from 'vue'
 import {useGameLoop} from '@/composable/useGameLoop'
 import {useGameResume} from '@/composable/useGameResume'
 import {useHighScore} from '@/composable/useHighScore'
@@ -47,8 +47,8 @@ export function usePopItSession(
 	callbacks: PopItSessionCallbacks,
 ) {
 	const {preferences} = usePopItSettings()
-	const {isGamePaused, setGameplayActive} = useParentalSession()
-	const {saveGameSnapshot, peekGameSnapshot, clearGameSnapshot} = useGameResume()
+	const {isGamePaused} = useParentalSession()
+	const {peekGameSnapshot, clearGameSnapshot, bindRoundLifecycle} = useGameResume()
 	const {highScore, recordScore} = useHighScore(STORAGE_KEY_POP_IT_HIGH_SCORE)
 	const {playRisingPop, playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
@@ -72,27 +72,18 @@ export function usePopItSession(
 	let nextEntityId = 1
 	let levelCompleteTimer = 0
 
-	watch(
+	bindRoundLifecycle<PopItPhase, PopItResumeSnapshot>({
+		gameId: POP_IT_GAME_ID,
 		phase,
-		(currentPhase) => {
-			setGameplayActive(currentPhase === 'playing')
-		},
-		{immediate: true},
-	)
-
-	onUnmounted(() => {
-		setGameplayActive(false)
-		if(
-			phase.value === 'playing' &&
-			(level.value > INITIAL_LEVEL || poppedInLevel.value > 0 || score.value > 0)
-		) {
-			saveGameSnapshot<PopItResumeSnapshot>(POP_IT_GAME_ID, {
-				level: level.value,
-				poppedInLevel: poppedInLevel.value,
-				score: score.value,
-				gameMode: preferences.gameMode,
-			})
-		}
+		isPlayingPhase: (currentPhase) => currentPhase === 'playing',
+		canSaveSnapshot: () =>
+			phase.value === 'playing' && (level.value > INITIAL_LEVEL || poppedInLevel.value > 0 || score.value > 0),
+		createSnapshot: () => ({
+			level: level.value,
+			poppedInLevel: poppedInLevel.value,
+			score: score.value,
+			gameMode: preferences.gameMode,
+		}),
 	})
 
 	watch(

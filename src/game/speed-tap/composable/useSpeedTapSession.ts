@@ -1,4 +1,4 @@
-import {computed, onUnmounted, ref, watch} from 'vue'
+import {computed, ref, watch} from 'vue'
 import {useGameLoop} from '@/composable/useGameLoop'
 import {useGameResume} from '@/composable/useGameResume'
 import {useHighScore} from '@/composable/useHighScore'
@@ -41,8 +41,8 @@ interface SpeedTapResumeSnapshot {
 export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 	const {preferences} = useSpeedTapSettings()
 	const {copy} = useSpeedTapLocale()
-	const {isGamePaused, setGameplayActive} = useParentalSession()
-	const {saveGameSnapshot, peekGameSnapshot, clearGameSnapshot} = useGameResume()
+	const {isGamePaused} = useParentalSession()
+	const {peekGameSnapshot, clearGameSnapshot, bindRoundLifecycle} = useGameResume()
 	const {playRisingPop, playCountdownTone, playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
 	const isUnlimited = computed(() => preferences.durationSeconds <= 0)
@@ -68,24 +68,17 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 	const countdownStepElapsed = ref(0)
 	const isNewRecord = ref(false)
 
-	watch(
+	bindRoundLifecycle<RoundPhase, SpeedTapResumeSnapshot>({
+		gameId: SPEED_TAP_GAME_ID,
 		phase,
-		(currentPhase) => {
-			setGameplayActive(currentPhase === 'playing' || currentPhase === 'countdown')
-		},
-		{immediate: true},
-	)
-
-	onUnmounted(() => {
-		setGameplayActive(false)
-		if(phase.value === 'playing' && score.value > 0) {
-			saveGameSnapshot<SpeedTapResumeSnapshot>(SPEED_TAP_GAME_ID, {
-				score: score.value,
-				elapsedSeconds: elapsedSeconds.value,
-				remainingSeconds: remainingSeconds.value,
-				durationSeconds: preferences.durationSeconds,
-			})
-		}
+		isPlayingPhase: (currentPhase) => currentPhase === 'playing' || currentPhase === 'countdown',
+		canSaveSnapshot: () => phase.value === 'playing' && score.value > 0,
+		createSnapshot: () => ({
+			score: score.value,
+			elapsedSeconds: elapsedSeconds.value,
+			remainingSeconds: remainingSeconds.value,
+			durationSeconds: preferences.durationSeconds,
+		}),
 	})
 
 	watch(

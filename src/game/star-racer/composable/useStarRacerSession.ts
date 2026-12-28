@@ -1,4 +1,4 @@
-import {computed, onUnmounted, reactive, ref, watch, type Ref} from 'vue'
+import {computed, reactive, ref, watch, type Ref} from 'vue'
 import {useGameLoop} from '@/composable/useGameLoop'
 import {useGameResume} from '@/composable/useGameResume'
 import {useHighScore} from '@/composable/useHighScore'
@@ -75,8 +75,8 @@ export function useStarRacerSession(
 	trackViewBoxHeight: Ref<number> = ref(TRACK_VIEWBOX_HEIGHT),
 ) {
 	const {preferences} = useStarRacerSettings()
-	const {settings, isGamePaused, setGameplayActive} = useParentalSession()
-	const {saveGameSnapshot, peekGameSnapshot, clearGameSnapshot} = useGameResume()
+	const {settings, isGamePaused} = useParentalSession()
+	const {peekGameSnapshot, clearGameSnapshot, bindRoundLifecycle} = useGameResume()
 	const {playRisingPop, playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 	const {highScore, recordScore} = useHighScore(STORAGE_KEY_STAR_RACER_HIGH_SCORE)
 
@@ -141,13 +141,20 @@ export function useStarRacerSession(
 		),
 	)
 
-	watch(
+	bindRoundLifecycle<StarRacerPhase, StarRacerResumeSnapshot>({
+		gameId: STAR_RACER_GAME_ID,
 		phase,
-		(currentPhase) => {
-			setGameplayActive(currentPhase === 'playing')
-		},
-		{immediate: true},
-	)
+		isPlayingPhase: (currentPhase) => currentPhase === 'playing',
+		canSaveSnapshot: () =>
+			phase.value === 'playing' &&
+			(level.value > INITIAL_LEVEL || starsInLevel.value > 0 || score.value > 0),
+		createSnapshot: () => ({
+			level: level.value,
+			starsInLevel: starsInLevel.value,
+			score: score.value,
+			worldX: vehicle.worldX,
+		}),
+	})
 
 	watch(
 		() => [preferences.vehicle, preferences.showObstacles],
@@ -157,21 +164,6 @@ export function useStarRacerSession(
 			}
 		},
 	)
-
-	onUnmounted(() => {
-		setGameplayActive(false)
-		if(
-			phase.value === 'playing' &&
-			(level.value > INITIAL_LEVEL || starsInLevel.value > 0 || score.value > 0)
-		) {
-			saveGameSnapshot<StarRacerResumeSnapshot>(STAR_RACER_GAME_ID, {
-				level: level.value,
-				starsInLevel: starsInLevel.value,
-				score: score.value,
-				worldX: vehicle.worldX,
-			})
-		}
-	})
 
 	function clearPedalInputs(): void {
 		isReverseHeld.value = false

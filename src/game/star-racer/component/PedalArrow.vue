@@ -22,6 +22,17 @@ const arrowRotation = computed(() => {
 	}
 	return undefined
 })
+
+function captureAndBeginPress(event: PointerEvent): void {
+	if(event.currentTarget instanceof Element && 'setPointerCapture' in event.currentTarget) {
+		event.currentTarget.setPointerCapture(event.pointerId)
+	}
+	emit('pressStart', event)
+}
+
+function finishPress(event: PointerEvent): void {
+	emit('pressEnd', event)
+}
 </script>
 
 <template>
@@ -29,10 +40,9 @@ const arrowRotation = computed(() => {
 		type="button"
 		class="pedal-arrow"
 		:class="[`action-${action}`, {'is-pressed': isPressed}]"
-		@pointerdown.prevent.stop="emit('pressStart', $event)"
-		@pointerup.stop="emit('pressEnd', $event)"
-		@pointercancel.stop="emit('pressEnd', $event)"
-		@pointerleave.stop="emit('pressEnd', $event)"
+		@pointerdown.prevent.stop="captureAndBeginPress"
+		@pointerup.stop="finishPress"
+		@pointercancel.stop="finishPress"
 		@contextmenu.prevent
 	>
 		<svg class="pedal-svg" viewBox="0 0 112 112" aria-hidden="true">
@@ -74,6 +84,7 @@ const arrowRotation = computed(() => {
 
 <style scoped>
 .pedal-arrow {
+	pointer-events: auto;
 	width: clamp(6rem, 14.5vw, 8.25rem);
 	height: clamp(6rem, 14.5vw, 8.25rem);
 	padding: 0;
@@ -97,5 +108,6 @@ const arrowRotation = computed(() => {
 	width: 100%;
 	height: 100%;
 	overflow: visible;
+	pointer-events: none;
 }
 </style>

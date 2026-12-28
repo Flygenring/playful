@@ -12,6 +12,7 @@ export const STAR_RACER_VEHICLES: ReadonlyArray<VehicleDefinition> = Array.of<Ve
 		maxSpeedMultiplier: 1,
 		accelerationMultiplier: 1.15,
 		wheelRadiusPixels: CAR_WHEEL_RADIUS_PIXELS,
+		terrainAmplitudeMultiplier: 1,
 		wheelie: {
 			torqueRate: 3.4,
 			launchTorqueRate: 5.5,
@@ -28,6 +29,7 @@ export const STAR_RACER_VEHICLES: ReadonlyArray<VehicleDefinition> = Array.of<Ve
 		maxSpeedMultiplier: 0.8,
 		accelerationMultiplier: 1.2,
 		wheelRadiusPixels: 50,
+		terrainAmplitudeMultiplier: 1.22,
 		wheelie: {
 			torqueRate: 6.2,
 			launchTorqueRate: 7.5,
@@ -44,6 +46,7 @@ export const STAR_RACER_VEHICLES: ReadonlyArray<VehicleDefinition> = Array.of<Ve
 		maxSpeedMultiplier: 1.25,
 		accelerationMultiplier: 1.25,
 		wheelRadiusPixels: 52,
+		terrainAmplitudeMultiplier: 1.42,
 		wheelie: {
 			torqueRate: 7,
 			launchTorqueRate: 7.5,

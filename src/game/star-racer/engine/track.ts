@@ -27,21 +27,24 @@ export function computeLevelStarQuota(level: number): number {
 	return Math.max(1, level) * STARS_PER_LEVEL_MULTIPLIER
 }
 
-export function createTrackHarmonics(seed: number): ReadonlyArray<TrackHarmonic> {
+export function createTrackHarmonics(
+	seed: number,
+	amplitudeMultiplier = 1,
+): ReadonlyArray<TrackHarmonic> {
 	const random = createSeededRandom(seed)
 	return Array.of<TrackHarmonic>(
 		{
-			amplitude: 68 + random() * 24,
+			amplitude: (86 + random() * 28) * amplitudeMultiplier,
 			frequency: 0.0021 + random() * 0.0005,
 			phase: random() * Math.PI * 2,
 		},
 		{
-			amplitude: 34 + random() * 18,
+			amplitude: (44 + random() * 22) * amplitudeMultiplier,
 			frequency: 0.0048 + random() * 0.001,
 			phase: random() * Math.PI * 2,
 		},
 		{
-			amplitude: 14 + random() * 10,
+			amplitude: (18 + random() * 12) * amplitudeMultiplier,
 			frequency: 0.0105 + random() * 0.002,
 			phase: random() * Math.PI * 2,
 		},

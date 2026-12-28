@@ -100,6 +100,7 @@ export interface VehicleDefinition {
 	readonly maxSpeedMultiplier: number
 	readonly accelerationMultiplier: number
 	readonly wheelRadiusPixels: number
+	readonly terrainAmplitudeMultiplier: number
 	readonly wheelie: VehicleWheeliePhysics | null
 }
 

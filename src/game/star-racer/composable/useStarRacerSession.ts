@@ -24,6 +24,7 @@ import {
 	TRACK_VIEWBOX_HEIGHT,
 	TRACK_VIEWBOX_WIDTH,
 } from '../constant/physics'
+import {resolveVehicleDefinition} from '../constant/vehicles'
 import {stepExhaustSmokeEffects} from '../engine/effects'
 import {
 	createClusterObstacle,
@@ -269,7 +270,8 @@ export function useStarRacerSession(
 	}
 
 	function configureStageTrack(targetLevel: number, startWorldX: number): void {
-		harmonics = createTrackHarmonics(BASE_TRACK_SEED + targetLevel)
+		const vehicleConfig = resolveVehicleDefinition(preferences.vehicle)
+		harmonics = createTrackHarmonics(BASE_TRACK_SEED + targetLevel, vehicleConfig.terrainAmplitudeMultiplier,)
 		stars.value = new Array<StarCollectible>()
 		obstacles.value = new Array<TrackObstacle>()
 		smokePuffs.value = new Array<ExhaustSmokePuff>()

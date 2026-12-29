@@ -8,7 +8,6 @@ import {REGISTERED_GAMES} from '@/game/registry'
 import {LOBBY_SWIPE_THRESHOLD_PIXELS, LOBBY_TILES_PER_PAGE, PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constant/interface'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import {submitSolvedParentalChallenge} from '@/test/parentalChallengeHelper'
-import '@/view/Game.vue'
 import Home from './Home.vue'
 
 describe('Home Lobby Settings Trigger', () => {

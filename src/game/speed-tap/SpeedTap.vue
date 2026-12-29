@@ -3,6 +3,7 @@ import {computed, ref, watch} from 'vue'
 import ConfettiCanvas from '@/component/ConfettiCanvas.vue'
 import GameHud from '@/component/GameHud.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
+import {buildCssVariables} from '@/engine/styleVariables'
 import type {GameStageProps} from '@/type/game'
 import ActiveRound from '@/game/speed-tap/component/ActiveRound.vue'
 import ScreenCountdown from '@/game/speed-tap/component/ScreenCountdown.vue'
@@ -13,6 +14,19 @@ import {useSpeedTapSession} from '@/game/speed-tap/composable/useSpeedTapSession
 import {useSpeedTapSettings} from '@/game/speed-tap/composable/useSpeedTapSettings'
 import {SPEED_TAP_PALETTE} from '@/game/speed-tap/constant/palette'
 import {useSpeedTapLocale} from './locale'
+
+const paletteVariables = computed(() =>
+	buildCssVariables('speed-tap', {
+		bgTop: SPEED_TAP_PALETTE.backdropTop,
+		bgBottom: SPEED_TAP_PALETTE.backdropBottom,
+		border: SPEED_TAP_PALETTE.accentBorder,
+		targetSurface: SPEED_TAP_PALETTE.targetSurface,
+		targetText: SPEED_TAP_PALETTE.targetText,
+		badgeSurface: SPEED_TAP_PALETTE.badgeSurface,
+		badgeText: SPEED_TAP_PALETTE.badgeText,
+		cardOverlay: SPEED_TAP_PALETTE.cardOverlay,
+	}),
+)
 
 const TAP_CONFETTI_BURST_COUNT = 5
 const TAP_CONFETTI_UPWARD_SPREAD = 1.9
@@ -64,18 +78,6 @@ watch(isOptionsModalOpen, (isOpen) => {
 		activePointerIdentifiers.value.clear()
 	}
 })
-
-const paletteVariables = computed(() => ({
-	'--speed-tap-bg-top': SPEED_TAP_PALETTE.backdropTop,
-	'--speed-tap-bg-bottom': SPEED_TAP_PALETTE.backdropBottom,
-	'--speed-tap-accent': SPEED_TAP_PALETTE.accentPrimary,
-	'--speed-tap-border': SPEED_TAP_PALETTE.accentBorder,
-	'--speed-tap-target-surface': SPEED_TAP_PALETTE.targetSurface,
-	'--speed-tap-target-text': SPEED_TAP_PALETTE.targetText,
-	'--speed-tap-badge-surface': SPEED_TAP_PALETTE.badgeSurface,
-	'--speed-tap-badge-text': SPEED_TAP_PALETTE.badgeText,
-	'--speed-tap-card-overlay': SPEED_TAP_PALETTE.cardOverlay,
-}))
 
 function beginNewRound(): void {
 	activePointerIdentifiers.value.clear()

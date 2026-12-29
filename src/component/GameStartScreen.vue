@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import PlayTriangle from '@/component/svg/PlayTriangle.vue'
 import {OVERLAY_PALETTE} from '@/constant/color/palette'
+import {buildCssVariables} from '@/engine/styleVariables'
+
+const resumeOrbVariables = buildCssVariables('resume-orb', {
+	border: OVERLAY_PALETTE.resumeOrbBorder,
+	highlight: OVERLAY_PALETTE.resumeOrbHighlight,
+	mid: OVERLAY_PALETTE.resumeOrbMid,
+	deep: OVERLAY_PALETTE.resumeOrbDeep,
+})
 
 withDefaults(
 	defineProps<{
@@ -23,13 +31,6 @@ const emit = defineEmits<{
 	start: []
 	resume: []
 }>()
-
-const resumeOrbVariables = {
-	'--resume-orb-border': OVERLAY_PALETTE.resumeOrbBorder,
-	'--resume-orb-highlight': OVERLAY_PALETTE.resumeOrbHighlight,
-	'--resume-orb-mid': OVERLAY_PALETTE.resumeOrbMid,
-	'--resume-orb-deep': OVERLAY_PALETTE.resumeOrbDeep,
-}
 </script>
 
 <template>

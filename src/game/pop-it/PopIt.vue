@@ -5,6 +5,7 @@ import GameHud from '@/component/GameHud.vue'
 import GameStartScreen from '@/component/GameStartScreen.vue'
 import LevelComplete from '@/component/overlay/LevelComplete.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
+import {buildCssVariables} from '@/engine/styleVariables'
 import type {GameStageProps} from '@/type/game'
 import Balloon from './component/Balloon.vue'
 import Bubble from './component/Bubble.vue'
@@ -13,6 +14,15 @@ import {usePopItSession} from './composable/usePopItSession'
 import {usePopItSettings} from './composable/usePopItSettings'
 import {POP_IT_PALETTE} from './constant/palette'
 import {usePopItLocale} from './locale'
+
+const paletteVariables = computed(() =>
+	buildCssVariables('pop-it', {
+		bgTop: POP_IT_PALETTE.backdropTop,
+		bgBottom: POP_IT_PALETTE.backdropBottom,
+		border: POP_IT_PALETTE.accentBorder,
+		cardOverlay: POP_IT_PALETTE.cardOverlay,
+	}),
+)
 
 defineProps<GameStageProps>()
 
@@ -59,16 +69,6 @@ watch(isOptionsModalOpen, (isOpen) => {
 		activeDragPointerIds.value.clear()
 	}
 })
-
-const paletteVariables = computed(() => ({
-	'--pop-it-bg-top': POP_IT_PALETTE.backdropTop,
-	'--pop-it-bg-bottom': POP_IT_PALETTE.backdropBottom,
-	'--pop-it-accent': POP_IT_PALETTE.accentPrimary,
-	'--pop-it-border': POP_IT_PALETTE.accentBorder,
-	'--pop-it-surface': POP_IT_PALETTE.surface,
-	'--pop-it-surface-text': POP_IT_PALETTE.surfaceText,
-	'--pop-it-card-overlay': POP_IT_PALETTE.cardOverlay,
-}))
 
 function toLocalCoordinates(event: PointerEvent): {x: number; y: number} {
 	const bounds = stageReference.value?.getBoundingClientRect()

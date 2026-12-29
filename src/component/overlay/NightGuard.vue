@@ -8,21 +8,22 @@ import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {OVERLAY_PALETTE} from '@/constant/color/palette'
 import {COOLDOWN_CLOCK_POLL_INTERVAL_MILLISECONDS} from '@/constant/time'
+import {buildCssVariables} from '@/engine/styleVariables'
+
+const nightStyleVariables = buildCssVariables('night', {
+	surface: OVERLAY_PALETTE.nightSurface,
+	border: OVERLAY_PALETTE.nightBorder,
+	title: OVERLAY_PALETTE.nightTitle,
+	message: OVERLAY_PALETTE.nightMessage,
+	badgeFill: OVERLAY_PALETTE.nightBadgeFill,
+	badgeBorder: OVERLAY_PALETTE.nightBadgeBorder,
+})
 
 const {messages, formatText} = useLocale()
 const {settings, overrideNightRestriction, refreshCooldownClock} = useParentalSession()
 
 const isGateOpen = ref(false)
 let pollIntervalHandle: ReturnType<typeof setInterval> | null = null
-
-const nightStyleVariables = {
-	'--night-surface': OVERLAY_PALETTE.nightSurface,
-	'--night-border': OVERLAY_PALETTE.nightBorder,
-	'--night-title': OVERLAY_PALETTE.nightTitle,
-	'--night-message': OVERLAY_PALETTE.nightMessage,
-	'--night-badge-fill': OVERLAY_PALETTE.nightBadgeFill,
-	'--night-badge-border': OVERLAY_PALETTE.nightBadgeBorder,
-}
 
 function requestNightUnlock(): void {
 	if(!settings.requireChallengeForCooldownOverride) {

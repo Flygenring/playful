@@ -3,6 +3,15 @@ import {computed} from 'vue'
 import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {OVERLAY_PALETTE} from '@/constant/color/palette'
+import {buildCssVariables} from '@/engine/styleVariables'
+
+const plaquePaletteVariables = buildCssVariables('plaque', {
+	inset: OVERLAY_PALETTE.plaqueInsetHighlight,
+	title: OVERLAY_PALETTE.plaqueTitleSuccess,
+	countdownFill: OVERLAY_PALETTE.countdownFill,
+	countdownBorder: OVERLAY_PALETTE.countdownBorder,
+	countdownText: OVERLAY_PALETTE.countdownText,
+})
 
 const props = withDefaults(
 	defineProps<{
@@ -39,14 +48,6 @@ const shadowStyle = computed(() =>
 const titleShadowStyle = computed(() =>
 	hasPlaqueSign.value ? undefined : {textShadow: `0 4px 0 ${props.textShadowColor}`},
 )
-
-const plaquePaletteVariables = {
-	'--plaque-inset': OVERLAY_PALETTE.plaqueInsetHighlight,
-	'--plaque-title': OVERLAY_PALETTE.plaqueTitleSuccess,
-	'--countdown-fill': OVERLAY_PALETTE.countdownFill,
-	'--countdown-border': OVERLAY_PALETTE.countdownBorder,
-	'--countdown-text': OVERLAY_PALETTE.countdownText,
-}
 </script>
 
 <template>
@@ -114,11 +115,11 @@ const plaquePaletteVariables = {
 .countdown-badge {
 	width: 4.25rem;
 	height: 4.25rem;
-	border: 4px solid var(--countdown-border);
+	border: 4px solid var(--plaque-countdown-border);
 	border-bottom-width: 7px;
 	border-radius: 50%;
-	background: var(--countdown-fill);
-	color: var(--countdown-text);
+	background: var(--plaque-countdown-fill);
+	color: var(--plaque-countdown-text);
 	font-size: 2rem;
 	font-weight: 900;
 	line-height: 1;

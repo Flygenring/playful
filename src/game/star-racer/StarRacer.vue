@@ -6,6 +6,7 @@ import LevelComplete from '@/component/overlay/LevelComplete.vue'
 import ProceduralBackdrop from '@/component/ProceduralBackdrop.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
 import {useParentalSession} from '@/composable/useParentalSession'
+import {buildCssVariables} from '@/engine/styleVariables'
 import type {GameStageProps} from '@/type/game'
 import Options from './component/Options.vue'
 import VehiclePicker from './component/VehiclePicker.vue'
@@ -28,6 +29,15 @@ import {
 } from './constant/physics'
 import {createVehiclePreviewState, resolveVehicleDefinition} from './constant/vehicles'
 import {useStarRacerLocale} from './locale'
+
+const paletteVariables = computed(() =>
+	buildCssVariables('star-racer', {
+		skyTop: activeWorldTheme.value.backdropPalette.skyTop,
+		skyBottom: activeWorldTheme.value.backdropPalette.skyBottom,
+		hillBorder: activeWorldTheme.value.hudAccentBorder,
+		badgeOverlay: STAR_RACER_PALETTE.badgeOverlay,
+	}),
+)
 
 defineProps<GameStageProps>()
 
@@ -81,13 +91,6 @@ const session = useStarRacerSession(
 	trackViewBoxHeight,
 )
 const carScreenX = computed(() => trackViewBoxWidth.value * screenAnchorRatio.value)
-
-const paletteVariables = computed(() => ({
-	'--star-racer-sky-top': activeWorldTheme.value.backdropPalette.skyTop,
-	'--star-racer-sky-bottom': activeWorldTheme.value.backdropPalette.skyBottom,
-	'--star-racer-hill-border': activeWorldTheme.value.hudAccentBorder,
-	'--star-racer-badge-overlay': STAR_RACER_PALETTE.badgeOverlay,
-}))
 
 function syncPedalActiveStates(): void {
 	session.setReverseActive(isReversePressed.value)

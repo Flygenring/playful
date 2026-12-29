@@ -10,7 +10,10 @@ import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {useSoundEffects} from '@/composable/useSoundEffects'
 import {GAME_HUD_PALETTE} from '@/constant/color/palette'
+import {buildCssVariables} from '@/engine/styleVariables'
 import {ROUTE_NAMES} from '@/router/routes'
+
+const hudStyleVariables = buildCssVariables('hud', GAME_HUD_PALETTE)
 
 defineProps<{
 	gameId: string
@@ -70,21 +73,6 @@ const timerAccessibleLabel = computed<string>(() => {
 		formatted: formattedPlaytimeDisplay.value,
 	})
 })
-
-const hudStyleVariables = {
-	'--hud-exit-fill': GAME_HUD_PALETTE.exitFill,
-	'--hud-exit-highlight': GAME_HUD_PALETTE.exitHighlight,
-	'--hud-exit-border': GAME_HUD_PALETTE.exitBorder,
-	'--hud-timer-calm-fill': GAME_HUD_PALETTE.timerCalmFill,
-	'--hud-timer-calm-border': GAME_HUD_PALETTE.timerCalmBorder,
-	'--hud-timer-calm-text': GAME_HUD_PALETTE.timerCalmText,
-	'--hud-timer-caution-fill': GAME_HUD_PALETTE.timerCautionFill,
-	'--hud-timer-caution-border': GAME_HUD_PALETTE.timerCautionBorder,
-	'--hud-timer-caution-text': GAME_HUD_PALETTE.timerCautionText,
-	'--hud-timer-urgent-fill': GAME_HUD_PALETTE.timerUrgentFill,
-	'--hud-timer-urgent-border': GAME_HUD_PALETTE.timerUrgentBorder,
-	'--hud-timer-urgent-text': GAME_HUD_PALETTE.timerUrgentText,
-}
 
 function returnToLobby(): void {
 	void unlockAudioEngine()

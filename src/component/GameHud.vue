@@ -9,7 +9,7 @@ import {useGameLoop} from '@/composable/useGameLoop'
 import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {useSoundEffects} from '@/composable/useSoundEffects'
-import {GAME_HUD_PALETTE} from '@/constant/colorTheme'
+import {GAME_HUD_PALETTE} from '@/constant/color/palette'
 import {ROUTE_NAMES} from '@/router/routes'
 
 defineProps<{

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {LOBBY_SCROLL_ARROW_PALETTE} from '@/constant/colorTheme'
+import {LOBBY_SCROLL_ARROW_PALETTE} from '@/constant/color/palette'
 
 withDefaults(
 	defineProps<{

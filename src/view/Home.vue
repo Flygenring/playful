@@ -13,7 +13,7 @@ import type {LobbyGameEntry} from '@/type/lobby'
 import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {useSoundEffects} from '@/composable/useSoundEffects'
-import {TIME_OF_DAY_BACKDROP_PALETTES} from '@/constant/colorTheme'
+import {TIME_OF_DAY_BACKDROP_PALETTES} from '@/constant/color/backdrop'
 import {useGameRegistry} from '@/game/registry'
 import {
 	LOBBY_BACKDROP_SCROLL_SPEED,

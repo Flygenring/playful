@@ -6,7 +6,7 @@ import ActionTrigger from '@/component/control/ActionTrigger.vue'
 import CrescentMoon from '@/component/svg/CrescentMoon.vue'
 import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
-import {OVERLAY_PALETTE} from '@/constant/colorTheme'
+import {OVERLAY_PALETTE} from '@/constant/color/palette'
 import {COOLDOWN_CLOCK_POLL_INTERVAL_MILLISECONDS} from '@/constant/time'
 
 const {messages, formatText} = useLocale()

@@ -2,7 +2,7 @@
 import {computed} from 'vue'
 import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
-import {OVERLAY_PALETTE} from '@/constant/colorTheme'
+import {OVERLAY_PALETTE} from '@/constant/color/palette'
 
 const props = withDefaults(
 	defineProps<{

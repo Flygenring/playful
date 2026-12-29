@@ -1,25 +1,26 @@
+import {COLOR_TOKENS} from '@/constant/color/tokens'
 import type {PopItPalette, TargetColorSwatch} from '../types'
 
 export const POP_IT_PALETTE: PopItPalette = {
-	backdropTop: '#22c55e',
-	backdropBottom: '#86efac',
-	accentPrimary: '#16a34a',
-	accentBorder: '#14532d',
-	surface: '#ffffff',
-	surfaceText: '#14532d',
-	cardOverlay: 'rgba(20, 83, 45, 0.24)',
+	backdropTop: COLOR_TOKENS.greenBase,
+	backdropBottom: COLOR_TOKENS.greenSoft,
+	accentPrimary: COLOR_TOKENS.greenBase,
+	accentBorder: COLOR_TOKENS.greenDeep,
+	surface: COLOR_TOKENS.white,
+	surfaceText: COLOR_TOKENS.greenDeep,
+	cardOverlay: COLOR_TOKENS.overlaySoft,
 }
 
 export const TARGET_COLOR_SWATCHES: ReadonlyArray<TargetColorSwatch> = Array.of(
-	{fill: '#ef4444', highlight: '#fca5a5', border: '#7f1d1d'},
-	{fill: '#facc15', highlight: '#fef08a', border: '#713f12'},
-	{fill: '#a855f7', highlight: '#e9d5ff', border: '#581c87'},
-	{fill: '#38bdf8', highlight: '#bae6fd', border: '#0c4a6e'},
-	{fill: '#fb923c', highlight: '#fed7aa', border: '#7c2d12'},
+	{fill: COLOR_TOKENS.redBase, highlight: COLOR_TOKENS.redSoft, border: COLOR_TOKENS.redDeep},
+	{fill: COLOR_TOKENS.amberBase, highlight: COLOR_TOKENS.amberSoft, border: COLOR_TOKENS.amberDeep},
+	{fill: COLOR_TOKENS.purpleBase, highlight: COLOR_TOKENS.skySoft, border: COLOR_TOKENS.purpleDeep},
+	{fill: COLOR_TOKENS.skyBase, highlight: COLOR_TOKENS.skySoft, border: COLOR_TOKENS.skyDeep},
+	{fill: COLOR_TOKENS.orangeBase, highlight: COLOR_TOKENS.amberSoft, border: COLOR_TOKENS.amberDeep},
 )
 
 export const FINALE_TARGET_SWATCH: TargetColorSwatch = {
-	fill: '#ec4899',
-	highlight: '#fbcfe8',
-	border: '#831843',
+	fill: COLOR_TOKENS.pinkBase,
+	highlight: COLOR_TOKENS.pinkSoft,
+	border: COLOR_TOKENS.redDeep,
 }

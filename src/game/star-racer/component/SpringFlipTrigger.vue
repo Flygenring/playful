@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {OVERLAY_PALETTE} from '@/constant/colorTheme'
+import {OVERLAY_PALETTE} from '@/constant/color/palette'
 
 defineProps<{
 	isPressed: boolean

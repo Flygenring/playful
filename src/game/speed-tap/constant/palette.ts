@@ -1,13 +1,14 @@
+import {COLOR_TOKENS} from '@/constant/color/tokens'
 import type {SpeedTapPalette} from '../types'
 
 export const SPEED_TAP_PALETTE: SpeedTapPalette = {
-	backdropTop: '#0284c7',
-	backdropBottom: '#38bdf8',
-	accentPrimary: '#0284c7',
-	accentBorder: '#0369a1',
-	targetSurface: '#ffffff',
-	targetText: '#0369a1',
-	badgeSurface: '#fef08a',
-	badgeText: '#854d0e',
-	cardOverlay: 'rgba(15, 23, 42, 0.2)',
+	backdropTop: COLOR_TOKENS.skyDeep,
+	backdropBottom: COLOR_TOKENS.skyBase,
+	accentPrimary: COLOR_TOKENS.skyDeep,
+	accentBorder: COLOR_TOKENS.skyDeep,
+	targetSurface: COLOR_TOKENS.white,
+	targetText: COLOR_TOKENS.skyDeep,
+	badgeSurface: COLOR_TOKENS.amberSoft,
+	badgeText: COLOR_TOKENS.amberDeep,
+	cardOverlay: COLOR_TOKENS.overlaySoft,
 }

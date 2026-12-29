@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed} from 'vue'
 import {RouterView} from 'vue-router'
-import {CALM_PASTEL_THEME} from '@/constant/colorTheme'
+import {CALM_PASTEL_THEME} from '@/constant/color/theme'
 
 const interfaceThemeVariables = computed(() => {
 	const palette = CALM_PASTEL_THEME.interface

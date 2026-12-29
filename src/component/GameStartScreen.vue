@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import PlayTriangle from '@/component/svg/PlayTriangle.vue'
-import {OVERLAY_PALETTE} from '@/constant/colorTheme'
+import {OVERLAY_PALETTE} from '@/constant/color/palette'
 
 withDefaults(
 	defineProps<{

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {LOBBY_TITLE_SIGN_PALETTE} from '@/constant/colorTheme'
+import {LOBBY_TITLE_SIGN_PALETTE} from '@/constant/color/palette'
 import type {TitleSignProps} from '@/type/lobby'
 
 defineProps<TitleSignProps>()

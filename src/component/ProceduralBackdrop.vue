@@ -6,7 +6,8 @@ import SceneryRaceFlag from '@/component/svg/SceneryRaceFlag.vue'
 import SceneryTree from '@/component/svg/SceneryTree.vue'
 import {useBackdropGenerator} from '@/composable/useBackdropGenerator'
 import {useParentalSession} from '@/composable/useParentalSession'
-import {CALM_PASTEL_THEME, DEFAULT_BACKDROP_SCENERY_COLORS} from '@/constant/colorTheme'
+import {CALM_PASTEL_THEME} from '@/constant/color/theme'
+import {DEFAULT_BACKDROP_SCENERY_COLORS} from '@/constant/color/backdrop'
 import type {BackdropPalette, ProceduralBackdropProps} from '@/type/graphics'
 
 const props = withDefaults(defineProps<ProceduralBackdropProps>(), {

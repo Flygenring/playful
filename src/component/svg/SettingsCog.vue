@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {LOBBY_GEAR_PALETTE} from '@/constant/colorTheme'
+import {LOBBY_GEAR_PALETTE} from '@/constant/color/palette'
 </script>
 
 <template>

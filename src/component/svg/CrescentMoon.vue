@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed} from 'vue'
-import {OVERLAY_PALETTE} from '@/constant/colorTheme'
+import {OVERLAY_PALETTE} from '@/constant/color/palette'
 
 const props = withDefaults(
 	defineProps<{

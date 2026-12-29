@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {GAME_HUD_PALETTE} from '@/constant/colorTheme'
+import {GAME_HUD_PALETTE} from '@/constant/color/palette'
 </script>
 
 <template>

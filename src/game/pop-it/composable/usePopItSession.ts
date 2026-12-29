@@ -284,13 +284,13 @@ export function usePopItSession(
 		replenishTargets()
 	}
 
-	function handlePointerTap(localX: number, localY: number): void {
+	function popTargetAt(localX: number, localY: number): void {
 		if(phase.value !== 'playing') {
 			return
 		}
 
 		if(isBubblesMode.value) {
-			handlePointerDrag(localX, localY)
+			popTargetAlongSwipe(localX, localY)
 			return
 		}
 
@@ -307,7 +307,7 @@ export function usePopItSession(
 		}
 	}
 
-	function handlePointerDrag(localX: number, localY: number): void {
+	function popTargetAlongSwipe(localX: number, localY: number): void {
 		if(phase.value !== 'playing' || !isBubblesMode.value) {
 			return
 		}
@@ -337,7 +337,7 @@ export function usePopItSession(
 		startGame,
 		resumeGame,
 		cancelToStart,
-		handlePointerTap,
-		handlePointerDrag,
+		popTargetAt,
+		popTargetAlongSwipe,
 	}
 }

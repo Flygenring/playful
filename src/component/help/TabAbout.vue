@@ -33,14 +33,14 @@ defineProps<{
 	gap: 0.5rem;
 	padding: 0.85rem 1rem;
 	border-radius: 0.9rem;
-	background: #f8fafc;
+	background: var(--color-surface-subtle);
 }
 
 .section-heading {
 	margin: 0;
 	font-size: 1rem;
 	font-weight: 700;
-	color: #0369a1;
+	color: var(--color-accent-primary-dark);
 }
 
 .detail-list {
@@ -51,6 +51,6 @@ defineProps<{
 	gap: 0.4rem;
 	font-size: 0.92rem;
 	line-height: 1.45;
-	color: #334155;
+	color: var(--color-text-secondary);
 }
 </style>

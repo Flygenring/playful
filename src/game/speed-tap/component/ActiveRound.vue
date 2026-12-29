@@ -2,7 +2,7 @@
 import {ref} from 'vue'
 import {useSpeedTapLocale} from '../locale'
 import Progress from './Progress.vue'
-import TapTarget from './TapTarget.vue'
+import Target from './Target.vue'
 
 defineProps<{
 	formattedClock: string
@@ -22,7 +22,7 @@ const emit = defineEmits<{
 }>()
 
 const {copy} = useSpeedTapLocale()
-const tapTargetReference = ref<InstanceType<typeof TapTarget> | null>(null)
+const tapTargetReference = ref<InstanceType<typeof Target> | null>(null)
 
 function getTargetCenter(): {x: number; y: number} | null {
 	return tapTargetReference.value?.getCenterCoordinates() ?? null
@@ -45,7 +45,7 @@ defineExpose({
 
 		<div class="target-arena">
 			<Progress v-if="showProgress && !isUnlimited" :progress="progress"/>
-			<TapTarget
+			<Target
 				ref="tapTargetReference"
 				:is-pressed="activePointerCount > 0"
 				:prompt-text="copy.play.tapAction"

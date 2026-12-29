@@ -18,7 +18,7 @@ const SVG_CHUNK_MODULES = Array.of(
 	'/src/component/svg/SceneryRaceFlag.vue',
 	'/src/component/svg/SceneryTree.vue',
 	'/src/component/svg/SettingsCog.vue',
-	'/src/component/svg/SlidersIcon.vue',
+	'/src/component/svg/Sliders.vue',
 )
 
 const MODAL_CHUNK_MODULES = Array.of(

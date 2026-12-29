@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SlidersIcon from '@/component/svg/SlidersIcon.vue'
+import Sliders from '@/component/svg/Sliders.vue'
 
 withDefaults(
 	defineProps<{
@@ -29,7 +29,7 @@ const emit = defineEmits<{
 		@pointerdown.stop
 	>
 		<span class="sliders-icon-slot">
-			<SlidersIcon/>
+			<Sliders/>
 		</span>
 	</button>
 </template>

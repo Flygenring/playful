@@ -117,7 +117,7 @@ function closeGate(): void {
 .parental-gate-instruction {
 	margin: 0;
 	font-size: 0.95rem;
-	color: #475569;
+	color: var(--color-text-secondary);
 }
 
 .challenge-section {
@@ -141,7 +141,7 @@ function closeGate(): void {
 	min-width: 0;
 	min-height: 2.75rem;
 	padding: 0 0.875rem;
-	border: 1.5px solid #cbd5e1;
+	border: 1.5px solid var(--color-border-control);
 	border-radius: 0.75rem;
 	font-size: 1.15rem;
 	user-select: text;
@@ -151,6 +151,6 @@ function closeGate(): void {
 .feedback-error {
 	margin: 0;
 	font-size: 0.9rem;
-	color: #b91c1c;
+	color: var(--color-accent-danger);
 }
 </style>

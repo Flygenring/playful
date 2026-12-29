@@ -97,6 +97,7 @@ const emit = defineEmits<{
 	width: 100%;
 	height: 100%;
 	overflow: visible;
+	pointer-events: none;
 }
 
 @keyframes spring-pop-in {

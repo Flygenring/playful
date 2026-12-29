@@ -5,10 +5,10 @@ import GameHud from '@/component/GameHud.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
 import type {GameStageProps} from '@/type/game'
 import ActiveRound from '@/game/speed-tap/component/ActiveRound.vue'
-import CountdownScreen from '@/game/speed-tap/component/CountdownScreen.vue'
-import ResultsSummary from '@/game/speed-tap/component/ResultsSummary.vue'
-import RoundOptionsModal from '@/game/speed-tap/component/RoundOptionsModal.vue'
-import StartScreen from '@/game/speed-tap/component/StartScreen.vue'
+import ScreenCountdown from '@/game/speed-tap/component/ScreenCountdown.vue'
+import Results from '@/game/speed-tap/component/Results.vue'
+import Options from '@/game/speed-tap/component/Options.vue'
+import ScreenStart from '@/game/speed-tap/component/ScreenStart.vue'
 import {useSpeedTapSession} from '@/game/speed-tap/composable/useSpeedTapSession'
 import {useSpeedTapSettings} from '@/game/speed-tap/composable/useSpeedTapSettings'
 import {SPEED_TAP_PALETTE} from '@/game/speed-tap/constant/palette'
@@ -157,7 +157,7 @@ function closeRoundOptions(): void {
 			<ConfettiCanvas ref="confettiCanvasReference"/>
 
 			<Teleport to="body">
-				<RoundOptionsModal v-if="isOptionsModalOpen" @closed="closeRoundOptions"/>
+				<Options v-if="isOptionsModalOpen" @closed="closeRoundOptions"/>
 			</Teleport>
 
 			<div
@@ -165,14 +165,14 @@ function closeRoundOptions(): void {
 				:class="{'is-screen-wide': preferences.allowScreenWideTap && session.phase.value === 'playing'}"
 				@pointerdown="registerArenaPointerDown"
 			>
-				<StartScreen
+				<ScreenStart
 					v-if="session.phase.value === 'start'"
 					:can-resume="session.hasResumableRound.value"
 					@start="beginNewRound"
 					@resume="resumePreviousRound"
 				/>
 
-				<CountdownScreen
+				<ScreenCountdown
 					v-else-if="session.phase.value === 'countdown'"
 					:countdown-value="session.countdownValue.value"
 				/>
@@ -193,7 +193,7 @@ function closeRoundOptions(): void {
 					@finish-round="completeCurrentRound"
 				/>
 
-				<ResultsSummary
+				<Results
 					v-else
 					:is-new-record="session.isNewRecord.value"
 					:is-super-fast-pace="session.isSuperFastPace.value"

@@ -54,7 +54,7 @@ function toggleMuteState(): void {
 	justify-content: space-between;
 	gap: 0.75rem;
 	padding: 0.55rem 0;
-	border-bottom: 1px solid #e2e8f0;
+	border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .setting-title {

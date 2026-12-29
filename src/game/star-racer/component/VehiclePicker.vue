@@ -85,11 +85,11 @@ function chooseVehicle(vehicleId: VehicleType): void {
 	justify-content: center;
 	gap: clamp(0.45rem, 1.5vh, 0.7rem);
 	padding: clamp(0.75rem, 2vh, 1.1rem) 0.65rem;
-	border: 3.5px solid #cbd5e1;
+	border: 3.5px solid var(--color-border-control);
 	border-bottom-width: 7px;
 	border-radius: 1.25rem;
 	background: linear-gradient(180deg, #e0f2fe 0%, #dcfce7 100%);
-	color: #0f172a;
+	color: var(--color-text-primary);
 	cursor: pointer;
 	touch-action: manipulation;
 	transition: transform 130ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 140ms ease;
@@ -123,6 +123,6 @@ function chooseVehicle(vehicleId: VehicleType): void {
 	display: flex;
 	justify-content: flex-end;
 	padding-top: 0.75rem;
-	border-top: 1px solid #e2e8f0;
+	border-top: 1px solid var(--color-border-subtle);
 }
 </style>

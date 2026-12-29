@@ -28,6 +28,17 @@ function containsEventTarget(target: EventTarget | null): boolean {
 	return Boolean(targetReference.value && target && targetReference.value.contains(target as Node))
 }
 
+function captureAndBeginPress(event: PointerEvent): void {
+	if(event.currentTarget instanceof Element && 'setPointerCapture' in event.currentTarget) {
+		event.currentTarget.setPointerCapture(event.pointerId)
+	}
+	emit('pressStart', event)
+}
+
+function finishPress(event: PointerEvent): void {
+	emit('pressEnd', event)
+}
+
 defineExpose({
 	getCenterCoordinates,
 	containsEventTarget,
@@ -40,10 +51,9 @@ defineExpose({
 		type="button"
 		class="tap-target"
 		:class="{'is-pressed': isPressed}"
-		@pointerdown.prevent="emit('pressStart', $event)"
-		@pointerup="emit('pressEnd', $event)"
-		@pointercancel="emit('pressEnd', $event)"
-		@pointerleave="emit('pressEnd', $event)"
+		@pointerdown.prevent="captureAndBeginPress"
+		@pointerup="finishPress"
+		@pointercancel="finishPress"
 		@contextmenu.prevent
 	>
 		{{ promptText }}

@@ -89,7 +89,7 @@ onUnmounted(() => {
 	align-items: center;
 	justify-content: center;
 	padding: 1rem;
-	background: rgba(15, 23, 42, 0.78);
+	background: var(--color-overlay-backdrop);
 }
 
 .modal-card {
@@ -97,8 +97,8 @@ onUnmounted(() => {
 	max-height: 90dvh;
 	padding: 1.15rem 1.25rem;
 	border-radius: 0.25rem;
-	background: #ffffff;
-	color: #0f172a;
+	background: var(--color-surface-primary);
+	color: var(--color-text-primary);
 	display: flex;
 	flex-direction: column;
 	gap: 0.85rem;
@@ -112,7 +112,7 @@ onUnmounted(() => {
 	justify-content: space-between;
 	gap: 0.75rem;
 	padding-bottom: 0.65rem;
-	border-bottom: 1px solid #e2e8f0;
+	border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .modal-title-group {
@@ -135,8 +135,8 @@ onUnmounted(() => {
 	height: 2.1rem;
 	border: none;
 	border-radius: 999px;
-	background: #f1f5f9;
-	color: #475569;
+	background: var(--color-surface-secondary);
+	color: var(--color-text-secondary);
 	font-size: 0.95rem;
 	font-weight: 800;
 	cursor: pointer;

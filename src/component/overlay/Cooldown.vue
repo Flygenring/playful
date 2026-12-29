@@ -127,15 +127,15 @@ onUnmounted(() => {
 	margin: 0;
 	font-size: 1.05rem;
 	line-height: 1.45;
-	color: #475569;
+	color: var(--color-text-secondary);
 }
 
 .cooldown-timer {
 	margin: 0.25rem 0;
 	padding: 0.5rem 1.1rem;
 	border-radius: 999px;
-	background: #e0f2fe;
-	color: #0369a1;
+	background: var(--color-accent-primary-soft);
+	color: var(--color-accent-primary-dark);
 	font-size: 1.05rem;
 	font-weight: 700;
 }
@@ -144,10 +144,10 @@ onUnmounted(() => {
 	margin-top: 0.5rem;
 	min-height: 3rem;
 	padding: 0 1.25rem;
-	border: 1.5px solid #cbd5e1;
+	border: 1.5px solid var(--color-border-control);
 	border-radius: 0.75rem;
-	background: #f8fafc;
-	color: #334155;
+	background: var(--color-surface-subtle);
+	color: var(--color-text-secondary);
 	font-size: 0.95rem;
 	font-weight: 600;
 	cursor: pointer;

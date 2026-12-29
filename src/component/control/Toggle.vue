@@ -22,7 +22,7 @@ const checked = defineModel<boolean>({required: true})
 	align-items: center;
 	gap: 0.2rem 0.75rem;
 	padding: 0.55rem 0;
-	border-bottom: 1px solid #e2e8f0;
+	border-bottom: 1px solid var(--color-border-subtle);
 	cursor: pointer;
 }
 
@@ -34,14 +34,14 @@ const checked = defineModel<boolean>({required: true})
 .control-title {
 	font-size: 0.94rem;
 	font-weight: 700;
-	color: #0f172a;
+	color: var(--color-text-primary);
 }
 
 .control-description {
 	grid-column: 1 / -1;
 	font-size: 0.8rem;
 	line-height: 1.32;
-	color: #64748b;
+	color: var(--color-text-muted);
 }
 
 .control-checkbox {
@@ -49,7 +49,7 @@ const checked = defineModel<boolean>({required: true})
 	width: 1.25rem;
 	height: 1.25rem;
 	margin: 0;
-	accent-color: #0284c7;
+	accent-color: var(--color-accent-primary);
 	cursor: pointer;
 }
 </style>

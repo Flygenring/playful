@@ -89,7 +89,7 @@ function attachInstallingWorker(worker: ServiceWorker | null): void {
 	})
 }
 
-function handleServiceWorkerMessage(event: MessageEvent<ServiceWorkerUpdateMessage>): void {
+function processWorkerMessage(event: MessageEvent<ServiceWorkerUpdateMessage>): void {
 	const data = event.data
 	if(!data || typeof data !== 'object') {
 		return
@@ -152,7 +152,7 @@ export async function initializeServiceWorkerTracking(scriptUrl = './worker.js')
 
 	if(!isInitialized) {
 		isInitialized = true
-		navigator.serviceWorker.addEventListener('message', handleServiceWorkerMessage)
+		navigator.serviceWorker.addEventListener('message', processWorkerMessage)
 		navigator.serviceWorker.addEventListener('controllerchange', () => {
 			if(isReloadingForUpdate) {
 				window.location.reload()

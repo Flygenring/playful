@@ -39,7 +39,7 @@ const selectedValue = defineModel<Value>({required: true})
 	gap: 0.55rem;
 	padding: 0.7rem 0.9rem;
 	border-radius: 0.85rem;
-	background: #f8fafc;
+	background: var(--color-surface-subtle);
 }
 
 .pill-copy {
@@ -51,13 +51,13 @@ const selectedValue = defineModel<Value>({required: true})
 .pill-title {
 	font-size: 0.96rem;
 	font-weight: 700;
-	color: #0f172a;
+	color: var(--color-text-primary);
 }
 
 .pill-description {
 	font-size: 0.82rem;
 	line-height: 1.3;
-	color: #64748b;
+	color: var(--color-text-muted);
 }
 
 .pill-group {
@@ -66,7 +66,7 @@ const selectedValue = defineModel<Value>({required: true})
 	gap: 0.35rem;
 	padding: 0.25rem;
 	border-radius: 999px;
-	background: #e2e8f0;
+	background: var(--color-border-subtle);
 }
 
 .pill-option {
@@ -76,7 +76,7 @@ const selectedValue = defineModel<Value>({required: true})
 	border: none;
 	border-radius: 999px;
 	background: transparent;
-	color: #475569;
+	color: var(--color-text-secondary);
 	font-size: 0.84rem;
 	font-weight: 800;
 	cursor: pointer;
@@ -84,7 +84,7 @@ const selectedValue = defineModel<Value>({required: true})
 }
 
 .pill-option.is-selected {
-	background: #0284c7;
-	color: #ffffff;
+	background: var(--color-accent-primary);
+	color: var(--color-surface-primary);
 }
 </style>

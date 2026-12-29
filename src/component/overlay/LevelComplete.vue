@@ -78,17 +78,17 @@ const titleShadowStyle = computed(() =>
 .center-panel.is-plaque {
 	max-width: 28rem;
 	padding: 1.65rem 2rem;
-	border: 5px solid #0369a1;
+	border: 5px solid var(--color-accent-primary-dark);
 	border-bottom-width: 10px;
 	border-radius: 2rem;
-	background: #ffffff;
-	color: #0f172a;
+	background: var(--color-surface-primary);
+	color: var(--color-text-primary);
 	box-shadow: 0 18px 34px rgba(15, 23, 42, 0.28),
 	inset 0 4px 0 #bae6fd;
 }
 
 .center-panel.is-plaque .player-shoutout {
-	color: #0284c7;
+	color: var(--color-accent-primary);
 }
 
 .center-panel.is-plaque .level-complete-title {

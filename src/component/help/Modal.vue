@@ -129,7 +129,7 @@ function unlockTechnicalActions(): void {
 	gap: 0.2rem;
 	padding: 0.2rem;
 	border-radius: 999px;
-	background: #e2e8f0;
+	background: var(--color-border-subtle);
 }
 
 .locale-pill {
@@ -138,7 +138,7 @@ function unlockTechnicalActions(): void {
 	border: none;
 	border-radius: 999px;
 	background: transparent;
-	color: #475569;
+	color: var(--color-text-secondary);
 	font-size: 0.78rem;
 	font-weight: 800;
 	cursor: pointer;
@@ -146,8 +146,8 @@ function unlockTechnicalActions(): void {
 }
 
 .locale-pill.is-selected {
-	background: #0284c7;
-	color: #ffffff;
+	background: var(--color-accent-primary);
+	color: var(--color-surface-primary);
 }
 
 .help-tabs {
@@ -156,7 +156,7 @@ function unlockTechnicalActions(): void {
 	gap: 0.3rem;
 	padding: 0.25rem;
 	border-radius: 0.85rem;
-	background: #e2e8f0;
+	background: var(--color-border-subtle);
 }
 
 .help-tab {
@@ -165,7 +165,7 @@ function unlockTechnicalActions(): void {
 	border: none;
 	border-radius: 0.65rem;
 	background: transparent;
-	color: #475569;
+	color: var(--color-text-secondary);
 	font-size: 0.84rem;
 	font-weight: 800;
 	cursor: pointer;
@@ -173,8 +173,8 @@ function unlockTechnicalActions(): void {
 }
 
 .help-tab.is-active {
-	background: #ffffff;
-	color: #0369a1;
+	background: var(--color-surface-primary);
+	color: var(--color-accent-primary-dark);
 	box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 

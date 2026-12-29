@@ -6,9 +6,9 @@ import GameStartScreen from '@/component/GameStartScreen.vue'
 import LevelComplete from '@/component/overlay/LevelComplete.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
 import type {GameStageProps} from '@/type/game'
-import BalloonItem from './component/BalloonItem.vue'
-import BubbleItem from './component/BubbleItem.vue'
-import PopItOptionsModal from './component/PopItOptionsModal.vue'
+import Balloon from './component/Balloon.vue'
+import Bubble from './component/Bubble.vue'
+import Options from './component/Options.vue'
 import {usePopItSession} from './composable/usePopItSession'
 import {usePopItSettings} from './composable/usePopItSettings'
 import {POP_IT_PALETTE} from './constant/palette'
@@ -81,24 +81,24 @@ function toLocalCoordinates(event: PointerEvent): {x: number; y: number} {
 	}
 }
 
-function handleStagePointerDown(event: PointerEvent): void {
+function popTargetAtPointer(event: PointerEvent): void {
 	if(session.phase.value !== 'playing') {
 		return
 	}
 	activeDragPointerIds.value.add(event.pointerId)
 	const {x, y} = toLocalCoordinates(event)
-	session.handlePointerTap(x, y)
+	session.popTargetAt(x, y)
 }
 
-function handleStagePointerMove(event: PointerEvent): void {
+function swipeTargetAtPointer(event: PointerEvent): void {
 	if(session.phase.value !== 'playing' || !activeDragPointerIds.value.has(event.pointerId)) {
 		return
 	}
 	const {x, y} = toLocalCoordinates(event)
-	session.handlePointerDrag(x, y)
+	session.popTargetAlongSwipe(x, y)
 }
 
-function handleStagePointerEnd(event: PointerEvent): void {
+function releaseDragPointer(event: PointerEvent): void {
 	activeDragPointerIds.value.delete(event.pointerId)
 }
 
@@ -159,15 +159,15 @@ onUnmounted(() => {
 		<div
 			ref="stageReference"
 			class="pop-it-stage"
-			@pointerdown="handleStagePointerDown"
-			@pointermove="handleStagePointerMove"
-			@pointerup="handleStagePointerEnd"
-			@pointercancel="handleStagePointerEnd"
+			@pointerdown="popTargetAtPointer"
+			@pointermove="swipeTargetAtPointer"
+			@pointerup="releaseDragPointer"
+			@pointercancel="releaseDragPointer"
 		>
 			<ConfettiCanvas ref="confettiCanvasReference"/>
 
 			<Teleport to="body">
-				<PopItOptionsModal v-if="isOptionsModalOpen" @closed="isOptionsModalOpen = false"/>
+				<Options v-if="isOptionsModalOpen" @closed="isOptionsModalOpen = false"/>
 			</Teleport>
 
 			<!-- Start Screen -->
@@ -199,13 +199,13 @@ onUnmounted(() => {
 
 			<!-- Active Floating Entities -->
 			<template v-else-if="session.phase.value === 'playing'">
-				<BubbleItem
+				<Bubble
 					v-for="bubble in session.bubbles.value"
 					:key="`bubble-${bubble.id}`"
 					:bubble="bubble"
 				/>
 
-				<BalloonItem
+				<Balloon
 					v-for="balloon in session.balloons.value"
 					:key="`balloon-${balloon.id}`"
 					:balloon="balloon"

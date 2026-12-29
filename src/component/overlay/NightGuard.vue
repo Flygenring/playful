@@ -14,7 +14,7 @@ const {settings, overrideNightRestriction, refreshCooldownClock} = useParentalSe
 const isGateOpen = ref(false)
 let pollIntervalHandle: ReturnType<typeof setInterval> | null = null
 
-function handleParentUnlockTrigger(): void {
+function requestNightUnlock(): void {
 	if(!settings.requireChallengeForCooldownOverride) {
 		overrideNightRestriction()
 		return
@@ -22,7 +22,7 @@ function handleParentUnlockTrigger(): void {
 	isGateOpen.value = true
 }
 
-function handleGateUnlocked(): void {
+function completeNightUnlock(): void {
 	isGateOpen.value = false
 	overrideNightRestriction()
 }
@@ -59,13 +59,13 @@ onUnmounted(() => {
 			{{ formatText(messages.parental.session.night.opensAt, {time: settings.nightEndTime}) }}
 		</div>
 
-		<ActionTrigger variant="outline" @activate="handleParentUnlockTrigger">
+		<ActionTrigger variant="outline" @activate="requestNightUnlock">
 			{{ messages.parental.session.night.parentOverride }}
 		</ActionTrigger>
 
 		<ParentalGate
 			v-if="isGateOpen"
-			@unlocked="handleGateUnlocked"
+			@unlocked="completeNightUnlock"
 			@cancelled="isGateOpen = false"
 		/>
 	</ModalBase>

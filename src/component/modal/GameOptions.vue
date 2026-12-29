@@ -58,6 +58,6 @@ const emit = defineEmits<{
 	align-items: center;
 	justify-content: space-between;
 	padding-top: 0.75rem;
-	border-top: 1px solid #e2e8f0;
+	border-top: 1px solid var(--color-border-subtle);
 }
 </style>

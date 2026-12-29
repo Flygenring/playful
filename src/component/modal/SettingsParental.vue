@@ -239,8 +239,8 @@ function formatCooldownOption(minutes: number): string {
 .session-status-badge {
 	padding: 0.2rem 0.65rem;
 	border-radius: 999px;
-	background: #e0f2fe;
-	color: #0369a1;
+	background: var(--color-accent-primary-soft);
+	color: var(--color-accent-primary-dark);
 	font-size: 0.8rem;
 	font-weight: 700;
 }
@@ -257,7 +257,7 @@ function formatCooldownOption(minutes: number): string {
 	flex-direction: column;
 	gap: 0.35rem;
 	padding: 0.55rem 0;
-	border-bottom: 1px solid #e2e8f0;
+	border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .name-setting-row {
@@ -271,7 +271,7 @@ function formatCooldownOption(minutes: number): string {
 	grid-column: 1 / -1;
 	font-size: 0.8rem;
 	line-height: 1.32;
-	color: #64748b;
+	color: var(--color-text-muted);
 }
 
 .name-input {
@@ -279,10 +279,10 @@ function formatCooldownOption(minutes: number): string {
 	width: 10.5rem;
 	min-height: 2.15rem;
 	padding: 0 0.65rem;
-	border: 1.5px solid #cbd5e1;
+	border: 1.5px solid var(--color-border-control);
 	border-radius: 0.55rem;
-	background: #ffffff;
-	color: #0f172a;
+	background: var(--color-surface-primary);
+	color: var(--color-text-primary);
 	font-size: 0.88rem;
 	font-weight: 700;
 	user-select: text;
@@ -296,10 +296,10 @@ function formatCooldownOption(minutes: number): string {
 
 .title-case-action {
 	padding: 0.25rem 0.65rem;
-	border: 1.5px solid #38bdf8;
+	border: 1.5px solid var(--color-accent-primary);
 	border-radius: 999px;
-	background: #e0f2fe;
-	color: #0369a1;
+	background: var(--color-accent-primary-soft);
+	color: var(--color-accent-primary-dark);
 	font-size: 0.78rem;
 	font-weight: 700;
 	cursor: pointer;
@@ -311,7 +311,7 @@ function formatCooldownOption(minutes: number): string {
 	justify-content: space-between;
 	gap: 0.75rem;
 	padding: 0.55rem 0;
-	border-bottom: 1px solid #e2e8f0;
+	border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .setting-row :deep(.action-trigger) {
@@ -325,7 +325,7 @@ function formatCooldownOption(minutes: number): string {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 0.65rem;
 	padding: 0.55rem 0;
-	border-bottom: 1px solid #e2e8f0;
+	border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .time-field {
@@ -337,16 +337,16 @@ function formatCooldownOption(minutes: number): string {
 .time-field-label {
 	font-size: 0.8rem;
 	font-weight: 700;
-	color: #475569;
+	color: var(--color-text-secondary);
 }
 
 .time-input {
 	min-height: 2.15rem;
 	padding: 0 0.55rem;
-	border: 1.5px solid #cbd5e1;
+	border: 1.5px solid var(--color-border-control);
 	border-radius: 0.55rem;
-	background: #ffffff;
-	color: #0f172a;
+	background: var(--color-surface-primary);
+	color: var(--color-text-primary);
 	font-family: inherit;
 	font-size: 0.88rem;
 	font-weight: 700;
@@ -363,7 +363,7 @@ function formatCooldownOption(minutes: number): string {
 	gap: 0.5rem;
 	justify-content: flex-end;
 	padding-top: 0.55rem;
-	border-top: 1px solid #e2e8f0;
+	border-top: 1px solid var(--color-border-subtle);
 }
 
 .settings-footer :deep(.action-trigger) {

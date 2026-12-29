@@ -92,11 +92,11 @@ const emit = defineEmits<{
 
 .start-action {
 	padding: 0.95rem 2.75rem;
-	border: 4px solid #0369a1;
+	border: 4px solid var(--color-accent-primary-dark);
 	border-bottom-width: 8px;
 	border-radius: 999px;
-	background: #ffffff;
-	color: #0369a1;
+	background: var(--color-surface-primary);
+	color: var(--color-accent-primary-dark);
 	font-size: 1.25rem;
 	font-weight: 900;
 	cursor: pointer;

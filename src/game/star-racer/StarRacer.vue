@@ -8,11 +8,11 @@ import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {STAR_RACER_BACKDROP_ELEVATION_RATIO} from '@/constant/interface'
 import type {GameStageProps} from '@/type/game'
-import ModalStarRacerOptions from './component/ModalStarRacerOptions.vue'
-import ModalVehiclePicker from './component/ModalVehiclePicker.vue'
+import Options from './component/Options.vue'
+import VehiclePicker from './component/VehiclePicker.vue'
 import PedalArrow from './component/PedalArrow.vue'
 import SpringFlipTrigger from './component/SpringFlipTrigger.vue'
-import StarItem from './component/StarItem.vue'
+import Star from './component/Star.vue'
 import {useStarRacerSession} from './composable/useStarRacerSession'
 import {useStarRacerSettings} from './composable/useStarRacerSettings'
 import {resolveVehicleWorldTheme} from './constant/environments'
@@ -335,7 +335,7 @@ onUnmounted(() => {
 				/>
 
 				<!-- Floating Collectible Stars -->
-				<StarItem
+				<Star
 					v-for="star in session.stars.value"
 					:key="star.id"
 					:star="star"
@@ -365,12 +365,12 @@ onUnmounted(() => {
 			</svg>
 
 			<Teleport to="body">
-				<ModalVehiclePicker
+				<VehiclePicker
 					v-if="isVehiclePickerOpen"
 					@closed="isVehiclePickerOpen = false"
 				/>
 
-				<ModalStarRacerOptions
+				<Options
 					v-if="isOptionsModalOpen"
 					@closed="isOptionsModalOpen = false"
 				/>

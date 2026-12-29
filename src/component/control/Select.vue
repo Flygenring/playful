@@ -28,7 +28,7 @@ const selectedValue = defineModel<Value>({required: true})
 	align-items: center;
 	gap: 0.2rem 0.75rem;
 	padding: 0.55rem 0;
-	border-bottom: 1px solid #e2e8f0;
+	border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .control-row:last-child {
@@ -39,14 +39,14 @@ const selectedValue = defineModel<Value>({required: true})
 .control-title {
 	font-size: 0.94rem;
 	font-weight: 700;
-	color: #0f172a;
+	color: var(--color-text-primary);
 }
 
 .control-description {
 	grid-column: 1 / -1;
 	font-size: 0.8rem;
 	line-height: 1.32;
-	color: #64748b;
+	color: var(--color-text-muted);
 }
 
 .control-select {
@@ -54,10 +54,10 @@ const selectedValue = defineModel<Value>({required: true})
 	max-width: 13.5rem;
 	min-height: 2.15rem;
 	padding: 0 0.65rem;
-	border: 1.5px solid #cbd5e1;
+	border: 1.5px solid var(--color-border-control);
 	border-radius: 0.55rem;
-	background: #ffffff;
-	color: #0f172a;
+	background: var(--color-surface-primary);
+	color: var(--color-text-primary);
 	font-size: 0.88rem;
 	font-weight: 700;
 	cursor: pointer;

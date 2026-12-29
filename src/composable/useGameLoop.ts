@@ -92,7 +92,7 @@ export function useGameLoop(options: GameLoopOptions) {
 		cancelScheduledFrame()
 	}
 
-	function handleVisibilityChange(): void {
+	function syncLoopWithDocumentVisibility(): void {
 		isDocumentHidden.value = document.hidden
 		if (shouldLoopBeActive()) {
 			scheduleNextFrame()
@@ -112,11 +112,11 @@ export function useGameLoop(options: GameLoopOptions) {
 	}
 
 	onMounted(() => {
-		document.addEventListener('visibilitychange', handleVisibilityChange)
+		document.addEventListener('visibilitychange', syncLoopWithDocumentVisibility)
 	})
 
 	onUnmounted(() => {
-		document.removeEventListener('visibilitychange', handleVisibilityChange)
+		document.removeEventListener('visibilitychange', syncLoopWithDocumentVisibility)
 		stopLoop()
 	})
 

@@ -72,19 +72,19 @@ function refreshStoredEntries(): void {
 	storedEntries.value = collectStoredApplicationData()
 }
 
-function handleResetScores(): void {
+function clearSavedScores(): void {
 	resetAllGameScores()
 	completedResets.value = new Set(completedResets.value).add('scores')
 	refreshStoredEntries()
 }
 
-function handleResetSettings(): void {
+function restoreDefaultSettings(): void {
 	resetParentalSettings()
 	completedResets.value = new Set(completedResets.value).add('settings')
 	refreshStoredEntries()
 }
 
-function handleResetAll(): void {
+function wipeAllLocalData(): void {
 	clearAllPlayfulStorageKeys()
 	resetAllGameScores()
 	resetParentalSettings()
@@ -278,7 +278,7 @@ onMounted(() => {
 			<ActionTrigger
 				variant="secondary"
 				:disabled="completedResets.has('scores')"
-				@activate="handleResetScores"
+				@activate="clearSavedScores"
 			>
 				{{
 					completedResets.has('scores')
@@ -290,7 +290,7 @@ onMounted(() => {
 			<ActionTrigger
 				variant="secondary"
 				:disabled="completedResets.has('settings')"
-				@activate="handleResetSettings"
+				@activate="restoreDefaultSettings"
 			>
 				{{
 					completedResets.has('settings')
@@ -302,7 +302,7 @@ onMounted(() => {
 			<ActionTrigger
 				variant="outline"
 				:disabled="completedResets.has('all')"
-				@activate="handleResetAll"
+				@activate="wipeAllLocalData"
 			>
 				{{
 					completedResets.has('all')
@@ -354,21 +354,21 @@ onMounted(() => {
 	gap: 0.5rem;
 	padding: 0.85rem 1rem;
 	border-radius: 0.9rem;
-	background: #f8fafc;
+	background: var(--color-surface-subtle);
 }
 
 .section-heading {
 	margin: 0;
 	font-size: 1rem;
 	font-weight: 700;
-	color: #0369a1;
+	color: var(--color-accent-primary-dark);
 }
 
 .section-summary {
 	margin: 0;
 	font-size: 0.9rem;
 	line-height: 1.4;
-	color: #475569;
+	color: var(--color-text-secondary);
 }
 
 .tech-status-grid {
@@ -385,8 +385,8 @@ onMounted(() => {
 }
 
 .tech-badge.is-version {
-	background: #e0f2fe;
-	color: #0369a1;
+	background: var(--color-accent-primary-soft);
+	color: var(--color-accent-primary-dark);
 }
 
 .tech-badge.is-ready {
@@ -395,8 +395,8 @@ onMounted(() => {
 }
 
 .tech-badge.is-offline-muted {
-	background: #e2e8f0;
-	color: #475569;
+	background: var(--color-border-subtle);
+	color: var(--color-text-secondary);
 }
 
 .tech-badge.is-update-available {
@@ -416,21 +416,21 @@ onMounted(() => {
 	justify-content: space-between;
 	gap: 0.5rem;
 	font-size: 0.84rem;
-	color: #334155;
+	color: var(--color-text-secondary);
 }
 
 .update-progress-track {
 	width: 100%;
 	height: 0.65rem;
 	border-radius: 999px;
-	background: #e2e8f0;
+	background: var(--color-border-subtle);
 	overflow: hidden;
 }
 
 .update-progress-fill {
 	height: 100%;
 	border-radius: 999px;
-	background: #0284c7;
+	background: var(--color-accent-primary);
 	transition: width 160ms ease;
 }
 
@@ -454,8 +454,8 @@ onMounted(() => {
 	gap: 0.4rem;
 	padding: 0.6rem 0.75rem;
 	border-radius: 0.65rem;
-	background: #ffffff;
-	border: 1px solid #cbd5e1;
+	background: var(--color-surface-primary);
+	border: 1px solid var(--color-border-control);
 }
 
 .cache-bucket-header {
@@ -469,7 +469,7 @@ onMounted(() => {
 .cache-bucket-name {
 	font-size: 0.82rem;
 	font-weight: 700;
-	color: #0369a1;
+	color: var(--color-accent-primary-dark);
 	word-break: break-all;
 }
 
@@ -499,12 +499,12 @@ onMounted(() => {
 	gap: 0.5rem;
 	padding: 0.25rem 0.45rem;
 	border-radius: 0.45rem;
-	background: #f8fafc;
+	background: var(--color-surface-subtle);
 }
 
 .cache-file-path {
 	font-size: 0.74rem;
-	color: #334155;
+	color: var(--color-text-secondary);
 	word-break: break-all;
 }
 
@@ -514,7 +514,7 @@ onMounted(() => {
 	border: 1px solid #fca5a5;
 	border-radius: 0.45rem;
 	background: #fef2f2;
-	color: #b91c1c;
+	color: var(--color-accent-danger);
 	font-size: 0.74rem;
 	font-weight: 700;
 	cursor: pointer;
@@ -526,8 +526,8 @@ onMounted(() => {
 	height: 1.45rem;
 	border: none;
 	border-radius: 0.35rem;
-	background: #e2e8f0;
-	color: #475569;
+	background: var(--color-border-subtle);
+	color: var(--color-text-secondary);
 	font-size: 0.72rem;
 	font-weight: 800;
 	cursor: pointer;
@@ -557,9 +557,9 @@ onMounted(() => {
 	gap: 0.3rem;
 	padding: 0.45rem 0.75rem;
 	border-radius: 0.65rem;
-	background: #ffffff;
-	border: 1px solid #cbd5e1;
-	color: #0369a1;
+	background: var(--color-surface-primary);
+	border: 1px solid var(--color-border-control);
+	color: var(--color-accent-primary-dark);
 	font-size: 0.88rem;
 	font-weight: 700;
 	text-decoration: none;
@@ -581,15 +581,15 @@ onMounted(() => {
 .storage-entry-card {
 	padding: 0.55rem 0.75rem;
 	border-radius: 0.65rem;
-	background: #ffffff;
-	border: 1px solid #e2e8f0;
+	background: var(--color-surface-primary);
+	border: 1px solid var(--color-border-subtle);
 }
 
 .storage-entry-key {
 	display: block;
 	font-size: 0.8rem;
 	font-weight: 700;
-	color: #0369a1;
+	color: var(--color-accent-primary-dark);
 	margin-bottom: 0.25rem;
 }
 
@@ -597,7 +597,7 @@ onMounted(() => {
 	margin: 0;
 	font-size: 0.76rem;
 	line-height: 1.35;
-	color: #334155;
+	color: var(--color-text-secondary);
 	white-space: pre-wrap;
 	word-break: break-word;
 }

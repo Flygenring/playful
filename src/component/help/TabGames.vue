@@ -101,21 +101,21 @@ function markThumbnailFailed(gameId: string): void {
 	gap: 0.5rem;
 	padding: 0.85rem 1rem;
 	border-radius: 0.9rem;
-	background: #f8fafc;
+	background: var(--color-surface-subtle);
 }
 
 .section-heading {
 	margin: 0;
 	font-size: 1rem;
 	font-weight: 700;
-	color: #0369a1;
+	color: var(--color-accent-primary-dark);
 }
 
 .section-summary {
 	margin: 0;
 	font-size: 0.9rem;
 	line-height: 1.4;
-	color: #475569;
+	color: var(--color-text-secondary);
 }
 
 .games-list {
@@ -127,7 +127,7 @@ function markThumbnailFailed(gameId: string): void {
 	gap: 0.65rem;
 	font-size: 0.92rem;
 	line-height: 1.45;
-	color: #334155;
+	color: var(--color-text-secondary);
 }
 
 .game-summary-item {
@@ -136,8 +136,8 @@ function markThumbnailFailed(gameId: string): void {
 	gap: 0.85rem;
 	padding: 0.6rem 0.75rem;
 	border-radius: 0.75rem;
-	background: #ffffff;
-	border: 1px solid #e2e8f0;
+	background: var(--color-surface-primary);
+	border: 1px solid var(--color-border-subtle);
 	transition: opacity 150ms ease;
 }
 
@@ -190,13 +190,13 @@ function markThumbnailFailed(gameId: string): void {
 
 .game-summary-title {
 	font-size: 0.96rem;
-	color: #0f172a;
+	color: var(--color-text-primary);
 }
 
 .game-summary-description {
 	font-size: 0.86rem;
 	line-height: 1.38;
-	color: #475569;
+	color: var(--color-text-secondary);
 }
 
 .lobby-visibility-switch {
@@ -207,7 +207,7 @@ function markThumbnailFailed(gameId: string): void {
 	padding: 0;
 	border: 1.5px solid #94a3b8;
 	border-radius: 999px;
-	background: #cbd5e1;
+	background: var(--color-border-control);
 	cursor: pointer;
 	transition: background-color 150ms ease, border-color 150ms ease;
 }
@@ -218,8 +218,8 @@ function markThumbnailFailed(gameId: string): void {
 }
 
 .lobby-visibility-switch:disabled {
-	background: #e2e8f0;
-	border-color: #cbd5e1;
+	background: var(--color-border-subtle);
+	border-color: var(--color-border-control);
 	cursor: not-allowed;
 	opacity: 0.7;
 }
@@ -231,7 +231,7 @@ function markThumbnailFailed(gameId: string): void {
 	width: 0.98rem;
 	height: 0.98rem;
 	border-radius: 999px;
-	background: #ffffff;
+	background: var(--color-surface-primary);
 	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
 	transition: transform 150ms ease;
 }

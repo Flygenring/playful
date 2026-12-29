@@ -20,11 +20,18 @@ export type BackdropSceneryVariant = 'countryside' | 'race-circuit'
 export interface InterfacePalette {
 	surfacePrimary: string
 	surfaceSecondary: string
+	surfaceSubtle: string
+	borderSubtle: string
+	borderControl: string
 	textPrimary: string
 	textSecondary: string
+	textMuted: string
 	accentPrimary: string
+	accentPrimaryDark: string
+	accentPrimarySoft: string
 	accentSuccess: string
 	accentWarning: string
+	accentDanger: string
 	overlayBackdrop: string
 }
 

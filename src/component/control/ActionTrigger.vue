@@ -61,25 +61,25 @@ function triggerAction(event: MouseEvent): void {
 }
 
 .variant-primary {
-	background: #0284c7;
-	color: #ffffff;
+	background: var(--color-accent-primary);
+	color: var(--color-surface-primary);
 }
 
 .variant-secondary {
-	background: #f1f5f9;
-	color: #334155;
+	background: var(--color-surface-secondary);
+	color: var(--color-text-secondary);
 }
 
 .variant-outline {
-	border-color: #cbd5e1;
-	background: #ffffff;
-	color: #0f172a;
+	border-color: var(--color-border-control);
+	background: var(--color-surface-primary);
+	color: var(--color-text-primary);
 }
 
 .variant-ghost {
 	min-height: auto;
 	padding: 0.35rem 0.5rem;
 	background: transparent;
-	color: #64748b;
+	color: var(--color-text-muted);
 }
 </style>

@@ -145,7 +145,7 @@ function syncRegistrationState(registration: ServiceWorkerRegistration): void {
 }
 
 export async function initializeServiceWorkerTracking(scriptUrl = './worker.js'): Promise<void> {
-	if(typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+	if(typeof navigator === 'undefined' || !('serviceWorker' in navigator) || !navigator.serviceWorker) {
 		status.value = 'unsupported'
 		return
 	}

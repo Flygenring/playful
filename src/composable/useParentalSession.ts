@@ -1,118 +1,41 @@
-import {computed, reactive, ref, watch} from 'vue'
-import {
-	BACKDROP_THEME_OPTIONS,
-	DEFAULT_PARENTAL_SETTINGS,
-	detectBrowserLocale,
-	NIGHT_END_TIME,
-	NIGHT_START_TIME,
-	STORAGE_KEY_PARENTAL_SETTINGS,
-	STORAGE_KEY_SESSION_STATE,
-	SUPPORTED_LOCALES,
-} from '@/constant/defaultSettings'
+import {computed, ref, watch} from 'vue'
 import {SESSION_CAUTION_THRESHOLD_SECONDS, SESSION_WARNING_THRESHOLD_SECONDS} from '@/constant/interface'
-import {MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, MINUTES_PER_HOUR, SECONDS_PER_MINUTE} from '@/constant/time'
-import {readStoredJson, writeStoredJson} from '@/engine/storage'
+import {
+	MILLISECONDS_PER_MINUTE,
+	MILLISECONDS_PER_SECOND,
+	MINUTES_PER_HOUR,
+	SECONDS_PER_MINUTE,
+} from '@/constant/time'
+import {loadPersistedSessionState, persistSessionState} from '@/engine/storageParental'
 import {
 	formatDurationSeconds,
 	getMinutesOfDay,
 	isTimeWithinNightWindow,
-	isValidTimeString,
 	parseTimeToMinutes,
 } from '@/engine/timeWindow'
-import type {BackdropThemePreference} from '@/type/graphics'
-import type {SupportedLocale} from '@/type/locale'
-import type {ParentalSettings, PersistedSessionState} from '@/type/parental'
+import {useGameLobbyVisibility} from './useGameLobbyVisibility'
+import {useParentalSettings} from './useParentalSettings'
 
 const DEFAULT_NIGHT_START_MINUTES = 19 * MINUTES_PER_HOUR + 30
 const DEFAULT_NIGHT_END_MINUTES = 7 * MINUTES_PER_HOUR
 
-function loadSettingsFromStorage(): ParentalSettings {
-	const detectedLocale = detectBrowserLocale()
-	const parsed = readStoredJson<Partial<ParentalSettings>>(STORAGE_KEY_PARENTAL_SETTINGS)
-	if(!parsed) {
-		return {...DEFAULT_PARENTAL_SETTINGS, locale: detectedLocale}
-	}
-
-	const storedLocale = SUPPORTED_LOCALES.includes(parsed.locale as SupportedLocale)
-		? (parsed.locale as SupportedLocale)
-		: detectedLocale
-	const storedBackdropTheme = BACKDROP_THEME_OPTIONS.includes(
-		parsed.backdropTheme as BackdropThemePreference,
-	)
-		? (parsed.backdropTheme as BackdropThemePreference)
-		: DEFAULT_PARENTAL_SETTINGS.backdropTheme
-
-	return {
-		locale: storedLocale,
-		playerName:
-			typeof parsed.playerName === 'string'
-				? parsed.playerName.trim()
-				: DEFAULT_PARENTAL_SETTINGS.playerName,
-		backdropTheme: storedBackdropTheme,
-		hiddenGameIds: Array.isArray(parsed.hiddenGameIds)
-			? Array.from(new Set(parsed.hiddenGameIds.filter((value): value is string => typeof value === 'string')))
-			: new Array<string>(),
-		isMuted: Boolean(parsed.isMuted ?? DEFAULT_PARENTAL_SETTINGS.isMuted),
-		reducedMotion: Boolean(parsed.reducedMotion ?? DEFAULT_PARENTAL_SETTINGS.reducedMotion),
-		sessionLimitMinutes:
-			typeof parsed.sessionLimitMinutes === 'number'
-				? parsed.sessionLimitMinutes
-				: DEFAULT_PARENTAL_SETTINGS.sessionLimitMinutes,
-		cooldownDurationMinutes:
-			typeof parsed.cooldownDurationMinutes === 'number'
-				? parsed.cooldownDurationMinutes
-				: DEFAULT_PARENTAL_SETTINGS.cooldownDurationMinutes,
-		requireChallengeForCooldownOverride: Boolean(
-			parsed.requireChallengeForCooldownOverride ??
-			DEFAULT_PARENTAL_SETTINGS.requireChallengeForCooldownOverride,
-		),
-		nightRestrictionEnabled: Boolean(
-			parsed.nightRestrictionEnabled ?? DEFAULT_PARENTAL_SETTINGS.nightRestrictionEnabled,
-		),
-		nightStartTime: isValidTimeString(parsed.nightStartTime) ? parsed.nightStartTime : NIGHT_START_TIME,
-		nightEndTime: isValidTimeString(parsed.nightEndTime) ? parsed.nightEndTime : NIGHT_END_TIME,
-	}
-}
-
-const parentalSettings = reactive<ParentalSettings>(loadSettingsFromStorage())
-const remainingPlaySeconds = ref<number>(parentalSettings.sessionLimitMinutes * SECONDS_PER_MINUTE)
-const cooldownEndsAtTimestamp = ref<number | null>(null)
+const {settings: parentalSettings, resetParentalSettings: resetStoredSettings} = useParentalSettings()
+const initialSessionState = loadPersistedSessionState(
+	parentalSettings.sessionLimitMinutes * SECONDS_PER_MINUTE,
+)
+const remainingPlaySeconds = ref<number>(initialSessionState.remainingPlaySeconds)
+const cooldownEndsAtTimestamp = ref<number | null>(initialSessionState.cooldownEndsAtTimestamp)
 const currentTimestamp = ref<number>(Date.now())
 const activeModalCount = ref<number>(0)
 const isGameplayActive = ref<boolean>(false)
 const isNightOverrideActive = ref<boolean>(false)
 
-function loadSessionStateFromStorage(): void {
-	const parsed = readStoredJson<Partial<PersistedSessionState>>(STORAGE_KEY_SESSION_STATE)
-	if(!parsed) {
-		return
-	}
-	if(typeof parsed.remainingPlaySeconds === 'number') {
-		remainingPlaySeconds.value = Math.max(0, parsed.remainingPlaySeconds)
-	}
-	if(typeof parsed.cooldownEndsAtTimestamp === 'number') {
-		cooldownEndsAtTimestamp.value = parsed.cooldownEndsAtTimestamp
-	}
-}
-
-loadSessionStateFromStorage()
-
-function persistSettings(): void {
-	if(typeof document !== 'undefined') {
-		document.documentElement.lang = parentalSettings.locale
-	}
-	writeStoredJson(STORAGE_KEY_PARENTAL_SETTINGS, parentalSettings)
-}
-
-function persistSessionState(): void {
-	const payload: PersistedSessionState = {
+function syncSessionStateToStorage(): void {
+	persistSessionState({
 		remainingPlaySeconds: remainingPlaySeconds.value,
 		cooldownEndsAtTimestamp: cooldownEndsAtTimestamp.value,
-	}
-	writeStoredJson(STORAGE_KEY_SESSION_STATE, payload)
+	})
 }
-
-watch(parentalSettings, persistSettings, {deep: true, immediate: true})
 
 watch(
 	() => [
@@ -126,10 +49,12 @@ watch(
 )
 
 /**
- * Provides singleton reactive state for parental settings, active playtime countdowns,
- * bedtime restrictions, modal pause tracking, and cooldown break locks persisted locally in `localStorage`.
+ * Provides singleton reactive state for active playtime countdowns, bedtime restrictions,
+ * modal pause tracking, and cooldown break locks persisted locally in `localStorage`.
  */
 export function useParentalSession() {
+	const {isGameVisibleInLobby, toggleGameLobbyVisibility} = useGameLobbyVisibility()
+
 	const hasTimeLimit = computed(() => parentalSettings.sessionLimitMinutes > 0)
 
 	const cooldownRemainingSeconds = computed(() => {
@@ -199,7 +124,7 @@ export function useParentalSession() {
 			cooldownEndsAtTimestamp.value =
 				Date.now() + parentalSettings.cooldownDurationMinutes * MILLISECONDS_PER_MINUTE
 		}
-		persistSessionState()
+		syncSessionStateToStorage()
 	}
 
 	function refreshCooldownClock(): void {
@@ -209,7 +134,7 @@ export function useParentalSession() {
 	function resetPlaytimeSession(): void {
 		cooldownEndsAtTimestamp.value = null
 		remainingPlaySeconds.value = parentalSettings.sessionLimitMinutes * SECONDS_PER_MINUTE
-		persistSessionState()
+		syncSessionStateToStorage()
 	}
 
 	function overrideNightRestriction(): void {
@@ -218,11 +143,7 @@ export function useParentalSession() {
 
 	function resetParentalSettings(): void {
 		isNightOverrideActive.value = false
-		Object.assign(parentalSettings, {
-			...DEFAULT_PARENTAL_SETTINGS,
-			locale: detectBrowserLocale(),
-			hiddenGameIds: new Array<string>(),
-		})
+		resetStoredSettings()
 		resetPlaytimeSession()
 	}
 
@@ -241,25 +162,6 @@ export function useParentalSession() {
 
 	function setGameplayActive(active: boolean): void {
 		isGameplayActive.value = active
-	}
-
-	function isGameVisibleInLobby(gameId: string): boolean {
-		return !parentalSettings.hiddenGameIds.includes(gameId)
-	}
-
-	function toggleGameLobbyVisibility(gameId: string, totalRegisteredGames: number): void {
-		const currentlyHidden = parentalSettings.hiddenGameIds.includes(gameId)
-		if(currentlyHidden) {
-			parentalSettings.hiddenGameIds = parentalSettings.hiddenGameIds.filter((id) => id !== gameId)
-			return
-		}
-
-		const currentlyHiddenCount = parentalSettings.hiddenGameIds.length
-		if(totalRegisteredGames - currentlyHiddenCount <= 1) {
-			return
-		}
-
-		parentalSettings.hiddenGameIds = Array.from(new Set(parentalSettings.hiddenGameIds.concat(gameId)))
 	}
 
 	return {

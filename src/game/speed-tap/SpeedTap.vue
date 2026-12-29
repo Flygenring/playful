@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import {computed, ref, watch} from 'vue'
+import {computed, ref} from 'vue'
 import ConfettiCanvas from '@/component/ConfettiCanvas.vue'
 import GameHud from '@/component/GameHud.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
+import {useActivePointers} from '@/composable/useActivePointers'
 import {buildCssVariables} from '@/engine/styleVariables'
 import type {GameStageProps} from '@/type/game'
 import ActiveRound from '@/game/speed-tap/component/ActiveRound.vue'
@@ -37,7 +38,7 @@ const {copy, formatText} = useSpeedTapLocale()
 const {preferences} = useSpeedTapSettings()
 
 const isOptionsModalOpen = ref(false)
-const activePointerIdentifiers = ref<Set<number>>(new Set())
+const activePointers = useActivePointers(Array.of(isOptionsModalOpen))
 
 const confettiCanvasReference = ref<InstanceType<typeof ConfettiCanvas> | null>(null)
 const activeRoundReference = ref<InstanceType<typeof ActiveRound> | null>(null)
@@ -73,30 +74,21 @@ const session = useSpeedTapSession({
 	},
 })
 
-watch(isOptionsModalOpen, (isOpen) => {
-	if(isOpen) {
-		activePointerIdentifiers.value.clear()
-	}
-})
-
 function beginNewRound(): void {
-	activePointerIdentifiers.value.clear()
+	activePointers.clear()
 	session.startRound()
 }
 
 function resumePreviousRound(): void {
-	activePointerIdentifiers.value.clear()
+	activePointers.clear()
 	session.resumeRound()
 }
 
 function registerTargetPointerDown(event: PointerEvent): void {
-	if(session.phase.value !== 'playing') {
+	if(session.phase.value !== 'playing' || activePointers.has(event.pointerId)) {
 		return
 	}
-	if(activePointerIdentifiers.value.has(event.pointerId)) {
-		return
-	}
-	activePointerIdentifiers.value.add(event.pointerId)
+	activePointers.track(event.pointerId)
 	session.recordTap(event.clientX, event.clientY)
 }
 
@@ -104,22 +96,19 @@ function registerArenaPointerDown(event: PointerEvent): void {
 	if(!preferences.allowScreenWideTap || session.phase.value !== 'playing') {
 		return
 	}
-	if(activeRoundReference.value?.isTargetElement(event.target)) {
+	if(activeRoundReference.value?.isTargetElement(event.target) || activePointers.has(event.pointerId)) {
 		return
 	}
-	if(activePointerIdentifiers.value.has(event.pointerId)) {
-		return
-	}
-	activePointerIdentifiers.value.add(event.pointerId)
+	activePointers.track(event.pointerId)
 	session.recordTap(event.clientX, event.clientY)
 }
 
 function releaseActivePointer(event: PointerEvent): void {
-	activePointerIdentifiers.value.delete(event.pointerId)
+	activePointers.release(event.pointerId)
 }
 
 function completeCurrentRound(): void {
-	activePointerIdentifiers.value.clear()
+	activePointers.clear()
 	session.finishRound()
 }
 
@@ -182,7 +171,7 @@ function closeRoundOptions(): void {
 				<ActiveRound
 					v-else-if="session.phase.value === 'playing'"
 					ref="activeRoundReference"
-					:active-pointer-count="activePointerIdentifiers.size"
+					:active-pointer-count="activePointers.count.value"
 					:allow-screen-wide-tap="preferences.allowScreenWideTap"
 					:formatted-clock="session.formattedClock.value"
 					:is-unlimited="session.isUnlimited.value"

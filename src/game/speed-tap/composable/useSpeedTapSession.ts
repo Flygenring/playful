@@ -42,7 +42,7 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 	const {preferences} = useSpeedTapSettings()
 	const {copy} = useSpeedTapLocale()
 	const {isGamePaused} = useParentalSession()
-	const {peekGameSnapshot, clearGameSnapshot, bindRoundLifecycle} = useGameResume()
+	const {bindRoundLifecycle, useResumableSnapshot} = useGameResume()
 	const {playRisingPop, playCountdownTone, playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
 	const isUnlimited = computed(() => preferences.durationSeconds <= 0)
@@ -52,13 +52,15 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 	)
 	const {highScore, recordScore} = useHighScore(highScoreStorageKey)
 
-	const initialSavedSnapshot = peekGameSnapshot<SpeedTapResumeSnapshot>(SPEED_TAP_GAME_ID)
-	const resumableSnapshot = ref<SpeedTapResumeSnapshot | null>(
-		initialSavedSnapshot && initialSavedSnapshot.durationSeconds === preferences.durationSeconds
-			? initialSavedSnapshot
-			: null,
+	const {
+		snapshot: resumableSnapshot,
+		hasSnapshot: hasResumableRound,
+		consumeSnapshot,
+		discardSnapshot,
+	} = useResumableSnapshot<SpeedTapResumeSnapshot>(
+		SPEED_TAP_GAME_ID,
+		(saved) => saved.durationSeconds === preferences.durationSeconds,
 	)
-	const hasResumableRound = computed(() => resumableSnapshot.value !== null)
 
 	const phase = ref<RoundPhase>('start')
 	const score = ref(0)
@@ -85,8 +87,7 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 		highScoreStorageKey,
 		() => {
 			if(resumableSnapshot.value && resumableSnapshot.value.durationSeconds !== preferences.durationSeconds) {
-				resumableSnapshot.value = null
-				clearGameSnapshot(SPEED_TAP_GAME_ID)
+				discardSnapshot()
 			}
 			if(phase.value !== 'start') {
 				cancelRound()
@@ -179,8 +180,7 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 
 	function startRound(): void {
 		void unlockAudioEngine()
-		resumableSnapshot.value = null
-		clearGameSnapshot(SPEED_TAP_GAME_ID)
+		discardSnapshot()
 		score.value = 0
 		remainingSeconds.value = roundDurationSeconds.value
 		elapsedSeconds.value = 0
@@ -198,7 +198,7 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 	}
 
 	function resumeRound(): void {
-		const snapshot = resumableSnapshot.value
+		const snapshot = consumeSnapshot()
 		if(!snapshot) {
 			startRound()
 			return
@@ -208,8 +208,6 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 		elapsedSeconds.value = snapshot.elapsedSeconds
 		remainingSeconds.value = snapshot.remainingSeconds
 		isNewRecord.value = false
-		resumableSnapshot.value = null
-		clearGameSnapshot(SPEED_TAP_GAME_ID)
 		phase.value = 'playing'
 		startLoop()
 	}
@@ -235,8 +233,7 @@ export function useSpeedTapSession(callbacks: SpeedTapCallbacks) {
 		if(phase.value !== 'playing') {
 			return
 		}
-		resumableSnapshot.value = null
-		clearGameSnapshot(SPEED_TAP_GAME_ID)
+		discardSnapshot()
 		elapsedSeconds.value = Math.max(MINIMUM_RECORDED_ROUND_SECONDS, elapsedSeconds.value)
 		remainingSeconds.value = 0
 		phase.value = 'finished'

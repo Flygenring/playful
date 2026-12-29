@@ -5,6 +5,7 @@ import GameStartScreen from '@/component/GameStartScreen.vue'
 import LevelComplete from '@/component/overlay/LevelComplete.vue'
 import ProceduralBackdrop from '@/component/ProceduralBackdrop.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
+import {useActivePointers} from '@/composable/useActivePointers'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {useStageBounds} from '@/composable/useStageBounds'
 import {buildCssVariables} from '@/engine/styleVariables'
@@ -47,9 +48,9 @@ const {preferences} = useStarRacerSettings()
 
 const isOptionsModalOpen = ref(false)
 const isVehiclePickerOpen = ref(false)
-const reversePointerIds = ref<Set<number>>(new Set())
-const forwardPointerIds = ref<Set<number>>(new Set())
-const hopPointerIds = ref<Set<number>>(new Set())
+const reversePointers = useActivePointers()
+const forwardPointers = useActivePointers()
+const hopPointers = useActivePointers()
 const isSpringPressed = ref(false)
 const pressedArrowKeys = ref<Set<string>>(new Set())
 const stageReference = ref<HTMLElement | null>(null)
@@ -82,13 +83,13 @@ const activeWorldTheme = computed(() => resolveVehicleWorldTheme(preferences.veh
 const vehiclePreviewState = createVehiclePreviewState()
 
 const isReversePressed = computed(
-	() => reversePointerIds.value.size > 0 || pressedArrowKeys.value.has('ArrowLeft'),
+	() => reversePointers.isActive.value || pressedArrowKeys.value.has('ArrowLeft'),
 )
 const isForwardPressed = computed(
-	() => forwardPointerIds.value.size > 0 || pressedArrowKeys.value.has('ArrowRight'),
+	() => forwardPointers.isActive.value || pressedArrowKeys.value.has('ArrowRight'),
 )
 const isHopPressed = computed(
-	() => hopPointerIds.value.size > 0 || pressedArrowKeys.value.has('ArrowUp'),
+	() => hopPointers.isActive.value || pressedArrowKeys.value.has('ArrowUp'),
 )
 
 const session = useStarRacerSession(
@@ -104,9 +105,9 @@ function syncPedalActiveStates(): void {
 }
 
 function clearAllPedalInputs(): void {
-	reversePointerIds.value.clear()
-	forwardPointerIds.value.clear()
-	hopPointerIds.value.clear()
+	reversePointers.clear()
+	forwardPointers.clear()
+	hopPointers.clear()
 	pressedArrowKeys.value.clear()
 	session.clearPedalInputs()
 }
@@ -127,32 +128,32 @@ watch(
 )
 
 function beginReversePress(event: PointerEvent): void {
-	reversePointerIds.value.add(event.pointerId)
+	reversePointers.track(event.pointerId)
 	syncPedalActiveStates()
 }
 
 function endReversePress(event: PointerEvent): void {
-	reversePointerIds.value.delete(event.pointerId)
+	reversePointers.release(event.pointerId)
 	syncPedalActiveStates()
 }
 
 function beginForwardPress(event: PointerEvent): void {
-	forwardPointerIds.value.add(event.pointerId)
+	forwardPointers.track(event.pointerId)
 	syncPedalActiveStates()
 }
 
 function endForwardPress(event: PointerEvent): void {
-	forwardPointerIds.value.delete(event.pointerId)
+	forwardPointers.release(event.pointerId)
 	syncPedalActiveStates()
 }
 
 function beginHopPress(event: PointerEvent): void {
-	hopPointerIds.value.add(event.pointerId)
+	hopPointers.track(event.pointerId)
 	session.triggerHop()
 }
 
 function endHopPress(event: PointerEvent): void {
-	hopPointerIds.value.delete(event.pointerId)
+	hopPointers.release(event.pointerId)
 }
 
 function activateSpringFlip(): void {

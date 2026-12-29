@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import {computed, ref, watch} from 'vue'
+import {computed, ref} from 'vue'
 import ConfettiCanvas from '@/component/ConfettiCanvas.vue'
 import GameHud from '@/component/GameHud.vue'
 import GameStartScreen from '@/component/GameStartScreen.vue'
 import LevelComplete from '@/component/overlay/LevelComplete.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
+import {useActivePointers} from '@/composable/useActivePointers'
 import {useStageBounds} from '@/composable/useStageBounds'
 import {buildCssVariables} from '@/engine/styleVariables'
 import type {GameStageProps} from '@/type/game'
@@ -33,7 +34,7 @@ const {preferences} = usePopItSettings()
 const isOptionsModalOpen = ref(false)
 const stageReference = ref<HTMLElement | null>(null)
 const confettiCanvasReference = ref<InstanceType<typeof ConfettiCanvas> | null>(null)
-const activeDragPointerIds = ref<Set<number>>(new Set())
+const activeDragPointers = useActivePointers(Array.of(isOptionsModalOpen))
 
 const {
 	dimensions: stageDimensions,
@@ -52,23 +53,17 @@ const session = usePopItSession(stageDimensions, {
 	},
 })
 
-watch(isOptionsModalOpen, (isOpen) => {
-	if(isOpen) {
-		activeDragPointerIds.value.clear()
-	}
-})
-
 function popTargetAtPointer(event: PointerEvent): void {
 	if(session.phase.value !== 'playing') {
 		return
 	}
-	activeDragPointerIds.value.add(event.pointerId)
+	activeDragPointers.track(event.pointerId)
 	const {x, y} = toLocalCoordinates(event)
 	session.popTargetAt(x, y)
 }
 
 function swipeTargetAtPointer(event: PointerEvent): void {
-	if(session.phase.value !== 'playing' || !activeDragPointerIds.value.has(event.pointerId)) {
+	if(session.phase.value !== 'playing' || !activeDragPointers.has(event.pointerId)) {
 		return
 	}
 	const {x, y} = toLocalCoordinates(event)
@@ -76,18 +71,18 @@ function swipeTargetAtPointer(event: PointerEvent): void {
 }
 
 function releaseDragPointer(event: PointerEvent): void {
-	activeDragPointerIds.value.delete(event.pointerId)
+	activeDragPointers.release(event.pointerId)
 }
 
 function beginPopItGame(): void {
 	syncStageBounds()
-	activeDragPointerIds.value.clear()
+	activeDragPointers.clear()
 	session.startGame()
 }
 
 function resumePopItGame(): void {
 	syncStageBounds()
-	activeDragPointerIds.value.clear()
+	activeDragPointers.clear()
 	session.resumeGame()
 }
 </script>

@@ -1,4 +1,4 @@
-import {onUnmounted, watch, type Ref} from 'vue'
+import {computed, onUnmounted, ref, watch, type Ref} from 'vue'
 import {GAME_RESUME_THRESHOLD_SECONDS} from '@/constant/interface'
 import {MILLISECONDS_PER_SECOND} from '@/constant/time'
 import {useParentalSession} from './useParentalSession'
@@ -68,10 +68,42 @@ export function useGameResume() {
 		})
 	}
 
+	function useResumableSnapshot<Snapshot>(
+		gameId: string,
+		isSnapshotValid?: (snapshot: Snapshot) => boolean,
+	) {
+		const initial = peekGameSnapshot<Snapshot>(gameId)
+		const snapshot = ref<Snapshot | null>(
+			initial && (!isSnapshotValid || isSnapshotValid(initial)) ? initial : null,
+		) as Ref<Snapshot | null>
+
+		const hasSnapshot = computed(() => snapshot.value !== null)
+
+		function consumeSnapshot(): Snapshot | null {
+			const current = snapshot.value
+			snapshot.value = null
+			clearGameSnapshot(gameId)
+			return current
+		}
+
+		function discardSnapshot(): void {
+			snapshot.value = null
+			clearGameSnapshot(gameId)
+		}
+
+		return {
+			snapshot,
+			hasSnapshot,
+			consumeSnapshot,
+			discardSnapshot,
+		}
+	}
+
 	return {
 		saveGameSnapshot,
 		peekGameSnapshot,
 		clearGameSnapshot,
-		bindRoundLifecycle
+		bindRoundLifecycle,
+		useResumableSnapshot,
 	}
 }

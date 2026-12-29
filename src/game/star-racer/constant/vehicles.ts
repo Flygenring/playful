@@ -86,3 +86,16 @@ export function createVehiclePreviewState(): VehicleState {
 		rightingFlipRemainingRadians: 0,
 	}
 }
+
+export function resetVehicleOnTrack(
+	vehicle: VehicleState,
+	startWorldX: number,
+	groundY: number,
+	slopeAngle: number,
+): void {
+	Object.assign(vehicle, createVehiclePreviewState(), {
+		worldX: startWorldX,
+		worldY: groundY,
+		tiltRadians: slopeAngle,
+	})
+}

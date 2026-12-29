@@ -48,17 +48,19 @@ export function usePopItSession(
 ) {
 	const {preferences} = usePopItSettings()
 	const {isGamePaused} = useParentalSession()
-	const {peekGameSnapshot, clearGameSnapshot, bindRoundLifecycle} = useGameResume()
+	const {bindRoundLifecycle, useResumableSnapshot} = useGameResume()
 	const {highScore, recordScore} = useHighScore(STORAGE_KEY_POP_IT_HIGH_SCORE)
 	const {playRisingPop, playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
 
-	const initialSavedSnapshot = peekGameSnapshot<PopItResumeSnapshot>(POP_IT_GAME_ID)
-	const resumableSnapshot = ref<PopItResumeSnapshot | null>(
-		initialSavedSnapshot && initialSavedSnapshot.gameMode === preferences.gameMode
-			? initialSavedSnapshot
-			: null,
+	const {
+		snapshot: resumableSnapshot,
+		hasSnapshot: hasResumableGame,
+		consumeSnapshot,
+		discardSnapshot,
+	} = useResumableSnapshot<PopItResumeSnapshot>(
+		POP_IT_GAME_ID,
+		(saved) => saved.gameMode === preferences.gameMode,
 	)
-	const hasResumableGame = computed(() => resumableSnapshot.value !== null)
 
 	const phase = ref<PopItPhase>('start')
 	const level = ref(INITIAL_LEVEL)
@@ -90,8 +92,7 @@ export function usePopItSession(
 		() => preferences.gameMode,
 		() => {
 			if(resumableSnapshot.value && resumableSnapshot.value.gameMode !== preferences.gameMode) {
-				resumableSnapshot.value = null
-				clearGameSnapshot(POP_IT_GAME_ID)
+				discardSnapshot()
 			}
 			if(phase.value !== 'start') {
 				cancelToStart()
@@ -201,8 +202,7 @@ export function usePopItSession(
 
 	function startGame(): void {
 		void unlockAudioEngine()
-		resumableSnapshot.value = null
-		clearGameSnapshot(POP_IT_GAME_ID)
+		discardSnapshot()
 		level.value = INITIAL_LEVEL
 		poppedInLevel.value = 0
 		score.value = 0
@@ -216,7 +216,7 @@ export function usePopItSession(
 	}
 
 	function resumeGame(): void {
-		const snapshot = resumableSnapshot.value
+		const snapshot = consumeSnapshot()
 		if(!snapshot) {
 			startGame()
 			return
@@ -229,8 +229,6 @@ export function usePopItSession(
 		levelCompleteTimer = 0
 		balloons.value = new Array<BalloonEntity>()
 		bubbles.value = new Array<BubbleEntity>()
-		resumableSnapshot.value = null
-		clearGameSnapshot(POP_IT_GAME_ID)
 		phase.value = 'playing'
 		replenishTargets()
 		startLoop()

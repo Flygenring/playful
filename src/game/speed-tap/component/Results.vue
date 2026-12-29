@@ -40,7 +40,7 @@ const {settings} = useParentalSession()
 			<div class="rank-detail">{{ rank.detail }}</div>
 		</div>
 
-		<button type="button" class="replay-action" @click="emit('playAgain')">
+		<button type="button" class="replay-action tactile-press" @click="emit('playAgain')">
 			{{ copy.play.tryAgainAction }}
 		</button>
 	</div>
@@ -62,7 +62,7 @@ const {settings} = useParentalSession()
 	font-size: 1.35rem;
 	font-weight: 800;
 	text-align: center;
-	text-shadow: 0 2px 0 rgba(15, 23, 42, 0.2);
+	text-shadow: var(--shadow-text-sm);
 }
 
 .status-pill {
@@ -83,7 +83,7 @@ const {settings} = useParentalSession()
 	font-size: clamp(4.25rem, 11vw, 5.5rem);
 	font-weight: 900;
 	line-height: 1;
-	text-shadow: 0 5px 0 rgba(15, 23, 42, 0.24);
+	text-shadow: var(--shadow-text-md);
 }
 
 .rank-banner {
@@ -117,13 +117,6 @@ const {settings} = useParentalSession()
 	color: var(--speed-tap-target-text);
 	font-size: 1.15rem;
 	font-weight: 900;
-	cursor: pointer;
-	touch-action: manipulation;
-	box-shadow: 0 10px 22px rgba(15, 23, 42, 0.2);
-	transition: transform 110ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.replay-action:active {
-	transform: scale(0.94) translateY(3px);
+	box-shadow: var(--shadow-card-md);
 }
 </style>

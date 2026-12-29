@@ -6,6 +6,7 @@ import ActionTrigger from '@/component/control/ActionTrigger.vue'
 import CrescentMoon from '@/component/svg/CrescentMoon.vue'
 import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
+import {OVERLAY_PALETTE} from '@/constant/colorTheme'
 import {COOLDOWN_CLOCK_POLL_INTERVAL_MILLISECONDS} from '@/constant/time'
 
 const {messages, formatText} = useLocale()
@@ -13,6 +14,15 @@ const {settings, overrideNightRestriction, refreshCooldownClock} = useParentalSe
 
 const isGateOpen = ref(false)
 let pollIntervalHandle: ReturnType<typeof setInterval> | null = null
+
+const nightStyleVariables = {
+	'--night-surface': OVERLAY_PALETTE.nightSurface,
+	'--night-border': OVERLAY_PALETTE.nightBorder,
+	'--night-title': OVERLAY_PALETTE.nightTitle,
+	'--night-message': OVERLAY_PALETTE.nightMessage,
+	'--night-badge-fill': OVERLAY_PALETTE.nightBadgeFill,
+	'--night-badge-border': OVERLAY_PALETTE.nightBadgeBorder,
+}
 
 function requestNightUnlock(): void {
 	if(!settings.requireChallengeForCooldownOverride) {
@@ -44,6 +54,7 @@ onUnmounted(() => {
 <template>
 	<ModalBase
 		class="night-overlay"
+		:style="nightStyleVariables"
 		:dismissible="false"
 		:z-index="1250"
 		:aria-label="messages.parental.session.night.title"
@@ -71,12 +82,13 @@ onUnmounted(() => {
 	</ModalBase>
 </template>
 
+<!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .night-overlay :deep(.modal-card) {
 	text-align: center;
 	align-items: center;
-	background: #eef2ff;
-	border: 3px solid #6366f1;
+	background: var(--night-surface);
+	border: 3px solid var(--night-border);
 }
 
 .night-illustration {
@@ -88,23 +100,23 @@ onUnmounted(() => {
 	margin: 0;
 	font-size: 1.55rem;
 	font-weight: 800;
-	color: #1e1b4b;
+	color: var(--night-title);
 }
 
 .night-message {
 	margin: 0;
 	font-size: 1.02rem;
 	line-height: 1.45;
-	color: #3730a3;
+	color: var(--night-message);
 }
 
 .night-schedule-badge {
 	padding: 0.55rem 1.25rem;
 	border-radius: 999px;
-	background: #e0e7ff;
-	border: 2px solid #818cf8;
+	background: var(--night-badge-fill);
+	border: 2px solid var(--night-badge-border);
 	font-size: 0.96rem;
 	font-weight: 800;
-	color: #1e1b4b;
+	color: var(--night-title);
 }
 </style>

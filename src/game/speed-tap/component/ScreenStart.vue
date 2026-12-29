@@ -26,9 +26,9 @@ const {copy, formatText} = useSpeedTapLocale()
 		@start="emit('start')"
 		@resume="emit('resume')"
 	>
-		<p class="prompt-line">{{ copy.play.taglinePrimary }}</p>
-		<p class="prompt-line">{{ copy.play.taglineSecondary }}</p>
-		<p class="target-line">
+		<p class="game-prompt-line">{{ copy.play.taglinePrimary }}</p>
+		<p class="game-prompt-line">{{ copy.play.taglineSecondary }}</p>
+		<p class="game-prompt-line target-line">
 			{{
 				formatText(copy.play.defaultTargetLine, {
 					target: STAR_TARGET_SCORE,
@@ -40,14 +40,6 @@ const {copy, formatText} = useSpeedTapLocale()
 
 <!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
-.prompt-line,
-.target-line {
-	margin: 0;
-	font-size: 1.3rem;
-	font-weight: 700;
-	line-height: 1.35;
-}
-
 .target-line {
 	padding: 0.5rem 1rem;
 	border-radius: 999px;

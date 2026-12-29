@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {computed} from 'vue'
+import {OVERLAY_PALETTE} from '@/constant/colorTheme'
 
 const props = withDefaults(
 	defineProps<{
@@ -13,24 +14,24 @@ const props = withDefaults(
 const palette = computed(() => {
 	if(props.variant === 'night') {
 		return {
-			backdropFill: '#1e1b4b',
-			backdropStroke: '#818cf8',
+			backdropFill: OVERLAY_PALETTE.nightMoonBackdrop,
+			backdropStroke: OVERLAY_PALETTE.nightBadgeBorder,
 			backdropStrokeWidth: 5,
-			moonFill: '#fde047',
-			moonStroke: '#ca8a04',
+			moonFill: OVERLAY_PALETTE.nightMoonFill,
+			moonStroke: OVERLAY_PALETTE.nightMoonBorder,
 			moonStrokeWidth: 3.5,
-			starFill: '#fef08a',
+			starFill: OVERLAY_PALETTE.nightMoonStar,
 		}
 	}
 
 	return {
-		backdropFill: '#e0f2fe',
+		backdropFill: OVERLAY_PALETTE.dayMoonBackdrop,
 		backdropStroke: 'none',
 		backdropStrokeWidth: 0,
-		moonFill: '#38bdf8',
-		moonStroke: '#0369a1',
+		moonFill: OVERLAY_PALETTE.dayMoonFill,
+		moonStroke: OVERLAY_PALETTE.dayMoonBorder,
 		moonStrokeWidth: 4,
-		starFill: '#fbbf24',
+		starFill: OVERLAY_PALETTE.dayMoonStar,
 	}
 })
 </script>

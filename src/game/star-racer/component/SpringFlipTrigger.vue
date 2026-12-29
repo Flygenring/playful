@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {OVERLAY_PALETTE} from '@/constant/colorTheme'
+
 defineProps<{
 	isPressed: boolean
 }>()
@@ -24,43 +26,43 @@ const emit = defineEmits<{
 				<!-- Back Half-Loops (Behind the Front Coils) -->
 				<g fill="none" stroke-linecap="round">
 					<!-- Top open hook back -->
-					<path d="M 30 22 C 30 11, 78 11, 80 18" stroke="#1e293b" stroke-width="13"/>
-					<path d="M 30 22 C 30 11, 78 11, 80 18" stroke="#64748b" stroke-width="6.5"/>
+					<path d="M 30 22 C 30 11, 78 11, 80 18" :stroke="OVERLAY_PALETTE.springCoilBorder" stroke-width="13"/>
+					<path d="M 30 22 C 30 11, 78 11, 80 18" :stroke="OVERLAY_PALETTE.springCoilBack" stroke-width="6.5"/>
 
 					<!-- Back arc 1 -->
-					<path d="M 30 42 C 30 30, 82 28, 82 36" stroke="#1e293b" stroke-width="13"/>
-					<path d="M 30 42 C 30 30, 82 28, 82 36" stroke="#64748b" stroke-width="6.5"/>
+					<path d="M 30 42 C 30 30, 82 28, 82 36" :stroke="OVERLAY_PALETTE.springCoilBorder" stroke-width="13"/>
+					<path d="M 30 42 C 30 30, 82 28, 82 36" :stroke="OVERLAY_PALETTE.springCoilBack" stroke-width="6.5"/>
 
 					<!-- Back arc 2 -->
-					<path d="M 30 62 C 30 50, 82 48, 82 56" stroke="#1e293b" stroke-width="13"/>
-					<path d="M 30 62 C 30 50, 82 48, 82 56" stroke="#64748b" stroke-width="6.5"/>
+					<path d="M 30 62 C 30 50, 82 48, 82 56" :stroke="OVERLAY_PALETTE.springCoilBorder" stroke-width="13"/>
+					<path d="M 30 62 C 30 50, 82 48, 82 56" :stroke="OVERLAY_PALETTE.springCoilBack" stroke-width="6.5"/>
 
 					<!-- Back arc 3 -->
-					<path d="M 30 82 C 30 70, 82 68, 82 76" stroke="#1e293b" stroke-width="13"/>
-					<path d="M 30 82 C 30 70, 82 68, 82 76" stroke="#64748b" stroke-width="6.5"/>
+					<path d="M 30 82 C 30 70, 82 68, 82 76" :stroke="OVERLAY_PALETTE.springCoilBorder" stroke-width="13"/>
+					<path d="M 30 82 C 30 70, 82 68, 82 76" :stroke="OVERLAY_PALETTE.springCoilBack" stroke-width="6.5"/>
 				</g>
 
 				<!-- Front Half-Loops (Overlapping in Front with Metallic Sheen) -->
 				<g fill="none" stroke-linecap="round">
 					<!-- Front loop 1 -->
-					<path d="M 30 22 C 30 34, 82 42, 82 36" stroke="#1e293b" stroke-width="13.5"/>
-					<path d="M 30 22 C 30 34, 82 42, 82 36" stroke="#94a3b8" stroke-width="7"/>
-					<path d="M 36 27 C 46 33, 64 37, 74 37" stroke="#e2e8f0" stroke-width="2.5"/>
+					<path d="M 30 22 C 30 34, 82 42, 82 36" :stroke="OVERLAY_PALETTE.springCoilBorder" stroke-width="13.5"/>
+					<path d="M 30 22 C 30 34, 82 42, 82 36" :stroke="OVERLAY_PALETTE.springCoilFill" stroke-width="7"/>
+					<path d="M 36 27 C 46 33, 64 37, 74 37" :stroke="OVERLAY_PALETTE.springCoilHighlight" stroke-width="2.5"/>
 
 					<!-- Front loop 2 -->
-					<path d="M 30 42 C 30 54, 82 62, 82 56" stroke="#1e293b" stroke-width="13.5"/>
-					<path d="M 30 42 C 30 54, 82 62, 82 56" stroke="#94a3b8" stroke-width="7"/>
-					<path d="M 36 47 C 46 53, 64 57, 74 57" stroke="#e2e8f0" stroke-width="2.5"/>
+					<path d="M 30 42 C 30 54, 82 62, 82 56" :stroke="OVERLAY_PALETTE.springCoilBorder" stroke-width="13.5"/>
+					<path d="M 30 42 C 30 54, 82 62, 82 56" :stroke="OVERLAY_PALETTE.springCoilFill" stroke-width="7"/>
+					<path d="M 36 47 C 46 53, 64 57, 74 57" :stroke="OVERLAY_PALETTE.springCoilHighlight" stroke-width="2.5"/>
 
 					<!-- Front loop 3 -->
-					<path d="M 30 62 C 30 74, 82 82, 82 76" stroke="#1e293b" stroke-width="13.5"/>
-					<path d="M 30 62 C 30 74, 82 82, 82 76" stroke="#94a3b8" stroke-width="7"/>
-					<path d="M 36 67 C 46 73, 64 77, 74 77" stroke="#e2e8f0" stroke-width="2.5"/>
+					<path d="M 30 62 C 30 74, 82 82, 82 76" :stroke="OVERLAY_PALETTE.springCoilBorder" stroke-width="13.5"/>
+					<path d="M 30 62 C 30 74, 82 82, 82 76" :stroke="OVERLAY_PALETTE.springCoilFill" stroke-width="7"/>
+					<path d="M 36 67 C 46 73, 64 77, 74 77" :stroke="OVERLAY_PALETTE.springCoilHighlight" stroke-width="2.5"/>
 
 					<!-- Bottom open hook front -->
-					<path d="M 30 82 C 30 93, 56 97, 62 96" stroke="#1e293b" stroke-width="13.5"/>
-					<path d="M 30 82 C 30 93, 56 97, 62 96" stroke="#94a3b8" stroke-width="7"/>
-					<path d="M 36 87 C 43 91, 51 94, 57 94" stroke="#e2e8f0" stroke-width="2.5"/>
+					<path d="M 30 82 C 30 93, 56 97, 62 96" :stroke="OVERLAY_PALETTE.springCoilBorder" stroke-width="13.5"/>
+					<path d="M 30 82 C 30 93, 56 97, 62 96" :stroke="OVERLAY_PALETTE.springCoilFill" stroke-width="7"/>
+					<path d="M 36 87 C 43 91, 51 94, 57 94" :stroke="OVERLAY_PALETTE.springCoilHighlight" stroke-width="2.5"/>
 				</g>
 			</g>
 		</svg>

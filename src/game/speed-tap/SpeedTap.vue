@@ -133,7 +133,7 @@ function closeRoundOptions(): void {
 <template>
 	<GameHud :game-id="gameId" :style="paletteVariables">
 		<template #controls>
-			<div class="best-score-pill" role="status">
+			<div class="game-hud-pill best-score-pill" role="status">
 				{{
 					formatText(copy.play.bestScore, {
 						score: session.highScore.value,
@@ -224,14 +224,10 @@ function closeRoundOptions(): void {
 }
 
 .best-score-pill {
-	color: #ffffff;
-	padding: 0.45rem 1.15rem;
-	border: 3px solid var(--speed-tap-border);
-	border-bottom-width: 5px;
-	border-radius: 999px;
+	padding-inline: 1.15rem;
+	border-color: var(--speed-tap-border);
 	background: var(--speed-tap-card-overlay);
 	font-size: 1rem;
-	font-weight: 700;
 }
 
 .play-arena {

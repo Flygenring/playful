@@ -1,9 +1,13 @@
+<script setup lang="ts">
+import {OVERLAY_PALETTE} from '@/constant/colorTheme'
+</script>
+
 <template>
 	<svg viewBox="0 0 100 100" class="resume-play-svg" aria-hidden="true">
 		<polygon
 			points="38,24 78,50 38,76"
 			fill="#ffffff"
-			stroke="#0f766e"
+			:stroke="OVERLAY_PALETTE.resumeTriangleStroke"
 			stroke-width="6"
 			stroke-linejoin="round"
 		/>

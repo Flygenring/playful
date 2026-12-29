@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PlayTriangle from '@/component/svg/PlayTriangle.vue'
+import {OVERLAY_PALETTE} from '@/constant/colorTheme'
 
 withDefaults(
 	defineProps<{
@@ -12,8 +13,8 @@ withDefaults(
 	}>(),
 	{
 		canResume: false,
-		accentBorderColor: '#0369a1',
-		accentTextColor: '#0369a1',
+		accentBorderColor: 'var(--color-accent-primary-dark)',
+		accentTextColor: 'var(--color-accent-primary-dark)',
 		size: 'standard',
 	},
 )
@@ -22,10 +23,17 @@ const emit = defineEmits<{
 	start: []
 	resume: []
 }>()
+
+const resumeOrbVariables = {
+	'--resume-orb-border': OVERLAY_PALETTE.resumeOrbBorder,
+	'--resume-orb-highlight': OVERLAY_PALETTE.resumeOrbHighlight,
+	'--resume-orb-mid': OVERLAY_PALETTE.resumeOrbMid,
+	'--resume-orb-deep': OVERLAY_PALETTE.resumeOrbDeep,
+}
 </script>
 
 <template>
-	<div class="stage-panel" :class="`is-${size}`">
+	<div class="stage-panel" :class="`is-${size}`" :style="resumeOrbVariables">
 		<button
 			v-if="canResume"
 			type="button"
@@ -42,7 +50,7 @@ const emit = defineEmits<{
 			<slot/>
 			<button
 				type="button"
-				class="start-action"
+				class="start-action tactile-press"
 				:style="{
 					borderColor: accentBorderColor,
 					color: accentTextColor,
@@ -59,6 +67,7 @@ const emit = defineEmits<{
 	</div>
 </template>
 
+<!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .stage-panel {
 	position: relative;
@@ -99,10 +108,7 @@ const emit = defineEmits<{
 	color: var(--color-accent-primary-dark);
 	font-size: 1.25rem;
 	font-weight: 900;
-	cursor: pointer;
-	touch-action: manipulation;
-	box-shadow: 0 10px 22px rgba(15, 23, 42, 0.2);
-	transition: transform 110ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	box-shadow: var(--shadow-card-md);
 }
 
 .stage-panel.is-large .start-action {
@@ -113,19 +119,15 @@ const emit = defineEmits<{
 	box-shadow: 0 14px 28px rgba(15, 23, 42, 0.26);
 }
 
-.start-action:active {
-	transform: scale(0.94) translateY(3px);
-}
-
 .resume-orb {
 	position: relative;
 	width: 13.5rem;
 	height: 13.5rem;
 	padding: 0;
-	border: 6px solid #115e59;
+	border: 6px solid var(--resume-orb-border);
 	border-bottom-width: 12px;
 	border-radius: 50%;
-	background: radial-gradient(circle at 35% 24%, #99f6e4 0%, #2dd4bf 36%, #0d9488 100%);
+	background: radial-gradient(circle at 35% 24%, var(--resume-orb-highlight) 0%, var(--resume-orb-mid) 36%, var(--resume-orb-deep) 100%);
 	display: flex;
 	align-items: center;
 	justify-content: center;

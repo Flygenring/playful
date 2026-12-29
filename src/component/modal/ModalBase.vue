@@ -103,7 +103,7 @@ onUnmounted(() => {
 	flex-direction: column;
 	gap: 0.85rem;
 	overflow: hidden;
-	box-shadow: 0 22px 44px rgba(15, 23, 42, 0.28);
+	box-shadow: var(--shadow-modal);
 }
 
 .modal-header {

@@ -70,7 +70,7 @@ function openSelectedGame(): void {
 	color: #ffffff;
 	cursor: pointer;
 	touch-action: manipulation;
-	box-shadow: 0 10px 20px rgba(15, 23, 42, 0.16);
+	box-shadow: var(--shadow-card-md);
 	transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -92,6 +92,6 @@ function openSelectedGame(): void {
 	font-weight: 900;
 	line-height: 1.15;
 	text-align: center;
-	text-shadow: 0 2px 0 rgba(15, 23, 42, 0.35);
+	text-shadow: var(--shadow-text-sm);
 }
 </style>

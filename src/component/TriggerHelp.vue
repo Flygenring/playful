@@ -41,6 +41,7 @@ function closeHelpModal(): void {
 	</div>
 </template>
 
+<!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .help-trigger-wrapper {
 	display: inline-flex;
@@ -75,9 +76,9 @@ function closeHelpModal(): void {
 	right: 0.25rem;
 	width: 0.9rem;
 	height: 0.9rem;
-	border: 2.5px solid #ffffff;
+	border: 2.5px solid var(--color-surface-primary);
 	border-radius: 999px;
-	background: #f59e0b;
+	background: var(--color-accent-warning);
 	box-shadow: 0 2px 5px rgba(15, 23, 42, 0.28);
 	pointer-events: none;
 }

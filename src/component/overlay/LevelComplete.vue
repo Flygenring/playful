@@ -2,6 +2,7 @@
 import {computed} from 'vue'
 import {useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
+import {OVERLAY_PALETTE} from '@/constant/colorTheme'
 
 const props = withDefaults(
 	defineProps<{
@@ -14,7 +15,7 @@ const props = withDefaults(
 	{
 		subtitle: undefined,
 		playerGreetingTemplate: undefined,
-		textShadowColor: 'rgba(15, 23, 42, 0.35)',
+		textShadowColor: OVERLAY_PALETTE.defaultTextShadow,
 		countdownSeconds: undefined,
 	},
 )
@@ -38,12 +39,21 @@ const shadowStyle = computed(() =>
 const titleShadowStyle = computed(() =>
 	hasPlaqueSign.value ? undefined : {textShadow: `0 4px 0 ${props.textShadowColor}`},
 )
+
+const plaquePaletteVariables = {
+	'--plaque-inset': OVERLAY_PALETTE.plaqueInsetHighlight,
+	'--plaque-title': OVERLAY_PALETTE.plaqueTitleSuccess,
+	'--countdown-fill': OVERLAY_PALETTE.countdownFill,
+	'--countdown-border': OVERLAY_PALETTE.countdownBorder,
+	'--countdown-text': OVERLAY_PALETTE.countdownText,
+}
 </script>
 
 <template>
 	<div
 		class="center-panel celebration-panel"
 		:class="{'is-plaque': hasPlaqueSign}"
+		:style="plaquePaletteVariables"
 		role="status"
 	>
 		<p v-if="formattedGreeting" class="player-shoutout" :style="shadowStyle">
@@ -62,6 +72,7 @@ const titleShadowStyle = computed(() =>
 	</div>
 </template>
 
+<!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .center-panel {
 	position: relative;
@@ -83,8 +94,8 @@ const titleShadowStyle = computed(() =>
 	border-radius: 2rem;
 	background: var(--color-surface-primary);
 	color: var(--color-text-primary);
-	box-shadow: 0 18px 34px rgba(15, 23, 42, 0.28),
-	inset 0 4px 0 #bae6fd;
+	box-shadow: var(--shadow-card-lg),
+	inset 0 4px 0 var(--plaque-inset);
 }
 
 .center-panel.is-plaque .player-shoutout {
@@ -92,22 +103,22 @@ const titleShadowStyle = computed(() =>
 }
 
 .center-panel.is-plaque .level-complete-title {
-	color: #15803d;
+	color: var(--plaque-title);
 }
 
 .center-panel.is-plaque .prompt-line {
-	color: #334155;
+	color: var(--color-text-secondary);
 	font-size: 1.15rem;
 }
 
 .countdown-badge {
 	width: 4.25rem;
 	height: 4.25rem;
-	border: 4px solid #854d0e;
+	border: 4px solid var(--countdown-border);
 	border-bottom-width: 7px;
 	border-radius: 50%;
-	background: #facc15;
-	color: #78350f;
+	background: var(--countdown-fill);
+	color: var(--countdown-text);
 	font-size: 2rem;
 	font-weight: 900;
 	line-height: 1;
@@ -115,7 +126,7 @@ const titleShadowStyle = computed(() =>
 	align-items: center;
 	justify-content: center;
 	font-variant-numeric: tabular-nums;
-	box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
+	box-shadow: var(--shadow-card-sm);
 	animation: countdown-tick 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 

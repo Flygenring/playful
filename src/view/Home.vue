@@ -300,6 +300,7 @@ onUnmounted(() => {
 	</main>
 </template>
 
+<!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .lobby-screen {
 	position: relative;
@@ -328,11 +329,11 @@ onUnmounted(() => {
 .welcome-banner {
 	margin: max(1.1rem, env(safe-area-inset-top, 1.1rem)) 0 0;
 	padding: 0.5rem 1.2rem;
-	border: 3.5px solid #0369a1;
+	border: 3.5px solid var(--color-accent-primary-dark);
 	border-bottom-width: 6px;
 	border-radius: 999px;
 	background: rgba(255, 255, 255, 0.9);
-	color: #0369a1;
+	color: var(--color-accent-primary-dark);
 	font-size: clamp(1rem, 2.2vw, 1.35rem);
 	font-weight: 700;
 	text-align: center;
@@ -440,12 +441,12 @@ onUnmounted(() => {
 	width: 0.75rem;
 	height: 0.75rem;
 	border-radius: 999px;
-	background: #94a3b8;
+	background: var(--color-border-control);
 	transition: transform 160ms ease, background-color 160ms ease;
 }
 
 .pagination-dot.is-active {
-	background: #0284c7;
+	background: var(--color-accent-primary);
 	transform: scale(1.25);
 }
 

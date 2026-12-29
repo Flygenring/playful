@@ -238,11 +238,11 @@ onUnmounted(() => {
 <template>
 	<GameHud :game-id="gameId" :style="paletteVariables">
 		<template #controls>
-			<div v-if="session.phase.value !== 'start'" class="hud-pill" role="status">
+			<div v-if="session.phase.value !== 'start'" class="game-hud-pill star-racer-pill" role="status">
 				{{ formatText(copy.play.levelBadge, {level: session.level.value}) }}
 			</div>
 
-			<div v-if="session.phase.value !== 'start'" class="hud-pill" role="status">
+			<div v-if="session.phase.value !== 'start'" class="game-hud-pill star-racer-pill" role="status">
 				{{
 					formatText(copy.play.starsBadge, {
 						collected: session.starsInLevel.value,
@@ -251,13 +251,13 @@ onUnmounted(() => {
 				}}
 			</div>
 
-			<div class="hud-pill" role="status">
+			<div class="game-hud-pill star-racer-pill" role="status">
 				{{ formatText(copy.play.bestScore, {score: session.highScore.value}) }}
 			</div>
 
 			<button
 				type="button"
-				class="vehicle-trigger"
+				class="vehicle-trigger tactile-press"
 				:aria-label="copy.vehiclePicker.openAria"
 				@click="isVehiclePickerOpen = true"
 				@pointerdown.stop
@@ -379,7 +379,6 @@ onUnmounted(() => {
 			<!-- Start / Resume Screen -->
 			<GameStartScreen
 				v-if="session.phase.value === 'start'"
-				placement="bottom"
 				size="large"
 				:can-resume="session.hasResumableGame.value"
 				:start-text="copy.play.startAction"
@@ -390,8 +389,8 @@ onUnmounted(() => {
 				@resume="resumeStarRacer"
 			>
 				<template #footer>
-					<p class="prompt-line">{{ copy.play.taglinePrimary }}</p>
-					<p class="prompt-line">{{ copy.play.taglineSecondary }}</p>
+					<p class="game-prompt-line star-racer-prompt">{{ copy.play.taglinePrimary }}</p>
+					<p class="game-prompt-line star-racer-prompt">{{ copy.play.taglineSecondary }}</p>
 				</template>
 			</GameStartScreen>
 
@@ -471,16 +470,9 @@ onUnmounted(() => {
 	pointer-events: none;
 }
 
-.hud-pill {
-	padding: 0.45rem 1.05rem;
-	border-radius: 999px;
-	border: 3px solid var(--star-racer-hill-border);
-	border-bottom-width: 5px;
+.star-racer-pill {
+	border-color: var(--star-racer-hill-border);
 	background: var(--star-racer-badge-overlay);
-	color: #ffffff;
-	font-size: 0.96rem;
-	font-weight: 700;
-	white-space: nowrap;
 }
 
 .vehicle-trigger {
@@ -495,14 +487,6 @@ onUnmounted(() => {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	cursor: pointer;
-	touch-action: manipulation;
-	-webkit-tap-highlight-color: transparent;
-	transition: transform 110ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.vehicle-trigger:active {
-	transform: scale(0.92) translateY(2px);
 }
 
 .vehicle-trigger-svg {
@@ -511,12 +495,8 @@ onUnmounted(() => {
 	overflow: visible;
 }
 
-.prompt-line {
-	margin: 0;
-	font-size: 1.3rem;
-	font-weight: 700;
-	line-height: 1.35;
-	text-shadow: 0 2px 0 rgba(15, 23, 42, 0.32);
+.star-racer-prompt {
+	text-shadow: var(--shadow-text-sm);
 }
 
 .pedal-cluster {

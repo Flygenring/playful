@@ -36,7 +36,7 @@ const {copy} = useSpeedTapLocale()
 	font-size: 7rem;
 	font-weight: 900;
 	line-height: 1;
-	text-shadow: 0 6px 0 rgba(15, 23, 42, 0.25);
+	text-shadow: var(--shadow-text-lg);
 	animation: digit-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 

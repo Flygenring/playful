@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {LOBBY_SCROLL_ARROW_PALETTE} from '@/constant/colorTheme'
+
 withDefaults(
 	defineProps<{
 		direction?: 'up' | 'down'
@@ -21,8 +23,8 @@ withDefaults(
 			<!-- Main Scroll Arrow Body -->
 			<path
 				d="M 90 8 L 160 56 Q 168 62 160 70 L 130 70 L 130 80 Q 130 86 122 86 L 58 86 Q 50 86 50 80 L 50 70 L 20 70 Q 12 62 20 56 Z"
-				fill="#facc15"
-				stroke="#78350f"
+				:fill="LOBBY_SCROLL_ARROW_PALETTE.bodyFill"
+				:stroke="LOBBY_SCROLL_ARROW_PALETTE.bodyBorder"
 				stroke-width="7"
 				stroke-linejoin="round"
 			/>
@@ -30,7 +32,7 @@ withDefaults(
 			<!-- Bright Inner Top Highlight -->
 			<path
 				d="M 90 17 L 146 56 L 122 56 L 122 76 L 58 76 L 58 56 L 34 56 Z"
-				fill="#fef08a"
+				:fill="LOBBY_SCROLL_ARROW_PALETTE.bodyHighlight"
 			/>
 
 			<!-- Playful Glossy Specular Shine -->

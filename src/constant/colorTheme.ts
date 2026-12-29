@@ -160,6 +160,15 @@ export const LOBBY_GEAR_PALETTE = {
 } as const
 
 /**
+ * Tactile cartoon arrow colour pairings for the lobby scroll triggers.
+ */
+export const LOBBY_SCROLL_ARROW_PALETTE = {
+	bodyFill: '#facc15',
+	bodyHighlight: '#fef08a',
+	bodyBorder: '#78350f',
+} as const
+
+/**
  * Tactile cartoon badge colour pairings for the lobby help trigger.
  */
 export const LOBBY_HELP_PALETTE = {
@@ -183,4 +192,39 @@ export const LOBBY_TITLE_SIGN_PALETTE = {
 	starBorder: '#854d0e',
 	pennantCoral: '#fb7185',
 	pennantMint: '#4ade80',
+} as const
+
+/**
+ * Shared overlay, plaque, and illustration colour pairings.
+ */
+export const OVERLAY_PALETTE = {
+	defaultTextShadow: 'rgba(15, 23, 42, 0.35)',
+	plaqueInsetHighlight: '#bae6fd',
+	plaqueTitleSuccess: '#15803d',
+	countdownFill: '#facc15',
+	countdownBorder: '#854d0e',
+	countdownText: '#78350f',
+	resumeOrbBorder: '#115e59',
+	resumeOrbHighlight: '#99f6e4',
+	resumeOrbMid: '#2dd4bf',
+	resumeOrbDeep: '#0d9488',
+	resumeTriangleStroke: '#0f766e',
+	nightSurface: '#eef2ff',
+	nightBorder: '#6366f1',
+	nightTitle: '#1e1b4b',
+	nightMessage: '#3730a3',
+	nightBadgeFill: '#e0e7ff',
+	nightBadgeBorder: '#818cf8',
+	dayMoonBackdrop: '#e0f2fe',
+	dayMoonFill: '#38bdf8',
+	dayMoonBorder: '#0369a1',
+	dayMoonStar: '#fbbf24',
+	nightMoonBackdrop: '#1e1b4b',
+	nightMoonFill: '#fde047',
+	nightMoonBorder: '#ca8a04',
+	nightMoonStar: '#fef08a',
+	springCoilFill: '#94a3b8',
+	springCoilBack: '#64748b',
+	springCoilHighlight: '#e2e8f0',
+	springCoilBorder: '#1e293b',
 } as const

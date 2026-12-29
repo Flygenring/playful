@@ -127,11 +127,11 @@ onUnmounted(() => {
 <template>
 	<GameHud :game-id="gameId" :style="paletteVariables">
 		<template #controls>
-			<div v-if="session.phase.value !== 'start'" class="hud-pill" role="status">
+			<div v-if="session.phase.value !== 'start'" class="game-hud-pill pop-it-pill" role="status">
 				{{ formatText(copy.play.levelBadge, {level: session.level.value}) }}
 			</div>
 
-			<div v-if="session.phase.value !== 'start'" class="hud-pill" role="status">
+			<div v-if="session.phase.value !== 'start'" class="game-hud-pill pop-it-pill" role="status">
 				{{
 					formatText(copy.play.progressBadge, {
 						popped: session.poppedInLevel.value,
@@ -140,7 +140,7 @@ onUnmounted(() => {
 				}}
 			</div>
 
-			<div class="hud-pill" role="status">
+			<div class="game-hud-pill pop-it-pill" role="status">
 				{{
 					session.phase.value === 'start'
 						? formatText(copy.play.bestScore, {score: session.highScore.value})
@@ -181,14 +181,14 @@ onUnmounted(() => {
 				@start="beginPopItGame"
 				@resume="resumePopItGame"
 			>
-				<p class="prompt-line">
+				<p class="game-prompt-line pop-it-prompt">
 					{{
 						preferences.gameMode === 'bubbles'
 							? copy.play.bubblesTaglinePrimary
 							: copy.play.balloonsTaglinePrimary
 					}}
 				</p>
-				<p class="prompt-line">
+				<p class="game-prompt-line pop-it-prompt">
 					{{
 						preferences.gameMode === 'bubbles'
 							? copy.play.bubblesTaglineSecondary
@@ -241,23 +241,11 @@ onUnmounted(() => {
 	-webkit-user-select: none;
 }
 
-.hud-pill {
-	color: #ffffff;
-	padding: 0.45rem 1.05rem;
-	border: 3px solid var(--pop-it-border);
-	border-bottom-width: 5px;
-	border-radius: 999px;
+.pop-it-pill {
+	border-color: var(--pop-it-border);
 	background: var(--pop-it-card-overlay);
-	font-size: 0.96rem;
-	font-weight: 700;
-	white-space: nowrap;
 }
 
-.prompt-line {
-	margin: 0;
-	font-size: 1.3rem;
-	font-weight: 700;
-	line-height: 1.35;
+.pop-it-prompt {
 	text-shadow: 0 2px 0 rgba(20, 83, 45, 0.28);
-}
-</style>
+}</style>

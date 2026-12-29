@@ -85,7 +85,7 @@ defineExpose({
 	font-weight: 900;
 	line-height: 1;
 	font-variant-numeric: tabular-nums;
-	text-shadow: 0 4px 0 rgba(15, 23, 42, 0.22);
+	text-shadow: var(--shadow-text-md);
 }
 
 .round-score {

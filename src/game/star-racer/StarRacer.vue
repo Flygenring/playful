@@ -6,6 +6,7 @@ import LevelComplete from '@/component/overlay/LevelComplete.vue'
 import ProceduralBackdrop from '@/component/ProceduralBackdrop.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
 import {useParentalSession} from '@/composable/useParentalSession'
+import {useStageBounds} from '@/composable/useStageBounds'
 import {buildCssVariables} from '@/engine/styleVariables'
 import type {GameStageProps} from '@/type/game'
 import Options from './component/Options.vue'
@@ -24,7 +25,6 @@ import {
 	CAR_SCREEN_ANCHOR_RATIO,
 	TRACK_MAXIMUM_ASPECT_RATIO,
 	TRACK_MINIMUM_ASPECT_RATIO,
-	TRACK_REFERENCE_ASPECT_RATIO,
 	TRACK_VIEWBOX_HEIGHT,
 } from './constant/physics'
 import {createVehiclePreviewState, resolveVehicleDefinition} from './constant/vehicles'
@@ -53,7 +53,13 @@ const hopPointerIds = ref<Set<number>>(new Set())
 const isSpringPressed = ref(false)
 const pressedArrowKeys = ref<Set<string>>(new Set())
 const stageReference = ref<HTMLElement | null>(null)
-const viewportAspectRatio = ref(TRACK_REFERENCE_ASPECT_RATIO)
+const {aspectRatio: rawViewportAspectRatio} = useStageBounds(stageReference)
+const viewportAspectRatio = computed(() =>
+	Math.min(
+		TRACK_MAXIMUM_ASPECT_RATIO,
+		Math.max(TRACK_MINIMUM_ASPECT_RATIO, rawViewportAspectRatio.value),
+	),
+)
 const isPortraitViewport = computed(() => viewportAspectRatio.value < 1)
 const screenAnchorRatio = computed(() =>
 	isPortraitViewport.value ? CAR_PORTRAIT_SCREEN_ANCHOR_RATIO : CAR_SCREEN_ANCHOR_RATIO,
@@ -211,27 +217,13 @@ function resumeStarRacer(): void {
 	session.resumeGame()
 }
 
-function updateViewportOrientation(): void {
-	const bounds = stageReference.value?.getBoundingClientRect()
-	const width = bounds && bounds.width > 0 ? bounds.width : window.innerWidth
-	const height = bounds && bounds.height > 0 ? bounds.height : window.innerHeight
-	const rawRatio = width / Math.max(1, height)
-	viewportAspectRatio.value = Math.min(
-		TRACK_MAXIMUM_ASPECT_RATIO,
-		Math.max(TRACK_MINIMUM_ASPECT_RATIO, rawRatio),
-	)
-}
-
 onMounted(() => {
-	updateViewportOrientation()
-	window.addEventListener('resize', updateViewportOrientation)
 	window.addEventListener('keydown', beginArrowKeyPress)
 	window.addEventListener('keyup', endArrowKeyPress)
 	window.addEventListener('blur', clearAllPedalInputs)
 })
 
 onUnmounted(() => {
-	window.removeEventListener('resize', updateViewportOrientation)
 	window.removeEventListener('keydown', beginArrowKeyPress)
 	window.removeEventListener('keyup', endArrowKeyPress)
 	window.removeEventListener('blur', clearAllPedalInputs)

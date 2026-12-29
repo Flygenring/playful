@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
+import {computed, ref, watch} from 'vue'
 import ConfettiCanvas from '@/component/ConfettiCanvas.vue'
 import GameHud from '@/component/GameHud.vue'
 import GameStartScreen from '@/component/GameStartScreen.vue'
 import LevelComplete from '@/component/overlay/LevelComplete.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
+import {useStageBounds} from '@/composable/useStageBounds'
 import {buildCssVariables} from '@/engine/styleVariables'
 import type {GameStageProps} from '@/type/game'
 import Balloon from './component/Balloon.vue'
@@ -34,33 +35,20 @@ const stageReference = ref<HTMLElement | null>(null)
 const confettiCanvasReference = ref<InstanceType<typeof ConfettiCanvas> | null>(null)
 const activeDragPointerIds = ref<Set<number>>(new Set())
 
-const stageDimensions = ref({
-	width: typeof window !== 'undefined' ? window.innerWidth : 1024,
-	height: typeof window !== 'undefined' ? window.innerHeight : 768,
-})
-
-function syncStageDimensions(): void {
-	const element = stageReference.value
-	if(!element) {
-		stageDimensions.value = {width: window.innerWidth, height: window.innerHeight}
-		return
-	}
-	const bounds = element.getBoundingClientRect()
-	stageDimensions.value = {
-		width: Math.max(1, bounds.width || window.innerWidth),
-		height: Math.max(1, bounds.height || window.innerHeight),
-	}
-}
+const {
+	dimensions: stageDimensions,
+	syncStageBounds,
+	toLocalCoordinates,
+	toClientCoordinates,
+} = useStageBounds(stageReference)
 
 const session = usePopItSession(stageDimensions, {
 	onPopConfetti(x, y, particleCount) {
 		if(!preferences.showConfetti) {
 			return
 		}
-		const bounds = stageReference.value?.getBoundingClientRect()
-		const clientX = (bounds?.left ?? 0) + x
-		const clientY = (bounds?.top ?? 0) + y
-		confettiCanvasReference.value?.burstAt(clientX, clientY, particleCount)
+		const clientCoordinates = toClientCoordinates({x, y})
+		confettiCanvasReference.value?.burstAt(clientCoordinates.x, clientCoordinates.y, particleCount)
 	},
 })
 
@@ -69,17 +57,6 @@ watch(isOptionsModalOpen, (isOpen) => {
 		activeDragPointerIds.value.clear()
 	}
 })
-
-function toLocalCoordinates(event: PointerEvent): {x: number; y: number} {
-	const bounds = stageReference.value?.getBoundingClientRect()
-	if(!bounds) {
-		return {x: event.clientX, y: event.clientY}
-	}
-	return {
-		x: event.clientX - bounds.left,
-		y: event.clientY - bounds.top,
-	}
-}
 
 function popTargetAtPointer(event: PointerEvent): void {
 	if(session.phase.value !== 'playing') {
@@ -103,25 +80,16 @@ function releaseDragPointer(event: PointerEvent): void {
 }
 
 function beginPopItGame(): void {
-	syncStageDimensions()
+	syncStageBounds()
 	activeDragPointerIds.value.clear()
 	session.startGame()
 }
 
 function resumePopItGame(): void {
-	syncStageDimensions()
+	syncStageBounds()
 	activeDragPointerIds.value.clear()
 	session.resumeGame()
 }
-
-onMounted(() => {
-	syncStageDimensions()
-	window.addEventListener('resize', syncStageDimensions)
-})
-
-onUnmounted(() => {
-	window.removeEventListener('resize', syncStageDimensions)
-})
 </script>
 
 <template>

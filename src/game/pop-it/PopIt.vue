@@ -158,7 +158,7 @@ onUnmounted(() => {
 
 		<div
 			ref="stageReference"
-			class="pop-it-stage"
+			class="game-stage-surface pop-it-stage"
 			@pointerdown="popTargetAtPointer"
 			@pointermove="swipeTargetAtPointer"
 			@pointerup="releaseDragPointer"
@@ -227,18 +227,10 @@ onUnmounted(() => {
 <!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .pop-it-stage {
-	position: relative;
-	width: 100%;
-	height: 100%;
-	display: flex;
 	align-items: center;
 	justify-content: center;
 	background: linear-gradient(180deg, var(--pop-it-bg-top) 0%, var(--pop-it-bg-bottom) 100%);
-	color: #ffffff;
-	overflow: hidden;
 	touch-action: none;
-	user-select: none;
-	-webkit-user-select: none;
 }
 
 .pop-it-pill {

@@ -163,5 +163,9 @@ export interface StarRacerPalette {
 	dirtRampFill: string
 	dirtRampHighlight: string
 	dirtRampPlank: string
+	springCoilFill: string
+	springCoilBack: string
+	springCoilHighlight: string
+	springCoilBorder: string
 	badgeOverlay: string
 }

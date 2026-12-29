@@ -205,7 +205,7 @@ function markThumbnailFailed(gameId: string): void {
 	width: 2.35rem;
 	height: 1.4rem;
 	padding: 0;
-	border: 1.5px solid #94a3b8;
+	border: 1.5px solid var(--color-border-control);
 	border-radius: 999px;
 	background: var(--color-border-control);
 	cursor: pointer;
@@ -213,8 +213,8 @@ function markThumbnailFailed(gameId: string): void {
 }
 
 .lobby-visibility-switch.is-checked {
-	background: #22c55e;
-	border-color: #15803d;
+	background: var(--color-accent-success);
+	border-color: var(--color-accent-success);
 }
 
 .lobby-visibility-switch:disabled {

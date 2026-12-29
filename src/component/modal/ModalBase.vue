@@ -16,7 +16,7 @@ const props = withDefaults(
 		maxWidth: '28rem',
 		zIndex: 1000,
 		title: undefined,
-		titleColor: '#0f172a',
+		titleColor: 'var(--color-text-primary)',
 		closeAriaText: undefined,
 	},
 )

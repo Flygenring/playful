@@ -1,6 +1,7 @@
 import {computed} from 'vue'
 import {registerGameLocale, useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
+import {COLOR_TOKENS} from '@/constant/color/tokens'
 import {resetPopItScores} from '@/game/pop-it/composable/usePopItSession'
 import {POP_IT_GAME_ID, POP_IT_LOCALES} from '@/game/pop-it/locale'
 import {resetSpeedTapScores} from '@/game/speed-tap/composable/useSpeedTapSession'
@@ -28,24 +29,24 @@ import starRacerTileImage from '@/assets/game/star-racer.jpg'
 export const REGISTERED_GAMES: ReadonlyArray<RegisteredGame> = Array.of<RegisteredGame>(
 	{
 		id: SPEED_TAP_GAME_ID,
-		accentColor: '#38bdf8',
-		borderColor: '#0369a1',
+		accentColor: COLOR_TOKENS.skyBase,
+		borderColor: COLOR_TOKENS.skyDeep,
 		imageUrl: speedTapTileImage,
 		resetScores: resetSpeedTapScores,
 		component: () => import('@/game/speed-tap/SpeedTap.vue'),
 	},
 	{
 		id: POP_IT_GAME_ID,
-		accentColor: '#4ade80',
-		borderColor: '#15803d',
+		accentColor: COLOR_TOKENS.greenBase,
+		borderColor: COLOR_TOKENS.greenDeep,
 		imageUrl: popItTileImage,
 		resetScores: resetPopItScores,
 		component: () => import('@/game/pop-it/PopIt.vue'),
 	},
 	{
 		id: STAR_RACER_GAME_ID,
-		accentColor: '#38bdf8',
-		borderColor: '#0369a1',
+		accentColor: COLOR_TOKENS.skyBase,
+		borderColor: COLOR_TOKENS.skyDeep,
 		imageUrl: starRacerTileImage,
 		resetScores: resetStarRacerScores,
 		component: () => import('@/game/star-racer/StarRacer.vue'),

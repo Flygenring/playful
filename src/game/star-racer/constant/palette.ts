@@ -42,5 +42,9 @@ export const STAR_RACER_PALETTE: StarRacerPalette = {
 	dirtRampFill: COLOR_TOKENS.amberDeep,
 	dirtRampHighlight: COLOR_TOKENS.orangeBase,
 	dirtRampPlank: COLOR_TOKENS.amberBase,
+	springCoilFill: COLOR_TOKENS.slateSoft,
+	springCoilBack: COLOR_TOKENS.slateBase,
+	springCoilHighlight: COLOR_TOKENS.light,
+	springCoilBorder: COLOR_TOKENS.slateDeep,
 	badgeOverlay: COLOR_TOKENS.overlaySoft,
 }

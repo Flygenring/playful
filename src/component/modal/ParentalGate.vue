@@ -61,7 +61,7 @@ function closeGate(): void {
 
 <template>
 	<ModalBase
-		class="parental-gate-overlay"
+		class="parental-gate-overlay utility-modal"
 		:title="messages.parental.gate.title"
 		:close-aria-text="messages.parental.gate.cancel"
 		@closed="closeGate"
@@ -108,12 +108,6 @@ function closeGate(): void {
 </template>
 
 <style scoped>
-.parental-gate-overlay {
-	font-family: var(--font-family-utility), system-ui;
-	font-size: var(--font-size-utility);
-	letter-spacing: normal;
-}
-
 .parental-gate-instruction {
 	margin: 0;
 	font-size: 0.95rem;

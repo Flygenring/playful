@@ -63,7 +63,7 @@ onUnmounted(() => {
 
 <template>
 	<ModalBase
-		class="cooldown-overlay"
+		class="cooldown-overlay utility-modal"
 		:dismissible="false"
 		:z-index="900"
 		:aria-label="messages.parental.session.cooldown.title"
@@ -99,9 +99,6 @@ onUnmounted(() => {
 
 <style scoped>
 .cooldown-overlay {
-	font-family: var(--font-family-utility), system-ui;
-	font-size: var(--font-size-utility);
-	letter-spacing: normal;
 	background: rgba(15, 23, 42, 0.84);
 }
 

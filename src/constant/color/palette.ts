@@ -94,8 +94,4 @@ export const OVERLAY_PALETTE = {
 	nightMoonFill: COLOR_TOKENS.amberBase,
 	nightMoonBorder: COLOR_TOKENS.amberDeep,
 	nightMoonStar: COLOR_TOKENS.amberSoft,
-	springCoilFill: COLOR_TOKENS.slateSoft,
-	springCoilBack: COLOR_TOKENS.slateBase,
-	springCoilHighlight: COLOR_TOKENS.light,
-	springCoilBorder: COLOR_TOKENS.slateDeep,
 } as const

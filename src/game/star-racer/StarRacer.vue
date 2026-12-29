@@ -6,7 +6,6 @@ import LevelComplete from '@/component/overlay/LevelComplete.vue'
 import ProceduralBackdrop from '@/component/ProceduralBackdrop.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
 import {useParentalSession} from '@/composable/useParentalSession'
-import {STAR_RACER_BACKDROP_ELEVATION_RATIO} from '@/constant/interface'
 import type {GameStageProps} from '@/type/game'
 import Options from './component/Options.vue'
 import VehiclePicker from './component/VehiclePicker.vue'
@@ -19,6 +18,7 @@ import {resolveVehicleWorldTheme} from './constant/environments'
 import {resolveObstacleComponent} from './constant/obstacles'
 import {STAR_RACER_PALETTE} from './constant/palette'
 import {
+	BACKDROP_ELEVATION_RATIO,
 	CAR_PORTRAIT_SCREEN_ANCHOR_RATIO,
 	CAR_SCREEN_ANCHOR_RATIO,
 	TRACK_MAXIMUM_ASPECT_RATIO,
@@ -279,13 +279,13 @@ onUnmounted(() => {
 			/>
 		</template>
 
-		<div ref="stageReference" class="star-racer-stage">
+		<div ref="stageReference" class="game-stage-surface star-racer-stage">
 			<ProceduralBackdrop
 				:seed="301 + session.level.value"
 				:scroll-distance="session.vehicle.worldX * 0.45"
 				:palette="activeWorldTheme.backdropPalette"
 				:scenery-variant="activeWorldTheme.sceneryVariant"
-				:elevation-ratio="STAR_RACER_BACKDROP_ELEVATION_RATIO"
+				:elevation-ratio="BACKDROP_ELEVATION_RATIO"
 				time-of-day="day"
 			/>
 
@@ -447,18 +447,10 @@ onUnmounted(() => {
 <!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .star-racer-stage {
-	position: relative;
-	width: 100%;
-	height: 100%;
-	display: flex;
 	align-items: center;
 	justify-content: center;
-	overflow: hidden;
 	background: linear-gradient(180deg, var(--star-racer-sky-top) 0%, var(--star-racer-sky-bottom) 100%);
-	color: #ffffff;
 	touch-action: none;
-	user-select: none;
-	-webkit-user-select: none;
 }
 
 .track-canvas {

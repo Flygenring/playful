@@ -49,7 +49,7 @@ function unlockTechnicalActions(): void {
 
 <template>
 	<ModalBase
-		class="help-overlay"
+		class="help-overlay utility-modal"
 		max-width="34rem"
 		:title="helpCopy.title"
 		:close-aria-text="helpCopy.close"
@@ -117,12 +117,6 @@ function unlockTechnicalActions(): void {
 </template>
 
 <style scoped>
-.help-overlay {
-	font-family: var(--font-family-utility), system-ui;
-	font-size: var(--font-size-utility);
-	letter-spacing: normal;
-}
-
 .compact-locale-switch {
 	flex-shrink: 0;
 	display: inline-flex;

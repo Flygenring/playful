@@ -11,7 +11,7 @@ withDefaults(
 		titleColor?: string
 	}>(),
 	{
-		titleColor: '#0369a1',
+		titleColor: 'var(--color-accent-primary-dark)',
 	},
 )
 

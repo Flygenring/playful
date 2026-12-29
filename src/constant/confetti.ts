@@ -1,3 +1,5 @@
+import {COLOR_TOKENS} from './color/tokens'
+
 export const CONFETTI_DEFAULT_BURST_COUNT = 6
 export const CONFETTI_CELEBRATION_COUNT = 28
 export const CONFETTI_MAXIMUM_PARTICLES = 180
@@ -13,10 +15,10 @@ export const CONFETTI_TARGET_FRAME_SECONDS = 1 / 60
 export const CONFETTI_SHAPE_VARIANT_COUNT = 6
 
 export const CONFETTI_SHAPE_PALETTE: ReadonlyArray<string> = Array.of(
-	'#ffffff',
-	'#fde047',
-	'#f472b6',
-	'#38bdf8',
-	'#4ade80',
-	'#fb923c',
+	COLOR_TOKENS.white,
+	COLOR_TOKENS.amberBase,
+	COLOR_TOKENS.pinkBase,
+	COLOR_TOKENS.skyBase,
+	COLOR_TOKENS.greenBase,
+	COLOR_TOKENS.orangeBase,
 )

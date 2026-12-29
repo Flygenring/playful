@@ -7,8 +7,8 @@ withDefaults(
 		textColor?: string
 	}>(),
 	{
-		borderColor: '#0369a1',
-		textColor: '#0369a1',
+		borderColor: 'var(--color-accent-primary-dark)',
+		textColor: 'var(--color-accent-primary-dark)',
 	},
 )
 
@@ -38,11 +38,11 @@ const emit = defineEmits<{
 .options-trigger {
 	width: 2.65rem;
 	height: 2.65rem;
-	border: 3px solid #0369a1;
+	border: 3px solid var(--color-accent-primary-dark);
 	border-bottom-width: 5px;
 	border-radius: 999px;
-	background: #ffffff;
-	color: #0369a1;
+	background: var(--color-surface-primary);
+	color: var(--color-accent-primary-dark);
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;

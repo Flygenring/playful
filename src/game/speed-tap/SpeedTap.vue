@@ -150,7 +150,7 @@ function closeRoundOptions(): void {
 		</template>
 
 		<div
-			class="speed-tap-stage"
+			class="game-stage-surface speed-tap-stage"
 			@pointerup="releaseActivePointer"
 			@pointercancel="releaseActivePointer"
 		>
@@ -211,16 +211,7 @@ function closeRoundOptions(): void {
 <!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .speed-tap-stage {
-	position: relative;
-	width: 100%;
-	height: 100%;
-	display: flex;
-	flex-direction: column;
 	background: linear-gradient(180deg, var(--speed-tap-bg-top) 0%, var(--speed-tap-bg-bottom) 100%);
-	color: #ffffff;
-	overflow: hidden;
-	user-select: none;
-	-webkit-user-select: none;
 }
 
 .best-score-pill {

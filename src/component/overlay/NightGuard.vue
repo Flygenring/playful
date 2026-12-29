@@ -53,7 +53,7 @@ onUnmounted(() => {
 
 <template>
 	<ModalBase
-		class="night-overlay"
+		class="night-overlay utility-modal"
 		:style="nightStyleVariables"
 		:dismissible="false"
 		:z-index="1250"

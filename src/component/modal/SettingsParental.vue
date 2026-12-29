@@ -83,7 +83,7 @@ function formatCooldownOption(minutes: number): string {
 
 <template>
 	<ModalBase
-		class="settings-overlay"
+		class="settings-overlay utility-modal"
 		:title="messages.parental.settings.title"
 		:close-aria-text="messages.parental.settings.close"
 		@closed="closeSettingsModal"
@@ -230,12 +230,6 @@ function formatCooldownOption(minutes: number): string {
 </template>
 
 <style scoped>
-.settings-overlay {
-	font-family: var(--font-family-utility), system-ui;
-	font-size: var(--font-size-utility);
-	letter-spacing: normal;
-}
-
 .session-status-badge {
 	padding: 0.2rem 0.65rem;
 	border-radius: 999px;

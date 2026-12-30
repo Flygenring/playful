@@ -1,7 +1,7 @@
 import {defineComponent} from 'vue'
 import {flushPromises, mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {useParentalSession} from '@/composable/useParentalSession'
+import {useParentalSession} from '@/composable/session/useParentalSession.ts'
 import {createAppRouter} from '@/router'
 import {ROUTE_NAMES} from '@/router/routes'
 import {REGISTERED_GAMES} from '@/game/registry'

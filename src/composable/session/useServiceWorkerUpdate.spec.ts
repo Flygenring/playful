@@ -19,7 +19,7 @@ describe('useServiceWorkerUpdate', () => {
 
 		try {
 			const {initializeServiceWorkerTracking, useServiceWorkerUpdate} = await import(
-				'./useServiceWorkerUpdate'
+				'./useServiceWorkerUpdate.ts'
 				)
 			await initializeServiceWorkerTracking('./worker.js')
 
@@ -72,7 +72,7 @@ describe('useServiceWorkerUpdate', () => {
 		})
 
 		const {initializeServiceWorkerTracking, useServiceWorkerUpdate} = await import(
-			'./useServiceWorkerUpdate'
+			'./useServiceWorkerUpdate.ts'
 			)
 		await initializeServiceWorkerTracking('./worker.js')
 

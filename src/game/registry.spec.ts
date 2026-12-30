@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it} from 'vitest'
-import {useParentalSession} from '@/composable/useParentalSession'
+import {useParentalSession} from '@/composable/session/useParentalSession.ts'
 import {findRegisteredGame, REGISTERED_GAMES, useGameRegistry} from './registry'
 
 describe('Game Registry', () => {

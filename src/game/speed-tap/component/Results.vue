@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {useParentalSession} from '@/composable/useParentalSession'
+import {useParentalSession} from '@/composable/session/useParentalSession.ts'
 import {useSpeedTapLocale} from '../locale'
 import type {MilestoneRank} from '../types'
 

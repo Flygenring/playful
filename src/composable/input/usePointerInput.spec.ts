@@ -1,8 +1,8 @@
 import {defineComponent, ref} from 'vue'
 import {mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import type {NormalizedPointerState} from '@/type/interaction'
-import {usePointerInput} from './usePointerInput'
+import type {NormalizedPointerState} from '@/type/interaction.ts'
+import {usePointerInput} from './usePointerInput.ts'
 
 function createSimulatedPointerEvent(
 	type: string,

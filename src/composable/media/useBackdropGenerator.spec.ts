@@ -1,8 +1,8 @@
 import {ref} from 'vue'
 import {describe, expect, it} from 'vitest'
-import {BACKDROP_CLOUD_COUNT, BACKDROP_STAR_COUNT, BACKDROP_VIEWBOX_HEIGHT} from '@/constant/interface'
-import {createSeededRandom} from '@/engine/seededRandom'
-import {useBackdropGenerator} from './useBackdropGenerator'
+import {BACKDROP_CLOUD_COUNT, BACKDROP_STAR_COUNT, BACKDROP_VIEWBOX_HEIGHT} from '@/constant/interface.ts'
+import {createSeededRandom} from '@/engine/seededRandom.ts'
+import {useBackdropGenerator} from './useBackdropGenerator.ts'
 
 function extractHillStartAndEndY(pathData: string): {startY: number; endY: number} {
 	const moveMatch = /^M 0 \d+ L 0 ([0-9.]+)/.exec(pathData)

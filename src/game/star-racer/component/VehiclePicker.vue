@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ModalBase from '@/component/modal/ModalBase.vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
-import {useSoundEffects} from '@/composable/useSoundEffects'
+import {useSoundEffects} from '@/composable/media/useSoundEffects.ts'
 import {useStarRacerSettings} from '../composable/useStarRacerSettings'
 import {STAR_RACER_PALETTE} from '../constant/palette'
 import {createVehiclePreviewState, STAR_RACER_VEHICLES} from '../constant/vehicles'

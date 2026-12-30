@@ -1,6 +1,6 @@
 import {createApp} from 'vue'
 import '@/style/base.css'
-import {initializeServiceWorkerTracking} from '@/composable/useServiceWorkerUpdate'
+import {initializeServiceWorkerTracking} from '@/composable/session/useServiceWorkerUpdate.ts'
 import App from './App.vue'
 import router from './router'
 

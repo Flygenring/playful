@@ -1,9 +1,9 @@
 import {computed, ref, watch} from 'vue'
-import {useGameLoop} from '@/composable/useGameLoop'
-import {useGameResume} from '@/composable/useGameResume'
-import {useHighScore} from '@/composable/useHighScore'
-import {useParentalSession} from '@/composable/useParentalSession'
-import {useSoundEffects} from '@/composable/useSoundEffects'
+import {useGameLoop} from '@/state/useGameLoop.ts'
+import {useGameResume} from '@/state/useGameResume.ts'
+import {useHighScore} from '@/state/useHighScore.ts'
+import {useParentalSession} from '@/composable/session/useParentalSession.ts'
+import {useSoundEffects} from '@/composable/media/useSoundEffects.ts'
 import {removeStoredKey} from '@/engine/storage'
 import {
 	COUNTDOWN_START_VALUE,

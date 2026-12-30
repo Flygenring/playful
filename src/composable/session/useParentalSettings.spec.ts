@@ -3,8 +3,8 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {
 	DEFAULT_PARENTAL_SETTINGS,
 	STORAGE_KEY_PARENTAL_SETTINGS,
-} from '@/constant/defaultSettings'
-import {useParentalSettings} from './useParentalSettings'
+} from '@/constant/defaultSettings.ts'
+import {useParentalSettings} from './useParentalSettings.ts'
 
 describe('useParentalSettings', () => {
 	beforeEach(() => {

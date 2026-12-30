@@ -2,7 +2,7 @@
 import {computed, ref} from 'vue'
 import ModalBase from '@/component/modal/ModalBase.vue'
 import ParentalGate from '@/component/modal/ParentalGate.vue'
-import {useLocale} from '@/composable/useLocale'
+import {useLocale} from '@/state/useLocale.ts'
 import {SUPPORTED_LOCALES} from '@/constant/defaultSettings'
 import {DANISH_DICTIONARY} from '@/locale/da-DK'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'

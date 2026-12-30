@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed} from 'vue'
-import {useLocale} from '@/composable/useLocale'
-import {useParentalSession} from '@/composable/useParentalSession'
+import {useLocale} from '@/state/useLocale.ts'
+import {useParentalSession} from '@/composable/session/useParentalSession.ts'
 import {OVERLAY_PALETTE} from '@/constant/color/palette'
 import {buildCssVariables} from '@/engine/styleVariables'
 

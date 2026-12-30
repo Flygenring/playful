@@ -1,6 +1,6 @@
 import {nextTick} from 'vue'
 import {beforeEach, describe, expect, it} from 'vitest'
-import {useGamePreferences} from './useGamePreferences'
+import {useGamePreferences} from './useGamePreferences.ts'
 
 interface DemoGamePreferences {
 	difficulty: 'easy' | 'normal'

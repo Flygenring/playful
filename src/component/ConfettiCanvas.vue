@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {onMounted, onUnmounted, ref} from 'vue'
-import {useGameLoop} from '@/composable/useGameLoop'
-import {useParentalSession} from '@/composable/useParentalSession'
+import {useGameLoop} from '@/state/useGameLoop.ts'
+import {useParentalSession} from '@/composable/session/useParentalSession.ts'
 import {
 	spawnCannonCelebration,
 	spawnRadialBurst,

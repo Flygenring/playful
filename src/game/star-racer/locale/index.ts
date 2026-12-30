@@ -1,4 +1,4 @@
-import {useLocale} from '@/composable/useLocale'
+import {useLocale} from '@/state/useLocale.ts'
 import type {GameLocaleBundle} from '@/type/locale'
 import {STAR_RACER_DANISH} from './da-DK'
 import {STAR_RACER_ENGLISH_BRITISH} from './en-GB'

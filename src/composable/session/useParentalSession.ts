@@ -1,20 +1,20 @@
 import {computed, ref, watch} from 'vue'
-import {SESSION_CAUTION_THRESHOLD_SECONDS, SESSION_WARNING_THRESHOLD_SECONDS} from '@/constant/interface'
+import {SESSION_CAUTION_THRESHOLD_SECONDS, SESSION_WARNING_THRESHOLD_SECONDS} from '@/constant/interface.ts'
 import {
 	MILLISECONDS_PER_MINUTE,
 	MILLISECONDS_PER_SECOND,
 	MINUTES_PER_HOUR,
 	SECONDS_PER_MINUTE,
-} from '@/constant/time'
-import {loadPersistedSessionState, persistSessionState} from '@/engine/storageParental'
+} from '@/constant/time.ts'
+import {loadPersistedSessionState, persistSessionState} from '@/engine/storageParental.ts'
 import {
 	formatDurationSeconds,
 	getMinutesOfDay,
 	isTimeWithinNightWindow,
 	parseTimeToMinutes,
-} from '@/engine/timeWindow'
-import {useGameLobbyVisibility} from './useGameLobbyVisibility'
-import {useParentalSettings} from './useParentalSettings'
+} from '@/engine/timeWindow.ts'
+import {useGameLobbyVisibility} from './useGameLobbyVisibility.ts'
+import {useParentalSettings} from './useParentalSettings.ts'
 
 const DEFAULT_NIGHT_START_MINUTES = 19 * MINUTES_PER_HOUR + 30
 const DEFAULT_NIGHT_END_MINUTES = 7 * MINUTES_PER_HOUR

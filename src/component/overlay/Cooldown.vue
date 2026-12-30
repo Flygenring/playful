@@ -3,9 +3,9 @@ import {onMounted, onUnmounted, ref} from 'vue'
 import ModalBase from '@/component/modal/ModalBase.vue'
 import ParentalGate from '@/component/modal/ParentalGate.vue'
 import CrescentMoon from '@/component/svg/CrescentMoon.vue'
-import {useLocale} from '@/composable/useLocale'
-import {useParentalSession} from '@/composable/useParentalSession'
-import {useSoundEffects} from '@/composable/useSoundEffects'
+import {useLocale} from '@/state/useLocale.ts'
+import {useParentalSession} from '@/composable/session/useParentalSession.ts'
+import {useSoundEffects} from '@/composable/media/useSoundEffects.ts'
 import {COOLDOWN_CLOCK_POLL_INTERVAL_MILLISECONDS} from '@/constant/time'
 
 const emit = defineEmits<{

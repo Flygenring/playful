@@ -1,6 +1,6 @@
 import {flushPromises, mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {useParentalSession} from '@/composable/useParentalSession'
+import {useParentalSession} from '@/composable/session/useParentalSession.ts'
 import {PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constant/interface'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import {createAppRouter} from '@/router'

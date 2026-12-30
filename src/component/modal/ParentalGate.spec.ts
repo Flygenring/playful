@@ -1,6 +1,6 @@
 import {mount} from '@vue/test-utils'
 import {beforeEach, describe, expect, it} from 'vitest'
-import {useParentalSession} from '@/composable/useParentalSession'
+import {useParentalSession} from '@/composable/session/useParentalSession.ts'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import {solveParentalChallengePrompt, submitSolvedParentalChallenge} from '@/test/parentalChallengeHelper'
 import ParentalGate from './ParentalGate.vue'

@@ -1,6 +1,6 @@
 import {nextTick, ref} from 'vue'
 import {beforeEach, describe, expect, it} from 'vitest'
-import {useHighScore} from './useHighScore'
+import {useHighScore} from './useHighScore.ts'
 
 describe('useHighScore', () => {
 	beforeEach(() => {

@@ -2,9 +2,9 @@
 import {ref} from 'vue'
 import Modal from '@/component/help/Modal.vue'
 import HelpQuestionMark from '@/component/svg/HelpQuestionMark.vue'
-import {useLocale} from '@/composable/useLocale'
-import {useServiceWorkerUpdate} from '@/composable/useServiceWorkerUpdate'
-import {useSoundEffects} from '@/composable/useSoundEffects'
+import {useLocale} from '@/state/useLocale.ts'
+import {useServiceWorkerUpdate} from '@/composable/session/useServiceWorkerUpdate.ts'
+import {useSoundEffects} from '@/composable/media/useSoundEffects.ts'
 
 const {messages} = useLocale()
 const {isUpdateAvailable} = useServiceWorkerUpdate()

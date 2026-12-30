@@ -6,8 +6,8 @@ import type {
 	GameLocaleEntry,
 	LocaleDictionary,
 	SupportedLocale,
-} from '@/type/locale'
-import {useParentalSession} from './useParentalSession'
+} from '@/type/locale.ts'
+import {useParentalSession} from '../composable/session/useParentalSession.ts'
 
 const SHELL_DICTIONARIES: Record<SupportedLocale, LocaleDictionary> = {
 	'en-GB': ENGLISH_BRITISH_DICTIONARY,

@@ -1,6 +1,6 @@
 import {onMounted, onUnmounted, reactive, ref, type Ref} from 'vue'
-import type {NormalizedPointerState, PointerInputHandlers} from '@/type/interaction'
-import {useSoundEffects} from './useSoundEffects'
+import type {NormalizedPointerState, PointerInputHandlers} from '@/type/interaction.ts'
+import {useSoundEffects} from '../media/useSoundEffects.ts'
 
 /**
  * Tracks a single primary pointer within a target container, normalising coordinates to `[0, 1]`

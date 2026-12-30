@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue'
-import {useLocale} from '@/composable/useLocale'
-import {useParentalSession} from '@/composable/useParentalSession'
+import {useLocale} from '@/state/useLocale.ts'
+import {useParentalSession} from '@/composable/session/useParentalSession.ts'
 import {REGISTERED_GAMES} from '@/game/registry'
 import type {LocaleDictionary, SupportedLocale} from '@/type/locale'
 

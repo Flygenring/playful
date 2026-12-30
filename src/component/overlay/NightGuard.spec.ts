@@ -1,6 +1,6 @@
 import {mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {useParentalSession} from '@/composable/useParentalSession'
+import {useParentalSession} from '@/composable/session/useParentalSession.ts'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import {submitSolvedParentalChallenge} from '@/test/parentalChallengeHelper'
 import NightGuard from './NightGuard.vue'

@@ -1,4 +1,4 @@
-import {useGamePreferences} from '@/composable/useGamePreferences'
+import {useGamePreferences} from '@/state/useGamePreferences.ts'
 import {
 	ABC_SNAKE_MODES,
 	DEFAULT_ABC_SNAKE_PREFERENCES,

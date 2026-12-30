@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {SECONDS_PER_MINUTE} from '@/constant/time'
-import {useParentalSession} from './useParentalSession'
+import {SECONDS_PER_MINUTE} from '@/constant/time.ts'
+import {useParentalSession} from './useParentalSession.ts'
 
 describe('useParentalSession', () => {
 	beforeEach(() => {

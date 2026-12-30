@@ -1,8 +1,8 @@
 import {nextTick} from 'vue'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
-import {formatText, registerGameLocale, useLocale} from './useLocale'
-import {useParentalSession} from './useParentalSession'
-import {detectBrowserLocale, STORAGE_KEY_PARENTAL_SETTINGS} from '@/constant/defaultSettings'
+import {formatText, registerGameLocale, useLocale} from './useLocale.ts'
+import {useParentalSession} from '../composable/session/useParentalSession.ts'
+import {detectBrowserLocale, STORAGE_KEY_PARENTAL_SETTINGS} from '@/constant/defaultSettings.ts'
 
 describe('useLocale', () => {
 	beforeEach(() => {

@@ -14,7 +14,7 @@ describe('useSoundEffects', () => {
 
 	beforeEach(async() => {
 		vi.resetModules()
-		const {useParentalSession} = await import('./useParentalSession')
+		const {useParentalSession} = await import('../session/useParentalSession.ts')
 		const session = useParentalSession()
 		session.settings.isMuted = false
 
@@ -61,7 +61,7 @@ describe('useSoundEffects', () => {
 	})
 
 	it('resumes a suspended AudioContext when unlockAudioEngine is called', async() => {
-		const {useSoundEffects} = await import('./useSoundEffects')
+		const {useSoundEffects} = await import('./useSoundEffects.ts')
 		const {unlockAudioEngine} = useSoundEffects()
 
 		await unlockAudioEngine()
@@ -71,8 +71,8 @@ describe('useSoundEffects', () => {
 	})
 
 	it('does not create oscillators or play audio when muted', async() => {
-		const {useParentalSession} = await import('./useParentalSession')
-		const {useSoundEffects} = await import('./useSoundEffects')
+		const {useParentalSession} = await import('../session/useParentalSession.ts')
+		const {useSoundEffects} = await import('./useSoundEffects.ts')
 		const session = useParentalSession()
 		session.settings.isMuted = true
 
@@ -86,7 +86,7 @@ describe('useSoundEffects', () => {
 	})
 
 	it('schedules sine oscillators when playing synthesised tones unmuted', async() => {
-		const {useSoundEffects} = await import('./useSoundEffects')
+		const {useSoundEffects} = await import('./useSoundEffects.ts')
 		const {playSynthesizedTone} = useSoundEffects()
 
 		playSynthesizedTone('pop')
@@ -106,7 +106,7 @@ describe('useSoundEffects', () => {
 				.mockRejectedValueOnce(new Error('Offline missing file')),
 		)
 
-		const {useSoundEffects} = await import('./useSoundEffects')
+		const {useSoundEffects} = await import('./useSoundEffects.ts')
 		const {preloadAudioBuffer, playBufferedSound} = useSoundEffects()
 
 		await preloadAudioBuffer('bell-effect', './audio/bell.mp3')

@@ -4,8 +4,8 @@ import SettingsGeneral from '@/component/modal/SettingsGeneral.vue'
 import SettingsParental from '@/component/modal/SettingsParental.vue'
 import ParentalGate from '@/component/modal/ParentalGate.vue'
 import SettingsCog from '@/component/svg/SettingsCog.vue'
-import {useLocale} from '@/composable/useLocale'
-import {useSoundEffects} from '@/composable/useSoundEffects'
+import {useLocale} from '@/state/useLocale.ts'
+import {useSoundEffects} from '@/composable/media/useSoundEffects.ts'
 import {PARENTAL_HOLD_DURATION_MILLISECONDS} from '@/constant/interface'
 
 const {messages} = useLocale()

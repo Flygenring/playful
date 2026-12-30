@@ -1,6 +1,6 @@
 import {computed} from 'vue'
-import {registerGameLocale, useLocale} from '@/composable/useLocale'
-import {useParentalSession} from '@/composable/useParentalSession'
+import {registerGameLocale, useLocale} from '@/state/useLocale.ts'
+import {useParentalSession} from '@/composable/session/useParentalSession.ts'
 import {COLOR_TOKENS} from '@/constant/color/tokens'
 import {resetAbcSnakeScores} from '@/game/abc-snake/composable/useAbcSnakeSession'
 import {ABC_SNAKE_GAME_ID, ABC_SNAKE_LOCALES} from '@/game/abc-snake/locale'

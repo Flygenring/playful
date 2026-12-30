@@ -1,4 +1,4 @@
-import {useLocale} from '@/composable/useLocale'
+import {useLocale} from '@/state/useLocale.ts'
 import type {GameLocaleBundle} from '@/type/locale'
 import {SPEED_TAP_DANISH} from './da-DK'
 import {SPEED_TAP_ENGLISH_BRITISH} from './en-GB'

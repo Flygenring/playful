@@ -1,0 +1,132 @@
+import {describe, expect, it} from 'vitest'
+import {
+	ACTIVE_TARGET_BLOCK_COUNT,
+	DANISH_ALPHABET_SEQUENCE,
+	ENGLISH_ALPHABET_SEQUENCE,
+	INITIAL_SNAKE_SEGMENT_COUNT,
+	NUMBER_SEQUENCE,
+	resolveSymbolSequence,
+	SNAKE_BASE_SPEED_PIXELS_PER_SECOND,
+	SNAKE_GENTLE_SPEED_MULTIPLIER,
+} from '../constant/snake'
+import type {TargetBlock} from '../types'
+import {replenishTargetBlocks, stepTargetBlocksAndCollisions} from './blocks'
+import {createInitialSnakeState, steerHeadingTowardAngle, stepSnakeMovement,} from './snake'
+
+const STAGE_DIMENSIONS = {width: 1024, height: 768}
+
+describe('ABC Snake engine', () => {
+	it('resolves locale-aware alphabets and number sequences accurately', () => {
+		expect(resolveSymbolSequence('letters', 'en-GB')).toEqual(ENGLISH_ALPHABET_SEQUENCE)
+		expect(resolveSymbolSequence('letters', 'da-DK')).toEqual(DANISH_ALPHABET_SEQUENCE)
+		expect(resolveSymbolSequence('letters', 'da-DK').slice(-3)).toEqual(Array.of('Æ', 'Ø', 'Å'))
+		expect(resolveSymbolSequence('numbers', 'en-GB')).toEqual(NUMBER_SEQUENCE)
+		expect(resolveSymbolSequence('numbers', 'en-GB')).toHaveLength(30)
+	})
+
+	it('steers smoothly with capped angular turn rate and wraps across stage boundaries', () => {
+		const turned = steerHeadingTowardAngle(0, Math.PI, 0.5)
+		expect(turned).toBeCloseTo(0.5, 5)
+
+		const snake = createInitialSnakeState(STAGE_DIMENSIONS)
+		snake.headX = STAGE_DIMENSIONS.width - 5
+		snake.headingRadians = 0
+
+		stepSnakeMovement({
+			snake,
+			stageDimensions: STAGE_DIMENSIONS,
+			pointerTarget: null,
+			keyboardTurnDirection: 0,
+			gentleSpeed: false,
+			deltaSeconds: 0.1,
+		})
+
+		// Wrapped smoothly to left edge
+		expect(snake.headX).toBeLessThan(30)
+		expect(snake.segments.length).toBe(INITIAL_SNAKE_SEGMENT_COUNT - 1)
+
+		// Gentle speed moves slower than normal speed
+		const normalSnake = createInitialSnakeState(STAGE_DIMENSIONS)
+		const gentleSnake = createInitialSnakeState(STAGE_DIMENSIONS)
+		stepSnakeMovement({
+			snake: normalSnake,
+			stageDimensions: STAGE_DIMENSIONS,
+			pointerTarget: null,
+			keyboardTurnDirection: 0,
+			gentleSpeed: false,
+			deltaSeconds: 0.2,
+		})
+		stepSnakeMovement({
+			snake: gentleSnake,
+			stageDimensions: STAGE_DIMENSIONS,
+			pointerTarget: null,
+			keyboardTurnDirection: 0,
+			gentleSpeed: true,
+			deltaSeconds: 0.2,
+		})
+
+		const normalDelta = normalSnake.headX - STAGE_DIMENSIONS.width * 0.5
+		const gentleDelta = gentleSnake.headX - STAGE_DIMENSIONS.width * 0.5
+		expect(normalDelta).toBeCloseTo(SNAKE_BASE_SPEED_PIXELS_PER_SECOND * 0.2, 2)
+		expect(gentleDelta).toBeCloseTo(
+			SNAKE_BASE_SPEED_PIXELS_PER_SECOND * SNAKE_GENTLE_SPEED_MULTIPLIER * 0.2,
+			2,
+		)
+	})
+
+	it('chomps the active target block, opens mouth near targets, and gently nudges wrong blocks aside', () => {
+		const snake = createInitialSnakeState(STAGE_DIMENSIONS)
+		const blocks = new Array<TargetBlock>()
+
+		const nextId = replenishTargetBlocks({
+			blocks,
+			sequence: ENGLISH_ALPHABET_SEQUENCE,
+			nextTargetIndex: 0,
+			mode: 'letters',
+			stageDimensions: STAGE_DIMENSIONS,
+			snake,
+			nextBlockId: 1,
+		})
+
+		expect(nextId).toBe(1 + ACTIVE_TARGET_BLOCK_COUNT)
+		expect(blocks).toHaveLength(ACTIVE_TARGET_BLOCK_COUNT)
+		expect(blocks.at(0)?.symbol).toBe('A')
+
+		// Move wrong block ('B') onto the snake's head -> nudged away without being eaten
+		const blockB = blocks.at(1)!
+		blockB.x = snake.headX + 10
+		blockB.y = snake.headY
+
+		const nudgeResult = stepTargetBlocksAndCollisions({
+			blocks,
+			snake,
+			nextTargetIndex: 0,
+			mode: 'letters',
+			stageDimensions: STAGE_DIMENSIONS,
+			deltaSeconds: 0.05,
+		})
+
+		expect(nudgeResult.chompedBlock).toBeNull()
+		expect(nudgeResult.didNudgeWrongBlock).toBe(true)
+		expect(blockB.velocityX).toBeGreaterThan(0)
+		expect(blocks).toHaveLength(ACTIVE_TARGET_BLOCK_COUNT)
+
+		// Move active target block ('A') onto the snake's head -> chomped and snake grows
+		const blockA = blocks.at(0)!
+		blockA.x = snake.headX + 5
+		blockA.y = snake.headY
+
+		const chompResult = stepTargetBlocksAndCollisions({
+			blocks,
+			snake,
+			nextTargetIndex: 0,
+			mode: 'letters',
+			stageDimensions: STAGE_DIMENSIONS,
+			deltaSeconds: 0.05,
+		})
+
+		expect(chompResult.chompedBlock?.symbol).toBe('A')
+		expect(snake.segmentCount).toBe(INITIAL_SNAKE_SEGMENT_COUNT + 1)
+		expect(blocks).toHaveLength(ACTIVE_TARGET_BLOCK_COUNT - 1)
+	})
+})

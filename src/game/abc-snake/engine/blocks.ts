@@ -1,0 +1,255 @@
+import type {Dimensions, PointCoordinates} from '@/type/common'
+import {TARGET_BLOCK_SWATCHES} from '../constant/palette'
+import {
+	ACTIVE_TARGET_BLOCK_COUNT,
+	MAXIMUM_SNAKE_SEGMENT_COUNT,
+	SNAKE_HEAD_RADIUS_PIXELS,
+	SNAKE_MOUTH_OPEN_DISTANCE_PIXELS,
+	TARGET_BLOCK_CHOMP_PADDING_PIXELS,
+	TARGET_BLOCK_HEAD_CLEARANCE_PIXELS,
+	TARGET_BLOCK_MINIMUM_SEPARATION_PIXELS,
+	TARGET_BLOCK_NUDGE_DRAG_PER_SECOND,
+	TARGET_BLOCK_NUDGE_SPEED_PIXELS_PER_SECOND,
+	TARGET_BLOCK_RADIUS_PIXELS,
+	TARGET_BLOCK_STAGE_MARGIN_PIXELS,
+	TARGET_BLOCK_TOP_HUD_CLEARANCE_PIXELS,
+} from '../constant/snake'
+import type {AbcSnakeMode, SnakeState, TargetBlock} from '../types'
+
+const FULL_CIRCLE_RADIANS = Math.PI * 2
+
+export function findOpenBlockPosition(
+	stageDimensions: Dimensions,
+	existingBlocks: ReadonlyArray<TargetBlock>,
+	snake: SnakeState,
+): PointCoordinates {
+	const minX = TARGET_BLOCK_STAGE_MARGIN_PIXELS
+	const maxX = Math.max(minX + 20, stageDimensions.width - TARGET_BLOCK_STAGE_MARGIN_PIXELS)
+	const minY = Math.max(TARGET_BLOCK_STAGE_MARGIN_PIXELS, TARGET_BLOCK_TOP_HUD_CLEARANCE_PIXELS)
+	const maxY = Math.max(minY + 20, stageDimensions.height - TARGET_BLOCK_STAGE_MARGIN_PIXELS)
+
+	let bestCandidate: PointCoordinates = {
+		x: (minX + maxX) * 0.5,
+		y: (minY + maxY) * 0.5,
+	}
+	let bestMinimumClearance = -1
+
+	for(let attempt = 0; attempt < 28; attempt += 1) {
+		const candidateX = minX + Math.random() * (maxX - minX)
+		const candidateY = minY + Math.random() * (maxY - minY)
+
+		const headDistance = Math.hypot(candidateX - snake.headX, candidateY - snake.headY)
+		let nearestBlockDistance = Number.POSITIVE_INFINITY
+		for(const block of existingBlocks) {
+			const distance = Math.hypot(candidateX - block.x, candidateY - block.y)
+			if(distance < nearestBlockDistance) {
+				nearestBlockDistance = distance
+			}
+		}
+
+		const isClearOfHead = headDistance >= TARGET_BLOCK_HEAD_CLEARANCE_PIXELS
+		const isClearOfBlocks = nearestBlockDistance >= TARGET_BLOCK_MINIMUM_SEPARATION_PIXELS
+		if(isClearOfHead && isClearOfBlocks) {
+			return {x: candidateX, y: candidateY}
+		}
+
+		const score = Math.min(headDistance, nearestBlockDistance)
+		if(score > bestMinimumClearance) {
+			bestMinimumClearance = score
+			bestCandidate = {x: candidateX, y: candidateY}
+		}
+	}
+
+	return bestCandidate
+}
+
+export function replenishTargetBlocks(parameters: {
+	readonly blocks: Array<TargetBlock>
+	readonly sequence: ReadonlyArray<string>
+	readonly nextTargetIndex: number
+	readonly mode: AbcSnakeMode
+	readonly stageDimensions: Dimensions
+	readonly snake: SnakeState
+	readonly nextBlockId: number
+}): number {
+	const {
+		blocks,
+		sequence,
+		nextTargetIndex,
+		mode,
+		stageDimensions,
+		snake,
+	} = parameters
+	let currentBlockId = parameters.nextBlockId
+
+	const remainingCount =
+		mode === 'free-play'
+			? ACTIVE_TARGET_BLOCK_COUNT
+			: Math.min(ACTIVE_TARGET_BLOCK_COUNT, sequence.length - nextTargetIndex)
+
+	const existingSequenceIndices = new Set(blocks.map((block) => block.sequenceIndex))
+
+	if(mode === 'free-play') {
+		while(blocks.length < remainingCount) {
+			const randomIndex = Math.floor(Math.random() * sequence.length)
+			const symbol = sequence.at(randomIndex) ?? 'A'
+			const swatch = TARGET_BLOCK_SWATCHES.at(currentBlockId % TARGET_BLOCK_SWATCHES.length)!
+			const position = findOpenBlockPosition(stageDimensions, blocks, snake)
+
+			blocks.push({
+				id: currentBlockId++,
+				symbol,
+				sequenceIndex: randomIndex,
+				color: swatch,
+				x: position.x,
+				y: position.y,
+				velocityX: 0,
+				velocityY: 0,
+				bobPhase: Math.random() * FULL_CIRCLE_RADIANS,
+				tiltDegrees: currentBlockId % 2 === 0 ? -10 : 9,
+			})
+		}
+		return currentBlockId
+	}
+
+	for(let offset = 0; offset < remainingCount; offset += 1) {
+		const candidateSequenceIndex = nextTargetIndex + offset
+		if(existingSequenceIndices.has(candidateSequenceIndex)) {
+			continue
+		}
+		const symbol = sequence.at(candidateSequenceIndex)
+		if(!symbol) {
+			continue
+		}
+		const swatch = TARGET_BLOCK_SWATCHES.at(candidateSequenceIndex % TARGET_BLOCK_SWATCHES.length)!
+		const position = findOpenBlockPosition(stageDimensions, blocks, snake)
+		blocks.push({
+			id: currentBlockId++,
+			symbol,
+			sequenceIndex: candidateSequenceIndex,
+			color: swatch,
+			x: position.x,
+			y: position.y,
+			velocityX: 0,
+			velocityY: 0,
+			bobPhase: offset * 0.85,
+			tiltDegrees: currentBlockId % 2 === 0 ? -10 : 9,
+		})
+	}
+	return currentBlockId
+}
+
+export interface BlockInteractionResult {
+	readonly chompedBlock: TargetBlock | null
+	readonly didNudgeWrongBlock: boolean
+}
+
+export function stepTargetBlocksAndCollisions(parameters: {
+	readonly blocks: Array<TargetBlock>
+	readonly snake: SnakeState
+	readonly nextTargetIndex: number
+	readonly mode: AbcSnakeMode
+	readonly stageDimensions: Dimensions
+	readonly deltaSeconds: number
+}): BlockInteractionResult {
+	const {
+		blocks,
+		snake,
+		nextTargetIndex,
+		mode,
+		stageDimensions,
+		deltaSeconds,
+	} = parameters
+	let nearestValidDistance = Number.POSITIVE_INFINITY
+	let chompedBlock: TargetBlock | null = null
+	let didNudgeWrongBlock = false
+	const minX = TARGET_BLOCK_STAGE_MARGIN_PIXELS
+	const maxX = Math.max(minX + 10, stageDimensions.width - TARGET_BLOCK_STAGE_MARGIN_PIXELS)
+	const minY = Math.max(TARGET_BLOCK_STAGE_MARGIN_PIXELS, TARGET_BLOCK_TOP_HUD_CLEARANCE_PIXELS)
+	const maxY = Math.max(minY + 10, stageDimensions.height - TARGET_BLOCK_STAGE_MARGIN_PIXELS)
+
+	if(snake.chompTimer > 0) {
+		snake.chompTimer = Math.max(0, snake.chompTimer - deltaSeconds)
+	}
+
+	for(let index = snake.swallowedBlocks.length - 1; index >= 0; index -= 1) {
+		const swallowed = snake.swallowedBlocks.at(index)
+		if(!swallowed) {
+			continue
+		}
+		swallowed.progress += deltaSeconds * 1.15
+		if(swallowed.progress >= 1) {
+			snake.swallowedBlocks.splice(index, 1)
+		}
+	}
+
+	for(let index = blocks.length - 1; index >= 0; index -= 1) {
+		const block = blocks.at(index)
+		if(!block) {
+			continue
+		}
+		block.bobPhase += deltaSeconds * 2.8
+		if(Math.abs(block.velocityX) > 0.5 || Math.abs(block.velocityY) > 0.5) {
+			block.x = Math.min(maxX, Math.max(minX, block.x + block.velocityX * deltaSeconds))
+			block.y = Math.min(maxY, Math.max(minY, block.y + block.velocityY * deltaSeconds))
+			const speed = Math.hypot(block.velocityX, block.velocityY)
+			const nextSpeed = Math.max(0, speed - TARGET_BLOCK_NUDGE_DRAG_PER_SECOND * deltaSeconds)
+			const scale = speed > 0 ? nextSpeed / speed : 0
+			block.velocityX *= scale
+			block.velocityY *= scale
+		}
+		const deltaX = block.x - snake.headX
+		const deltaY = block.y - snake.headY
+		const distance = Math.hypot(deltaX, deltaY)
+		const isTargetValid = mode === 'free-play' || block.sequenceIndex === nextTargetIndex
+		if(isTargetValid && distance < nearestValidDistance) {
+			nearestValidDistance = distance
+		}
+		const chompThreshold =
+			SNAKE_HEAD_RADIUS_PIXELS + TARGET_BLOCK_RADIUS_PIXELS + TARGET_BLOCK_CHOMP_PADDING_PIXELS
+		if(distance <= chompThreshold) {
+			if(isTargetValid && chompedBlock === null) {
+				chompedBlock = block
+				blocks.splice(index, 1)
+				snake.segmentCount = Math.min(MAXIMUM_SNAKE_SEGMENT_COUNT, snake.segmentCount + 1)
+				snake.chompTimer = 0.42
+				snake.swallowedBlocks.push({
+					id: block.id,
+					symbol: block.symbol,
+					color: block.color,
+					startX: block.x,
+					startY: block.y,
+					progress: 0,
+				})
+			} else if(!isTargetValid) {
+				const pushAngle = distance > 0.1 ? Math.atan2(deltaY, deltaX) : snake.headingRadians
+				const overlap = chompThreshold - distance + 6
+				block.x = Math.min(maxX, Math.max(minX, block.x + Math.cos(pushAngle) * overlap))
+				block.y = Math.min(maxY, Math.max(minY, block.y + Math.sin(pushAngle) * overlap))
+				block.velocityX = Math.cos(pushAngle) * TARGET_BLOCK_NUDGE_SPEED_PIXELS_PER_SECOND
+				block.velocityY = Math.sin(pushAngle) * TARGET_BLOCK_NUDGE_SPEED_PIXELS_PER_SECOND
+				didNudgeWrongBlock = true
+			}
+		}
+	}
+
+	if(snake.chompTimer > 0) {
+		const biteProgress = 1 - snake.chompTimer / 0.42
+		snake.mouthOpenRatio =
+			biteProgress < 0.55
+				? Math.min(1.25, 0.75 + (biteProgress / 0.55) * 0.5)
+				: Math.max(0, 1.25 * (1 - (biteProgress - 0.55) / 0.45))
+	} else {
+		const idleNibble = Math.max(0, Math.sin(snake.slitherPhase * 0.72)) * 0.34
+		const proximityOpen =
+			nearestValidDistance < SNAKE_MOUTH_OPEN_DISTANCE_PIXELS
+				? Math.max(0, Math.min(1, 1 - nearestValidDistance / SNAKE_MOUTH_OPEN_DISTANCE_PIXELS))
+				: 0
+		snake.mouthOpenRatio = Math.max(idleNibble, proximityOpen)
+	}
+
+	return {
+		chompedBlock,
+		didNudgeWrongBlock,
+	}
+}

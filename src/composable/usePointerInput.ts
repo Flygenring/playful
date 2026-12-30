@@ -1,6 +1,6 @@
-import { onMounted, onUnmounted, reactive, ref, type Ref } from 'vue'
+import {onMounted, onUnmounted, reactive, ref, type Ref} from 'vue'
 import type {NormalizedPointerState, PointerInputHandlers} from '@/type/interaction'
-import { useSoundEffects } from './useSoundEffects'
+import {useSoundEffects} from './useSoundEffects'
 
 /**
  * Tracks a single primary pointer within a target container, normalising coordinates to `[0, 1]`
@@ -10,7 +10,7 @@ export function usePointerInput(
 	containerElement: Ref<HTMLElement | SVGSVGElement | null>,
 	handlers?: PointerInputHandlers,
 ) {
-	const { unlockAudioEngine } = useSoundEffects()
+	const {unlockAudioEngine} = useSoundEffects()
 	const activePointerIdentifier = ref<number | null>(null)
 
 	const pointerState = reactive<NormalizedPointerState>({
@@ -23,7 +23,7 @@ export function usePointerInput(
 
 	function updateCoordinatesFromEvent(event: PointerEvent): void {
 		const target = containerElement.value
-		if (!target) {
+		if(!target) {
 			return
 		}
 		const bounds = target.getBoundingClientRect()
@@ -41,7 +41,7 @@ export function usePointerInput(
 
 	function beginPointerInteraction(event: PointerEvent): void {
 		// Ignore secondary resting palm touches while a primary finger is active
-		if (activePointerIdentifier.value !== null) {
+		if(activePointerIdentifier.value !== null) {
 			return
 		}
 		void unlockAudioEngine()
@@ -49,34 +49,35 @@ export function usePointerInput(
 		pointerState.isActive = true
 		updateCoordinatesFromEvent(event)
 
-		if ('setPointerCapture' in event.currentTarget!) {
-			;(event.currentTarget as Element).setPointerCapture(event.pointerId)
+		const allowCapture = handlers?.shouldCapturePointer ? handlers.shouldCapturePointer() : true
+		if(allowCapture && event.currentTarget && 'setPointerCapture' in event.currentTarget) {
+			(event.currentTarget as Element).setPointerCapture(event.pointerId)
 		}
 
-		handlers?.onPointerStart?.({ ...pointerState })
+		handlers?.onPointerStart?.({...pointerState})
 	}
 
 	function movePointerInteraction(event: PointerEvent): void {
-		if (event.pointerId !== activePointerIdentifier.value) {
+		if(event.pointerId !== activePointerIdentifier.value) {
 			return
 		}
 		updateCoordinatesFromEvent(event)
-		handlers?.onPointerMove?.({ ...pointerState })
+		handlers?.onPointerMove?.({...pointerState})
 	}
 
 	function finishPointerInteraction(event: PointerEvent): void {
-		if (event.pointerId !== activePointerIdentifier.value) {
+		if(event.pointerId !== activePointerIdentifier.value) {
 			return
 		}
 		updateCoordinatesFromEvent(event)
 		pointerState.isActive = false
 		activePointerIdentifier.value = null
-		handlers?.onPointerEnd?.({ ...pointerState })
+		handlers?.onPointerEnd?.({...pointerState})
 	}
 
 	onMounted(() => {
 		const element = containerElement.value
-		if (!element) {
+		if(!element) {
 			return
 		}
 		element.addEventListener('pointerdown', beginPointerInteraction as EventListener)
@@ -87,7 +88,7 @@ export function usePointerInput(
 
 	onUnmounted(() => {
 		const element = containerElement.value
-		if (!element) {
+		if(!element) {
 			return
 		}
 		element.removeEventListener('pointerdown', beginPointerInteraction as EventListener)

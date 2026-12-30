@@ -56,15 +56,15 @@ describe('StarRacer Mini-Game', () => {
 		const wrapper = mountStarRacer()
 		await wrapper.get('button.start-action').trigger('click')
 
-		expect(wrapper.findAll('button.pedal-arrow')).toHaveLength(3)
-		expect(wrapper.find('button.pedal-arrow.action-hop').exists()).toBe(true)
-		expect(wrapper.find('button.pedal-arrow.action-reverse').exists()).toBe(true)
-		expect(wrapper.find('button.pedal-arrow.action-forward').exists()).toBe(true)
+		expect(wrapper.findAll('button.arrow-pedal')).toHaveLength(3)
+		expect(wrapper.find('button.arrow-pedal.direction-up').exists()).toBe(true)
+		expect(wrapper.find('button.arrow-pedal.direction-left').exists()).toBe(true)
+		expect(wrapper.find('button.arrow-pedal.direction-right').exists()).toBe(true)
 
 		preferences.showHopControl = false
 		await wrapper.vm.$nextTick()
-		expect(wrapper.findAll('button.pedal-arrow')).toHaveLength(2)
-		expect(wrapper.find('button.pedal-arrow.action-hop').exists()).toBe(false)
+		expect(wrapper.findAll('button.arrow-pedal')).toHaveLength(2)
+		expect(wrapper.find('button.arrow-pedal.direction-up').exists()).toBe(false)
 	})
 
 	it('drives forward, hops, and collects stars when holding the arrow pedals', async() => {
@@ -73,7 +73,7 @@ describe('StarRacer Mini-Game', () => {
 
 		expect(wrapper.text()).toContain('0 / 12')
 
-		const forwardPedal = wrapper.get('button.pedal-arrow.action-forward')
+		const forwardPedal = wrapper.get('button.arrow-pedal.direction-right')
 
 		await forwardPedal.trigger('pointerdown', {pointerId: 1})
 
@@ -94,7 +94,7 @@ describe('StarRacer Mini-Game', () => {
 
 		window.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight'}))
 		await wrapper.vm.$nextTick()
-		expect(wrapper.get('button.pedal-arrow.action-forward').classes()).toContain('is-pressed')
+		expect(wrapper.get('button.arrow-pedal.direction-right').classes()).toContain('is-pressed')
 
 		animationFrames.advanceFrame(1000)
 		for(let step = 1; step <= 18; step += 1) {
@@ -104,15 +104,15 @@ describe('StarRacer Mini-Game', () => {
 
 		window.dispatchEvent(new KeyboardEvent('keyup', {key: 'ArrowRight'}))
 		await wrapper.vm.$nextTick()
-		expect(wrapper.get('button.pedal-arrow.action-forward').classes()).not.toContain('is-pressed')
+		expect(wrapper.get('button.arrow-pedal.direction-right').classes()).not.toContain('is-pressed')
 
 		window.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowUp'}))
 		await wrapper.vm.$nextTick()
-		expect(wrapper.get('button.pedal-arrow.action-hop').classes()).toContain('is-pressed')
+		expect(wrapper.get('button.arrow-pedal.direction-up').classes()).toContain('is-pressed')
 
 		window.dispatchEvent(new KeyboardEvent('keyup', {key: 'ArrowUp'}))
 		await wrapper.vm.$nextTick()
-		expect(wrapper.get('button.pedal-arrow.action-hop').classes()).not.toContain('is-pressed')
+		expect(wrapper.get('button.arrow-pedal.direction-up').classes()).not.toContain('is-pressed')
 
 		expect(wrapper.text()).not.toContain('0 / 12')
 	})

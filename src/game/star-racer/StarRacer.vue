@@ -12,7 +12,7 @@ import {buildCssVariables} from '@/engine/styleVariables'
 import type {GameStageProps} from '@/type/game'
 import Options from './component/Options.vue'
 import VehiclePicker from './component/VehiclePicker.vue'
-import PedalArrow from './component/PedalArrow.vue'
+import ArrowPedal from '../../component/control/ArrowPedal.vue'
 import SpringFlipTrigger from './component/SpringFlipTrigger.vue'
 import Star from './component/Star.vue'
 import {useStarRacerSession} from './composable/useStarRacerSession'
@@ -393,8 +393,8 @@ onUnmounted(() => {
 			<!-- Strictly Three Pedal Controls During Active Play -->
 			<template v-else-if="session.phase.value === 'playing'">
 				<div v-if="preferences.showHopControl" class="pedal-cluster is-left">
-					<PedalArrow
-						action="hop"
+					<ArrowPedal
+						direction="up"
 						:aria-label="copy.play.hopAria"
 						:is-pressed="isHopPressed"
 						@press-start="beginHopPress"
@@ -411,15 +411,15 @@ onUnmounted(() => {
 				</div>
 
 				<div class="pedal-cluster is-right">
-					<PedalArrow
-						action="reverse"
+					<ArrowPedal
+						direction="left"
 						:aria-label="copy.play.reverseAria"
 						:is-pressed="isReversePressed"
 						@press-start="beginReversePress"
 						@press-end="endReversePress"
 					/>
-					<PedalArrow
-						action="forward"
+					<ArrowPedal
+						direction="right"
 						:aria-label="copy.play.forwardAria"
 						:is-pressed="isForwardPressed"
 						@press-start="beginForwardPress"
@@ -485,29 +485,6 @@ onUnmounted(() => {
 
 .star-racer-prompt {
 	text-shadow: var(--shadow-text-sm);
-}
-
-.pedal-cluster {
-	position: absolute;
-	bottom: max(18px, env(safe-area-inset-bottom));
-	z-index: 8;
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	pointer-events: none;
-}
-
-.pedal-cluster.is-left {
-	left: max(20px, env(safe-area-inset-left));
-}
-
-.pedal-cluster.is-center {
-	left: 50%;
-	transform: translateX(-50%);
-}
-
-.pedal-cluster.is-right {
-	right: max(20px, env(safe-area-inset-right));
 }
 
 @media (orientation: portrait) {

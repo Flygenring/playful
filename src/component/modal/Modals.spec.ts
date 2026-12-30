@@ -224,7 +224,7 @@ describe('Modal', () => {
 		expect(wrapper.find('img.game-thumbnail-image').exists()).toBe(true)
 
 		const gameSwitches = wrapper.findAll('button.lobby-visibility-switch')
-		expect(gameSwitches).toHaveLength(3)
+		expect(gameSwitches).toHaveLength(4)
 		expect(gameSwitches.at(0)?.attributes('aria-checked')).toBe('true')
 		expect(gameSwitches.at(0)?.attributes('disabled')).toBeUndefined()
 

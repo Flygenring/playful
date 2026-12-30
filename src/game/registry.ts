@@ -2,6 +2,8 @@ import {computed} from 'vue'
 import {registerGameLocale, useLocale} from '@/composable/useLocale'
 import {useParentalSession} from '@/composable/useParentalSession'
 import {COLOR_TOKENS} from '@/constant/color/tokens'
+import {resetAbcSnakeScores} from '@/game/abc-snake/composable/useAbcSnakeSession'
+import {ABC_SNAKE_GAME_ID, ABC_SNAKE_LOCALES} from '@/game/abc-snake/locale'
 import {resetPopItScores} from '@/game/pop-it/composable/usePopItSession'
 import {POP_IT_GAME_ID, POP_IT_LOCALES} from '@/game/pop-it/locale'
 import {resetSpeedTapScores} from '@/game/speed-tap/composable/useSpeedTapSession'
@@ -14,6 +16,7 @@ import type {LobbyGameEntry} from '@/type/lobby'
 registerGameLocale(SPEED_TAP_GAME_ID, SPEED_TAP_LOCALES)
 registerGameLocale(POP_IT_GAME_ID, POP_IT_LOCALES)
 registerGameLocale(STAR_RACER_GAME_ID, STAR_RACER_LOCALES)
+registerGameLocale(ABC_SNAKE_GAME_ID, ABC_SNAKE_LOCALES)
 
 /**
  * Import the game tile images
@@ -21,6 +24,7 @@ registerGameLocale(STAR_RACER_GAME_ID, STAR_RACER_LOCALES)
 import speedTapTileImage from '@/assets/game/speed-tap.jpg'
 import popItTileImage from '@/assets/game/pop-it.jpg'
 import starRacerTileImage from '@/assets/game/star-racer.jpg'
+import abcSnakeTileImage from '@/assets/game/abc-snake.jpg'
 
 /**
  * Add active mini-games here. Each entry automatically appears in the lobby
@@ -50,6 +54,14 @@ export const REGISTERED_GAMES: ReadonlyArray<RegisteredGame> = Array.of<Register
 		imageUrl: starRacerTileImage,
 		resetScores: resetStarRacerScores,
 		component: () => import('@/game/star-racer/StarRacer.vue'),
+	},
+	{
+		id: ABC_SNAKE_GAME_ID,
+		accentColor: COLOR_TOKENS.orangeBase,
+		borderColor: COLOR_TOKENS.amberDeep,
+		imageUrl: abcSnakeTileImage,
+		resetScores: resetAbcSnakeScores,
+		component: () => import('@/game/abc-snake/AbcSnake.vue'),
 	},
 )
 

@@ -126,7 +126,7 @@ describe('Home Lobby Settings Trigger', () => {
 
 			await firstTile.trigger('click')
 			expect(wrapper.vm.$route.name).toBe(ROUTE_NAMES.home)
-			expect(wrapper.findAll('button.game-tile-card')).toHaveLength(3)
+			expect(wrapper.findAll('button.game-tile-card')).toHaveLength(4)
 		} finally {
 			mutableRegistry.splice(mutableRegistry.length - addedCount, addedCount)
 		}
@@ -174,8 +174,9 @@ describe('Home Lobby Settings Trigger', () => {
 
 		const wrapper = await mountLobbyView()
 		const remainingTiles = wrapper.findAll('button.game-tile-card')
-		expect(remainingTiles).toHaveLength(2)
+		expect(remainingTiles).toHaveLength(3)
 		expect(remainingTiles.at(0)?.attributes('aria-label')).toContain('Pop It')
 		expect(remainingTiles.at(1)?.attributes('aria-label')).toContain('Star Racer')
+		expect(remainingTiles.at(2)?.attributes('aria-label')).toContain('ABC Snake')
 	})
 })

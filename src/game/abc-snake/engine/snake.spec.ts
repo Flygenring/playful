@@ -8,9 +8,10 @@ import {
 	resolveSymbolSequence,
 	SNAKE_BASE_SPEED_PIXELS_PER_SECOND,
 	SNAKE_GENTLE_SPEED_MULTIPLIER,
+	TARGET_BLOCK_TOP_HUD_CLEARANCE_PIXELS,
 } from '../constant/snake'
 import type {TargetBlock} from '../types'
-import {replenishTargetBlocks, stepTargetBlocksAndCollisions} from './blocks'
+import {isPointInsideControlPedalZone, replenishTargetBlocks, stepTargetBlocksAndCollisions} from './blocks'
 import {createInitialSnakeState, steerHeadingTowardAngle, stepSnakeMovement,} from './snake'
 
 const STAGE_DIMENSIONS = {width: 1024, height: 768}
@@ -91,6 +92,11 @@ describe('ABC Snake engine', () => {
 		expect(nextId).toBe(1 + ACTIVE_TARGET_BLOCK_COUNT)
 		expect(blocks).toHaveLength(ACTIVE_TARGET_BLOCK_COUNT)
 		expect(blocks.at(0)?.symbol).toBe('A')
+
+		for(const block of blocks) {
+			expect(block.y).toBeGreaterThanOrEqual(TARGET_BLOCK_TOP_HUD_CLEARANCE_PIXELS)
+			expect(isPointInsideControlPedalZone({x: block.x, y: block.y}, STAGE_DIMENSIONS)).toBe(false)
+		}
 
 		// Move wrong block ('B') onto the snake's head -> nudged away without being eaten
 		const blockB = blocks.at(1)!

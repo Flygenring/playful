@@ -4,6 +4,8 @@ import {
 	ACTIVE_TARGET_BLOCK_COUNT,
 	MAXIMUM_SNAKE_SEGMENT_COUNT,
 	SNAKE_HEAD_RADIUS_PIXELS,
+	TARGET_BLOCK_PEDAL_ZONE_HEIGHT_PIXELS,
+	TARGET_BLOCK_PEDAL_ZONE_WIDTH_PIXELS,
 	SNAKE_MOUTH_OPEN_DISTANCE_PIXELS,
 	TARGET_BLOCK_CHOMP_PADDING_PIXELS,
 	TARGET_BLOCK_HEAD_CLEARANCE_PIXELS,
@@ -11,6 +13,8 @@ import {
 	TARGET_BLOCK_NUDGE_DRAG_PER_SECOND,
 	TARGET_BLOCK_NUDGE_SPEED_PIXELS_PER_SECOND,
 	TARGET_BLOCK_RADIUS_PIXELS,
+	TARGET_BLOCK_PORTRAIT_BREAKPOINT_PIXELS,
+	TARGET_BLOCK_PORTRAIT_TOP_HUD_CLEARANCE_PIXELS,
 	TARGET_BLOCK_STAGE_MARGIN_PIXELS,
 	TARGET_BLOCK_TOP_HUD_CLEARANCE_PIXELS,
 } from '../constant/snake'
@@ -18,15 +22,46 @@ import type {AbcSnakeMode, SnakeState, TargetBlock} from '../types'
 
 const FULL_CIRCLE_RADIANS = Math.PI * 2
 
+export function resolvePlayableBlockBounds(stageDimensions: Dimensions): {
+	minX: number
+	maxX: number
+	minY: number
+	maxY: number
+} {
+	const isPortraitOrNarrow =
+		stageDimensions.width <= TARGET_BLOCK_PORTRAIT_BREAKPOINT_PIXELS ||
+		stageDimensions.height > stageDimensions.width
+	const topHudClearance = isPortraitOrNarrow
+		? TARGET_BLOCK_PORTRAIT_TOP_HUD_CLEARANCE_PIXELS
+		: TARGET_BLOCK_TOP_HUD_CLEARANCE_PIXELS
+
+	const minX = TARGET_BLOCK_STAGE_MARGIN_PIXELS
+	const maxX = Math.max(minX + 20, stageDimensions.width - TARGET_BLOCK_STAGE_MARGIN_PIXELS)
+	const minY = Math.max(TARGET_BLOCK_STAGE_MARGIN_PIXELS, topHudClearance)
+	const maxY = Math.max(minY + 20, stageDimensions.height - TARGET_BLOCK_STAGE_MARGIN_PIXELS)
+
+	return {minX, maxX, minY, maxY}
+}
+
+export function isPointInsideControlPedalZone(
+	point: PointCoordinates,
+	stageDimensions: Dimensions,
+): boolean {
+	const pedalTopY = stageDimensions.height - TARGET_BLOCK_PEDAL_ZONE_HEIGHT_PIXELS
+	if(point.y < pedalTopY) {
+		return false
+	}
+	const isInsideLeftPedal = point.x <= TARGET_BLOCK_PEDAL_ZONE_WIDTH_PIXELS
+	const isInsideRightPedal = point.x >= stageDimensions.width - TARGET_BLOCK_PEDAL_ZONE_WIDTH_PIXELS
+	return isInsideLeftPedal || isInsideRightPedal
+}
+
 export function findOpenBlockPosition(
 	stageDimensions: Dimensions,
 	existingBlocks: ReadonlyArray<TargetBlock>,
 	snake: SnakeState,
 ): PointCoordinates {
-	const minX = TARGET_BLOCK_STAGE_MARGIN_PIXELS
-	const maxX = Math.max(minX + 20, stageDimensions.width - TARGET_BLOCK_STAGE_MARGIN_PIXELS)
-	const minY = Math.max(TARGET_BLOCK_STAGE_MARGIN_PIXELS, TARGET_BLOCK_TOP_HUD_CLEARANCE_PIXELS)
-	const maxY = Math.max(minY + 20, stageDimensions.height - TARGET_BLOCK_STAGE_MARGIN_PIXELS)
+	const {minX, maxX, minY, maxY} = resolvePlayableBlockBounds(stageDimensions)
 
 	let bestCandidate: PointCoordinates = {
 		x: (minX + maxX) * 0.5,
@@ -34,9 +69,13 @@ export function findOpenBlockPosition(
 	}
 	let bestMinimumClearance = -1
 
-	for(let attempt = 0; attempt < 28; attempt += 1) {
+	for(let attempt = 0; attempt < 40; attempt += 1) {
 		const candidateX = minX + Math.random() * (maxX - minX)
 		const candidateY = minY + Math.random() * (maxY - minY)
+
+		if(isPointInsideControlPedalZone({x: candidateX, y: candidateY}, stageDimensions)) {
+			continue
+		}
 
 		const headDistance = Math.hypot(candidateX - snake.headX, candidateY - snake.headY)
 		let nearestBlockDistance = Number.POSITIVE_INFINITY
@@ -163,10 +202,7 @@ export function stepTargetBlocksAndCollisions(parameters: {
 	let nearestValidDistance = Number.POSITIVE_INFINITY
 	let chompedBlock: TargetBlock | null = null
 	let didNudgeWrongBlock = false
-	const minX = TARGET_BLOCK_STAGE_MARGIN_PIXELS
-	const maxX = Math.max(minX + 10, stageDimensions.width - TARGET_BLOCK_STAGE_MARGIN_PIXELS)
-	const minY = Math.max(TARGET_BLOCK_STAGE_MARGIN_PIXELS, TARGET_BLOCK_TOP_HUD_CLEARANCE_PIXELS)
-	const maxY = Math.max(minY + 10, stageDimensions.height - TARGET_BLOCK_STAGE_MARGIN_PIXELS)
+	const {minX, maxX, minY, maxY} = resolvePlayableBlockBounds(stageDimensions)
 
 	if(snake.chompTimer > 0) {
 		snake.chompTimer = Math.max(0, snake.chompTimer - deltaSeconds)
@@ -190,8 +226,15 @@ export function stepTargetBlocksAndCollisions(parameters: {
 		}
 		block.bobPhase += deltaSeconds * 2.8
 		if(Math.abs(block.velocityX) > 0.5 || Math.abs(block.velocityY) > 0.5) {
-			block.x = Math.min(maxX, Math.max(minX, block.x + block.velocityX * deltaSeconds))
-			block.y = Math.min(maxY, Math.max(minY, block.y + block.velocityY * deltaSeconds))
+			const nextX = Math.min(maxX, Math.max(minX, block.x + block.velocityX * deltaSeconds))
+			const nextY = Math.min(maxY, Math.max(minY, block.y + block.velocityY * deltaSeconds))
+			if(!isPointInsideControlPedalZone({x: nextX, y: nextY}, stageDimensions)) {
+				block.x = nextX
+				block.y = nextY
+			} else {
+				block.velocityX = 0
+				block.velocityY = 0
+			}
 			const speed = Math.hypot(block.velocityX, block.velocityY)
 			const nextSpeed = Math.max(0, speed - TARGET_BLOCK_NUDGE_DRAG_PER_SECOND * deltaSeconds)
 			const scale = speed > 0 ? nextSpeed / speed : 0

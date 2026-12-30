@@ -20,6 +20,9 @@ function sanitizeAbcSnakePreferences(
 		highlightNextTarget: Boolean(
 			parsed.highlightNextTarget ?? DEFAULT_ABC_SNAKE_PREFERENCES.highlightNextTarget,
 		),
+		spawnBehindSnake: Boolean(
+			parsed.spawnBehindSnake ?? DEFAULT_ABC_SNAKE_PREFERENCES.spawnBehindSnake,
+		),
 	}
 }
 

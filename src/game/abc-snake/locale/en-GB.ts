@@ -27,8 +27,12 @@ export const ABC_SNAKE_ENGLISH_BRITISH: AbcSnakeLocale = {
 		},
 		highlightNext: {
 			title: 'Highlight Next Target',
-			description: 'Show a glowing ring around the next block in sequence'
-		}
+			description: 'Show a glowing ring around the next block in sequence',
+		},
+		spawnBehindSnake: {
+			title: 'Tail-Drop Spawning',
+			description: 'Drop new blocks behind the snake with playful sounds instead of random spots',
+		},
 	},
 	play: {
 		nextBadge: 'Next: {symbol}',

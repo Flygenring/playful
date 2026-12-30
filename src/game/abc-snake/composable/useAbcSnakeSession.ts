@@ -16,7 +16,7 @@ import {
 	STORAGE_KEY_ABC_SNAKE_HIGH_SCORE,
 } from '../constant/snake'
 import {replenishTargetBlocks, stepTargetBlocksAndCollisions} from '../engine/blocks'
-import {createInitialSnakeState, stepSnakeMovement,} from '../engine/snake'
+import {createInitialSnakeState, stepSnakeMovement} from '../engine/snake'
 import {ABC_SNAKE_GAME_ID} from '../locale'
 import type {AbcSnakeMode, AbcSnakePhase, SnakeState, TargetBlock} from '../types'
 import {useAbcSnakeSettings} from './useAbcSnakeSettings'
@@ -42,6 +42,36 @@ export function resolveSpokenSymbolAudioUrl(
 	symbol: string,
 ): string | null {
 	return SPOKEN_AUDIO_BY_KEY.get(`${locale}:${symbol.toLowerCase()}`) ?? null
+}
+
+const TAIL_DROP_AUDIO_MODULES = import.meta.glob<string>(
+	'@/assets/audio/fart-*.mp3',
+	{eager: true, import: 'default'},
+)
+
+const TAIL_DROP_AUDIO_URLS: ReadonlyArray<string> = Array.of(1, 2, 3)
+	.map((number) => {
+		const match = Object.entries(TAIL_DROP_AUDIO_MODULES).find(([path]) =>
+			path.endsWith(`/fart-${number}.mp3`),
+		)
+		return match?.[1] ?? ''
+	})
+	.filter((url) => url.length > 0)
+
+export function pickNextTailDropVariant(
+	previousVariant: 1 | 2 | 3 | null,
+	roll = Math.random(),
+): 1 | 2 | 3 {
+	if(previousVariant === 2 || previousVariant === 3) {
+		return 1
+	}
+	if(roll < 0.6) {
+		return 1
+	}
+	if(roll < 0.9) {
+		return 2
+	}
+	return 3
 }
 
 export function resetAbcSnakeScores(): void {
@@ -105,6 +135,7 @@ export function useAbcSnakeSession(
 	let nextBlockId = 1
 	let sequenceCompleteTimer = 0
 	let nudgeCooldownSeconds = 0
+	let lastTailDropVariant: 1 | 2 | 3 | null = null
 
 	bindRoundLifecycle<AbcSnakePhase, AbcSnakeResumeSnapshot>({
 		gameId: ABC_SNAKE_GAME_ID,
@@ -137,7 +168,16 @@ export function useAbcSnakeSession(
 		},
 	)
 
-	function syncTargetBlocks(): void {
+	function playTailDropAudio(): void {
+		const chosenVariant = pickNextTailDropVariant(lastTailDropVariant)
+		lastTailDropVariant = chosenVariant
+		const audioUrl = TAIL_DROP_AUDIO_URLS.at(chosenVariant - 1)
+		if(audioUrl) {
+			void playAudioUrl(audioUrl)
+		}
+	}
+
+	function syncTargetBlocks(spawnBehindSnake = false): void {
 		nextBlockId = replenishTargetBlocks({
 			blocks: blocks.value,
 			sequence: activeSequence.value,
@@ -146,6 +186,8 @@ export function useAbcSnakeSession(
 			stageDimensions: stageDimensions.value,
 			snake,
 			nextBlockId,
+			spawnBehindSnake,
+			onBlockSpawned: playTailDropAudio,
 		})
 	}
 
@@ -155,13 +197,13 @@ export function useAbcSnakeSession(
 		pointerTarget.value = null
 		keyboardTurnDirection.value = 0
 		nudgeCooldownSeconds = 0
-		syncTargetBlocks()
+		syncTargetBlocks(false)
 	}
 
 	function playChompedFeedback(symbol: string, comboIndex: number): void {
 		const spokenUrl = resolveSpokenSymbolAudioUrl(activeLocale.value, symbol)
 		if(spokenUrl) {
-			void playAudioUrl(spokenUrl)
+			void playAudioUrl(spokenUrl, {exclusive: true})
 			return
 		}
 		playRisingPop(comboIndex)
@@ -220,6 +262,10 @@ export function useAbcSnakeSession(
 				playSynthesizedTone('gentle-bounce')
 			}
 
+			if(interaction.completedSwallowCount > 0 && preferences.spawnBehindSnake) {
+				syncTargetBlocks(true)
+			}
+
 			if(interaction.chompedBlock) {
 				const chomped = interaction.chompedBlock
 				score.value += 1
@@ -240,7 +286,9 @@ export function useAbcSnakeSession(
 					}
 				}
 
-				syncTargetBlocks()
+				if(!preferences.spawnBehindSnake) {
+					syncTargetBlocks(false)
+				}
 			}
 		},
 	})

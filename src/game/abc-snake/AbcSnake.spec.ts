@@ -49,12 +49,12 @@ describe('AbcSnake Mini-Game', () => {
 		return mountedWrapper
 	}
 
-	it('spawns the spotted snake and 5 letter blocks starting with Next: A', async() => {
+	it('spawns the spotted snake and 4 letter blocks starting with Next: A', async() => {
 		const wrapper = mountAbcSnake()
 		await wrapper.get('button.start-action').trigger('click')
 
 		expect(wrapper.find('.abc-snake-character').exists()).toBe(true)
-		expect(wrapper.findAll('.target-block-entity')).toHaveLength(5)
+		expect(wrapper.findAll('.target-block-entity')).toHaveLength(4)
 		expect(wrapper.text()).toContain('Next: A')
 		expect(wrapper.text()).toContain('0 / 26')
 	})

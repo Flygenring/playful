@@ -61,6 +61,7 @@ export interface AbcSnakePreferences {
 	gentleSpeed: boolean
 	showConfetti: boolean
 	highlightNextTarget: boolean
+	spawnBehindSnake: boolean
 }
 
 export interface AbcSnakePalette {

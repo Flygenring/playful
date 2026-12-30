@@ -50,10 +50,10 @@ export const SNAKE_TURN_RATE_RADIANS_PER_SECOND = 3.6
 export const SNAKE_GENTLE_TURN_RATE_MULTIPLIER = 0.85
 export const SNAKE_MOUTH_OPEN_DISTANCE_PIXELS = 165
 
-export const ACTIVE_TARGET_BLOCK_COUNT = 5
+export const ACTIVE_TARGET_BLOCK_COUNT = 4
 export const TARGET_BLOCK_RADIUS_PIXELS = 36
 export const TARGET_BLOCK_CHOMP_PADDING_PIXELS = 10
-export const TARGET_BLOCK_MINIMUM_SEPARATION_PIXELS = 118
+export const TARGET_BLOCK_MINIMUM_SEPARATION_PIXELS = 152
 export const TARGET_BLOCK_HEAD_CLEARANCE_PIXELS = 160
 export const TARGET_BLOCK_STAGE_MARGIN_PIXELS = 68
 export const TARGET_BLOCK_TOP_HUD_CLEARANCE_PIXELS = 140
@@ -72,4 +72,5 @@ export const DEFAULT_ABC_SNAKE_PREFERENCES: AbcSnakePreferences = {
 	gentleSpeed: false,
 	showConfetti: true,
 	highlightNextTarget: false,
+	spawnBehindSnake: true,
 }

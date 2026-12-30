@@ -28,7 +28,11 @@ export const ABC_SNAKE_DANISH: AbcSnakeLocale = {
 		highlightNext: {
 			title: 'Fremhæv næste klods',
 			description: 'Vis en lysende ring omkring den næste klods i rækken'
-		}
+		},
+		spawnBehindSnake: {
+			title: 'Klodser bag halen',
+			description: 'Slip nye klodser ud bag slangen med sjove lyde i stedet for tilfældige steder',
+		},
 	},
 	play: {
 		nextBadge: 'Næste: {symbol}',

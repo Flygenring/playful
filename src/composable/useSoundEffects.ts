@@ -20,9 +20,16 @@ const COUNTDOWN_READY_HERTZ = 440
 const COUNTDOWN_GO_HERTZ = 880
 const COUNTDOWN_GAIN = 0.18
 
+interface QueuedExclusiveClip {
+	readonly soundKey: string
+	readonly resolveStarted: (didPlay: boolean) => void
+}
 
 let sharedAudioContext: AudioContext | null = null
 const decodedBuffers = new Map<string, AudioBuffer>()
+let isExclusiveClipPlaying = false
+let exclusiveFallbackTimer: ReturnType<typeof setTimeout> | null = null
+const exclusiveAudioQueue = new Array<QueuedExclusiveClip>()
 
 function obtainAudioContext(): AudioContext | null {
 	if(typeof window === 'undefined') {
@@ -70,8 +77,7 @@ export function useSoundEffects() {
 		}
 	}
 
-
-	function resolvePlayableAudioContext(): AudioContext | null {
+	function resolvePlayableAudioContext(ignoreExclusiveLock = false): AudioContext | null {
 		if(settings.isMuted) {
 			return null
 		}
@@ -80,31 +86,119 @@ export function useSoundEffects() {
 			return null
 		}
 		void unlockAudioEngine()
+		if(!ignoreExclusiveLock && isExclusiveClipPlaying) {
+			return null
+		}
 		return context
 	}
 
-	async function playAudioUrl(relativeUrl: string): Promise<void> {
+	function finishExclusiveClipAndDrainQueue(): void {
+		if(exclusiveFallbackTimer !== null) {
+			clearTimeout(exclusiveFallbackTimer)
+			exclusiveFallbackTimer = null
+		}
+		isExclusiveClipPlaying = false
+
 		if(settings.isMuted) {
+			while(exclusiveAudioQueue.length > 0) {
+				exclusiveAudioQueue.shift()?.resolveStarted(false)
+			}
 			return
 		}
-		await preloadAudioBuffer(relativeUrl, relativeUrl)
-		playBufferedSound(relativeUrl)
+
+		const nextItem = exclusiveAudioQueue.shift()
+		if(nextItem) {
+			const started = startExclusiveBufferNow(nextItem.soundKey)
+			nextItem.resolveStarted(started)
+			if(!started) {
+				finishExclusiveClipAndDrainQueue()
+			}
+		}
 	}
 
-	function playBufferedSound(soundKey: string): void {
-		const context = resolvePlayableAudioContext()
+	function startExclusiveBufferNow(soundKey: string): boolean {
+		const context = resolvePlayableAudioContext(true)
 		const buffer = decodedBuffers.get(soundKey)
 		if(!context || !buffer) {
-			return
+			return false
+		}
+
+		isExclusiveClipPlaying = true
+		const source = context.createBufferSource()
+		source.buffer = buffer
+		source.connect(context.destination)
+
+		let hasFinished = false
+		const onClipComplete = () => {
+			if(hasFinished) {
+				return
+			}
+			hasFinished = true
+			finishExclusiveClipAndDrainQueue()
+		}
+
+		const bufferDurationSeconds =
+			typeof buffer.duration === 'number' && buffer.duration > 0 ? buffer.duration : 0.65
+		exclusiveFallbackTimer = setTimeout(
+			onClipComplete,
+			Math.ceil((bufferDurationSeconds + 0.08) * 1000),
+		)
+		source.onended = onClipComplete
+		source.start(0)
+		return true
+	}
+
+	async function playAudioUrl(
+		relativeUrl: string,
+		options?: {readonly exclusive?: boolean},
+	): Promise<boolean> {
+		if(settings.isMuted) {
+			return false
+		}
+		await preloadAudioBuffer(relativeUrl, relativeUrl)
+		if(options?.exclusive) {
+			if(isExclusiveClipPlaying) {
+				return new Promise<boolean>((resolve) => {
+					exclusiveAudioQueue.push({
+						soundKey: relativeUrl,
+						resolveStarted: resolve,
+					})
+				})
+			}
+			return startExclusiveBufferNow(relativeUrl)
+		}
+		return playBufferedSound(relativeUrl)
+	}
+
+	function playBufferedSound(
+		soundKey: string,
+		options?: {readonly exclusive?: boolean},
+	): boolean {
+		if(options?.exclusive) {
+			if(isExclusiveClipPlaying) {
+				exclusiveAudioQueue.push({
+					soundKey,
+					resolveStarted: () => undefined,
+				})
+				return true
+			}
+			return startExclusiveBufferNow(soundKey)
+		}
+
+		const context = resolvePlayableAudioContext(false)
+		const buffer = decodedBuffers.get(soundKey)
+		if(!context || !buffer) {
+			return false
 		}
 		const source = context.createBufferSource()
 		source.buffer = buffer
 		source.connect(context.destination)
 		source.start(0)
+		return true
 	}
 
 	function playSynthesizedTone(preset: SynthesizedTonePreset): void {
-		const context = resolvePlayableAudioContext()
+		const context = resolvePlayableAudioContext(false)
 		if(!context) {
 			return
 		}
@@ -134,7 +228,7 @@ export function useSoundEffects() {
 	}
 
 	function playRisingPop(comboCount: number): void {
-		const context = resolvePlayableAudioContext()
+		const context = resolvePlayableAudioContext(false)
 		if(!context) {
 			return
 		}
@@ -159,7 +253,7 @@ export function useSoundEffects() {
 	}
 
 	function playCountdownTone(isGo: boolean): void {
-		const context = resolvePlayableAudioContext()
+		const context = resolvePlayableAudioContext(false)
 		if(!context) {
 			return
 		}
@@ -180,7 +274,6 @@ export function useSoundEffects() {
 		oscillator.start(now)
 		oscillator.stop(now + duration + 0.01)
 	}
-
 
 	return {
 		unlockAudioEngine,

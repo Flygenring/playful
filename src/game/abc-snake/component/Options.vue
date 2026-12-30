@@ -38,6 +38,11 @@ function formatModeOption(mode: AbcSnakeMode): string {
 			:format-option="formatModeOption"
 		/>
 		<Toggle
+			v-model="preferences.spawnBehindSnake"
+			:title="copy.settings.spawnBehindSnake.title"
+			:description="copy.settings.spawnBehindSnake.description"
+		/>
+		<Toggle
 			v-model="preferences.highlightNextTarget"
 			:title="copy.settings.highlightNext.title"
 			:description="copy.settings.highlightNext.description"

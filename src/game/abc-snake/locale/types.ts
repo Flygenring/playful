@@ -22,6 +22,7 @@ export interface AbcSnakeLocale extends GameLocaleEntry {
 		gentleSpeed: AbcSnakeSettingCopy
 		confetti: AbcSnakeSettingCopy
 		highlightNext: AbcSnakeSettingCopy
+		spawnBehindSnake: AbcSnakeSettingCopy
 	}
 	play: {
 		nextBadge: string

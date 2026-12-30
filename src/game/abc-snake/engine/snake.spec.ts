@@ -8,11 +8,13 @@ import {
 	resolveSymbolSequence,
 	SNAKE_BASE_SPEED_PIXELS_PER_SECOND,
 	SNAKE_GENTLE_SPEED_MULTIPLIER,
+	TARGET_BLOCK_MINIMUM_SEPARATION_PIXELS,
 	TARGET_BLOCK_TOP_HUD_CLEARANCE_PIXELS,
 } from '../constant/snake'
 import type {TargetBlock} from '../types'
+import {pickNextTailDropVariant} from '../composable/useAbcSnakeSession'
 import {isPointInsideControlPedalZone, replenishTargetBlocks, stepTargetBlocksAndCollisions} from './blocks'
-import {createInitialSnakeState, steerHeadingTowardAngle, stepSnakeMovement,} from './snake'
+import {createInitialSnakeState, steerHeadingTowardAngle, stepSnakeMovement} from './snake'
 
 const STAGE_DIMENSIONS = {width: 1024, height: 768}
 
@@ -93,9 +95,16 @@ describe('ABC Snake engine', () => {
 		expect(blocks).toHaveLength(ACTIVE_TARGET_BLOCK_COUNT)
 		expect(blocks.at(0)?.symbol).toBe('A')
 
-		for(const block of blocks) {
+		for(let firstIndex = 0; firstIndex < blocks.length; firstIndex += 1) {
+			const block = blocks.at(firstIndex)!
 			expect(block.y).toBeGreaterThanOrEqual(TARGET_BLOCK_TOP_HUD_CLEARANCE_PIXELS)
 			expect(isPointInsideControlPedalZone({x: block.x, y: block.y}, STAGE_DIMENSIONS)).toBe(false)
+			for(let secondIndex = firstIndex + 1; secondIndex < blocks.length; secondIndex += 1) {
+				const otherBlock = blocks.at(secondIndex)!
+				expect(Math.hypot(block.x - otherBlock.x, block.y - otherBlock.y)).toBeGreaterThanOrEqual(
+					TARGET_BLOCK_MINIMUM_SEPARATION_PIXELS,
+				)
+			}
 		}
 
 		// Move wrong block ('B') onto the snake's head -> nudged away without being eaten
@@ -134,5 +143,56 @@ describe('ABC Snake engine', () => {
 		expect(chompResult.chompedBlock?.symbol).toBe('A')
 		expect(snake.segmentCount).toBe(INITIAL_SNAKE_SEGMENT_COUNT + 1)
 		expect(blocks).toHaveLength(ACTIVE_TARGET_BLOCK_COUNT - 1)
+		expect(chompResult.completedSwallowCount).toBe(0)
+
+		// Advance until the digestion bulge finishes travelling down the snake's body
+		let totalCompletedSwallows = 0
+		for(let step = 0; step < 25; step += 1) {
+			const stepResult = stepTargetBlocksAndCollisions({
+				blocks,
+				snake,
+				nextTargetIndex: 1,
+				mode: 'letters',
+				stageDimensions: STAGE_DIMENSIONS,
+				deltaSeconds: 0.1,
+			})
+			totalCompletedSwallows += stepResult.completedSwallowCount
+		}
+		expect(totalCompletedSwallows).toBe(1)
+
+		// Tail-drop replenish also maintains at least two block widths between blocks
+		replenishTargetBlocks({
+			blocks,
+			sequence: ENGLISH_ALPHABET_SEQUENCE,
+			nextTargetIndex: 1,
+			mode: 'letters',
+			stageDimensions: STAGE_DIMENSIONS,
+			snake,
+			nextBlockId: nextId,
+			spawnBehindSnake: true,
+		})
+		expect(blocks).toHaveLength(ACTIVE_TARGET_BLOCK_COUNT)
+		for(let firstIndex = 0; firstIndex < blocks.length; firstIndex += 1) {
+			const block = blocks.at(firstIndex)!
+			for(let secondIndex = firstIndex + 1; secondIndex < blocks.length; secondIndex += 1) {
+				const otherBlock = blocks.at(secondIndex)!
+				expect(Math.hypot(block.x - otherBlock.x, block.y - otherBlock.y)).toBeGreaterThanOrEqual(
+					TARGET_BLOCK_MINIMUM_SEPARATION_PIXELS,
+				)
+			}
+		}
+	})
+
+	it('picks tail-drop audio variants with 60/30/10 weights and never repeats #2 or #3 consecutively', () => {
+		expect(pickNextTailDropVariant(null, 0.0)).toBe(1)
+		expect(pickNextTailDropVariant(null, 0.59)).toBe(1)
+		expect(pickNextTailDropVariant(null, 0.6)).toBe(2)
+		expect(pickNextTailDropVariant(null, 0.89)).toBe(2)
+		expect(pickNextTailDropVariant(null, 0.9)).toBe(3)
+		expect(pickNextTailDropVariant(null, 0.99)).toBe(3)
+
+		expect(pickNextTailDropVariant(2, 0.95)).toBe(1)
+		expect(pickNextTailDropVariant(3, 0.95)).toBe(1)
+		expect(pickNextTailDropVariant(1, 0.95)).toBe(3)
 	})
 })

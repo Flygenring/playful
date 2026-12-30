@@ -14,8 +14,8 @@ const bodySegments = computed(() => {
 		.map((segment, index) => {
 			let digestBulge = 0
 			for(const swallowed of props.snake.swallowedBlocks) {
-				if(swallowed.progress > 0.22) {
-					const bodyProgress = (swallowed.progress - 0.22) / 0.78
+				if(swallowed.progress > 0.14) {
+					const bodyProgress = (swallowed.progress - 0.14) / 0.86
 					const segmentRatio = (index + 1) / Math.max(1, total)
 					const distance = Math.abs(segmentRatio - bodyProgress)
 					if(distance < 0.3) {
@@ -35,9 +35,9 @@ const bodySegments = computed(() => {
 
 const swallowedRenderItems = computed(() =>
 	props.snake.swallowedBlocks
-		.filter((item) => item.progress <= 0.24)
+		.filter((item) => item.progress <= 0.17)
 		.map((item) => {
-			const ratio = Math.min(1, item.progress / 0.24)
+			const ratio = Math.min(1, item.progress / 0.17)
 			const eased = 1 - Math.pow(1 - ratio, 2)
 			const mouthX = props.snake.headX + Math.cos(props.snake.headingRadians) * 16
 			const mouthY = props.snake.headY + Math.sin(props.snake.headingRadians) * 16

@@ -20,12 +20,18 @@ const COUNTDOWN_READY_HERTZ = 440
 const COUNTDOWN_GO_HERTZ = 880
 const COUNTDOWN_GAIN = 0.18
 
+const FULL_STANDARD_GAIN = 1
+const DUCKED_STANDARD_GAIN = 0.22
+const DUCK_ATTACK_SECONDS = 0.045
+const DUCK_RELEASE_SECONDS = 0.12
+
 interface QueuedExclusiveClip {
 	readonly soundKey: string
 	readonly resolveStarted: (didPlay: boolean) => void
 }
 
 let sharedAudioContext: AudioContext | null = null
+let standardEffectsBusGain: GainNode | null = null
 const decodedBuffers = new Map<string, AudioBuffer>()
 let isExclusiveClipPlaying = false
 let exclusiveFallbackTimer: ReturnType<typeof setTimeout> | null = null
@@ -40,9 +46,35 @@ function obtainAudioContext(): AudioContext | null {
 			window.AudioContext || (window as unknown as {webkitAudioContext?: typeof AudioContext}).webkitAudioContext
 		if(AudioContextConstructor) {
 			sharedAudioContext = new AudioContextConstructor()
+			standardEffectsBusGain = null
 		}
 	}
 	return sharedAudioContext
+}
+
+function obtainStandardEffectsBus(context: AudioContext): AudioNode {
+	if(!standardEffectsBusGain) {
+		const busGain = context.createGain()
+		busGain.gain.setValueAtTime(
+			isExclusiveClipPlaying ? DUCKED_STANDARD_GAIN : FULL_STANDARD_GAIN,
+			context.currentTime,
+		)
+		busGain.connect(context.destination)
+		standardEffectsBusGain = busGain
+	}
+	return standardEffectsBusGain
+}
+
+function updateStandardEffectsDucking(context: AudioContext | null, shouldDuck: boolean): void {
+	if(!context || !standardEffectsBusGain) {
+		return
+	}
+	const targetGain = shouldDuck ? DUCKED_STANDARD_GAIN : FULL_STANDARD_GAIN
+	const rampDuration = shouldDuck ? DUCK_ATTACK_SECONDS : DUCK_RELEASE_SECONDS
+	const now = context.currentTime
+	standardEffectsBusGain.gain.cancelScheduledValues?.(now)
+	standardEffectsBusGain.gain.setValueAtTime(standardEffectsBusGain.gain.value, now)
+	standardEffectsBusGain.gain.linearRampToValueAtTime(targetGain, now + rampDuration)
 }
 
 export function useSoundEffects() {
@@ -77,7 +109,7 @@ export function useSoundEffects() {
 		}
 	}
 
-	function resolvePlayableAudioContext(ignoreExclusiveLock = false): AudioContext | null {
+	function resolvePlayableAudioContext(): AudioContext | null {
 		if(settings.isMuted) {
 			return null
 		}
@@ -86,9 +118,6 @@ export function useSoundEffects() {
 			return null
 		}
 		void unlockAudioEngine()
-		if(!ignoreExclusiveLock && isExclusiveClipPlaying) {
-			return null
-		}
 		return context
 	}
 
@@ -103,6 +132,7 @@ export function useSoundEffects() {
 			while(exclusiveAudioQueue.length > 0) {
 				exclusiveAudioQueue.shift()?.resolveStarted(false)
 			}
+			updateStandardEffectsDucking(obtainAudioContext(), false)
 			return
 		}
 
@@ -113,17 +143,23 @@ export function useSoundEffects() {
 			if(!started) {
 				finishExclusiveClipAndDrainQueue()
 			}
+			return
 		}
+
+		updateStandardEffectsDucking(obtainAudioContext(), false)
 	}
 
 	function startExclusiveBufferNow(soundKey: string): boolean {
-		const context = resolvePlayableAudioContext(true)
+		const context = resolvePlayableAudioContext()
 		const buffer = decodedBuffers.get(soundKey)
 		if(!context || !buffer) {
 			return false
 		}
 
 		isExclusiveClipPlaying = true
+		obtainStandardEffectsBus(context)
+		updateStandardEffectsDucking(context, true)
+
 		const source = context.createBufferSource()
 		source.buffer = buffer
 		source.connect(context.destination)
@@ -185,26 +221,27 @@ export function useSoundEffects() {
 			return startExclusiveBufferNow(soundKey)
 		}
 
-		const context = resolvePlayableAudioContext(false)
+		const context = resolvePlayableAudioContext()
 		const buffer = decodedBuffers.get(soundKey)
 		if(!context || !buffer) {
 			return false
 		}
 		const source = context.createBufferSource()
 		source.buffer = buffer
-		source.connect(context.destination)
+		source.connect(obtainStandardEffectsBus(context))
 		source.start(0)
 		return true
 	}
 
 	function playSynthesizedTone(preset: SynthesizedTonePreset): void {
-		const context = resolvePlayableAudioContext(false)
+		const context = resolvePlayableAudioContext()
 		if(!context) {
 			return
 		}
 
 		const frequencies = TONE_FREQUENCIES[preset]
 		const startTime = context.currentTime
+		const destinationBus = obtainStandardEffectsBus(context)
 
 		frequencies.forEach((frequency, index) => {
 			const oscillator = context.createOscillator()
@@ -220,7 +257,7 @@ export function useSoundEffects() {
 			gainNode.gain.exponentialRampToValueAtTime(0.001, noteEnd)
 
 			oscillator.connect(gainNode)
-			gainNode.connect(context.destination)
+			gainNode.connect(destinationBus)
 
 			oscillator.start(noteStart)
 			oscillator.stop(noteEnd)
@@ -228,7 +265,7 @@ export function useSoundEffects() {
 	}
 
 	function playRisingPop(comboCount: number): void {
-		const context = resolvePlayableAudioContext(false)
+		const context = resolvePlayableAudioContext()
 		if(!context) {
 			return
 		}
@@ -247,13 +284,13 @@ export function useSoundEffects() {
 		gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.06)
 
 		oscillator.connect(gainNode)
-		gainNode.connect(context.destination)
+		gainNode.connect(obtainStandardEffectsBus(context))
 		oscillator.start(now)
 		oscillator.stop(now + RISING_POP_DURATION_SECONDS)
 	}
 
 	function playCountdownTone(isGo: boolean): void {
-		const context = resolvePlayableAudioContext(false)
+		const context = resolvePlayableAudioContext()
 		if(!context) {
 			return
 		}
@@ -270,7 +307,7 @@ export function useSoundEffects() {
 		gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration)
 
 		oscillator.connect(gainNode)
-		gainNode.connect(context.destination)
+		gainNode.connect(obtainStandardEffectsBus(context))
 		oscillator.start(now)
 		oscillator.stop(now + duration + 0.01)
 	}

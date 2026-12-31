@@ -1,6 +1,26 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 
+interface MockGainNode {
+	gain: {
+		value: number
+		setValueAtTime: ReturnType<typeof vi.fn>
+		linearRampToValueAtTime: ReturnType<typeof vi.fn>
+		exponentialRampToValueAtTime: ReturnType<typeof vi.fn>
+		cancelScheduledValues: ReturnType<typeof vi.fn>
+	}
+	connect: ReturnType<typeof vi.fn>
+}
+
+interface MockBufferSourceNode {
+	buffer: AudioBuffer | null
+	onended: (() => void) | null
+	connect: ReturnType<typeof vi.fn>
+	start: ReturnType<typeof vi.fn>
+}
+
 describe('useSoundEffects', () => {
+	let createdGainNodes: Array<MockGainNode>
+	let createdBufferSources: Array<MockBufferSourceNode>
 	let mockAudioContext: {
 		state: AudioContextState
 		currentTime: number
@@ -14,6 +34,9 @@ describe('useSoundEffects', () => {
 
 	beforeEach(async() => {
 		vi.resetModules()
+		createdGainNodes = new Array<MockGainNode>()
+		createdBufferSources = new Array<MockBufferSourceNode>()
+
 		const {useParentalSession} = await import('../session/useParentalSession.ts')
 		const session = useParentalSession()
 		session.settings.isMuted = false
@@ -27,23 +50,42 @@ describe('useSoundEffects', () => {
 			}),
 			createOscillator: vi.fn(() => ({
 				type: 'sine',
-				frequency: {setValueAtTime: vi.fn()},
-				connect: vi.fn(),
-				start: vi.fn(),
-				stop: vi.fn(),
-			})),
-			createGain: vi.fn(() => ({
-				gain: {
+				frequency: {
 					setValueAtTime: vi.fn(),
 					exponentialRampToValueAtTime: vi.fn(),
 				},
 				connect: vi.fn(),
-			})),
-			createBufferSource: vi.fn(() => ({
-				buffer: null,
-				connect: vi.fn(),
 				start: vi.fn(),
+				stop: vi.fn(),
 			})),
+			createGain: vi.fn(() => {
+				const node: MockGainNode = {
+					gain: {
+						value: 1,
+						setValueAtTime: vi.fn((val: number) => {
+							node.gain.value = val
+						}),
+						linearRampToValueAtTime: vi.fn((val: number) => {
+							node.gain.value = val
+						}),
+						exponentialRampToValueAtTime: vi.fn(),
+						cancelScheduledValues: vi.fn(),
+					},
+					connect: vi.fn(),
+				}
+				createdGainNodes.push(node)
+				return node
+			}),
+			createBufferSource: vi.fn(() => {
+				const source: MockBufferSourceNode = {
+					buffer: null,
+					onended: null,
+					connect: vi.fn(),
+					start: vi.fn(),
+				}
+				createdBufferSources.push(source)
+				return source
+			}),
 			decodeAudioData: vi.fn().mockResolvedValue({duration: 0.5} as AudioBuffer),
 		}
 
@@ -92,7 +134,8 @@ describe('useSoundEffects', () => {
 		playSynthesizedTone('pop')
 
 		expect(mockAudioContext.createOscillator).toHaveBeenCalledTimes(2)
-		expect(mockAudioContext.createGain).toHaveBeenCalledTimes(2)
+		// 1 shared standard bus GainNode + 2 note GainNodes
+		expect(mockAudioContext.createGain).toHaveBeenCalledTimes(3)
 	})
 
 	it('preloads and plays decoded audio buffers and fails silently on missing files', async() => {
@@ -115,7 +158,46 @@ describe('useSoundEffects', () => {
 		expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(1)
 		expect(mockAudioContext.createBufferSource).toHaveBeenCalledTimes(1)
 
-		// Missing file does not throw an unhandled rejection
 		await expect(preloadAudioBuffer('missing-effect', './audio/missing.mp3')).resolves.toBeUndefined()
+	})
+
+	it('ducks low-priority effects while high-priority speech plays simultaneously and queues consecutive speech', async() => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn().mockResolvedValue({
+				arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)),
+			}),
+		)
+
+		const {useSoundEffects} = await import('./useSoundEffects.ts')
+		const {playAudioUrl, playRisingPop} = useSoundEffects()
+
+		// Start first high-priority spoken letter
+		const firstStarted = await playAudioUrl('./audio/a.mp3', {exclusive: true})
+		expect(firstStarted).toBe(true)
+		expect(createdBufferSources).toHaveLength(1)
+
+		// Standard bus GainNode is ducked to 0.22 while high-priority speech is active
+		const standardBus = createdGainNodes.at(0)!
+		expect(standardBus.gain.value).toBeCloseTo(0.22, 2)
+
+		// Low-priority sound effect plays simultaneously over the ducked bus instead of being dropped
+		playRisingPop(1)
+		expect(mockAudioContext.createOscillator).toHaveBeenCalledTimes(1)
+
+		// Second high-priority spoken letter waits until the first finishes
+		const secondPromise = playAudioUrl('./audio/b.mp3', {exclusive: true})
+		await Promise.resolve()
+		expect(createdBufferSources).toHaveLength(1)
+
+		// Complete first spoken letter -> drains queue and starts second letter while keeping bus ducked
+		createdBufferSources.at(0)?.onended?.()
+		expect(await secondPromise).toBe(true)
+		expect(createdBufferSources).toHaveLength(2)
+		expect(standardBus.gain.value).toBeCloseTo(0.22, 2)
+
+		// Complete second spoken letter -> restores standard bus volume back to 1.0
+		createdBufferSources.at(1)?.onended?.()
+		expect(standardBus.gain.value).toBe(1)
 	})
 })

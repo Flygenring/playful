@@ -109,6 +109,14 @@ export function useSoundEffects() {
 		}
 	}
 
+	function resolveAudioDurationSeconds(soundKey: string, fallbackSeconds = 0.65): number {
+		const buffer = decodedBuffers.get(soundKey)
+		if(!buffer || typeof buffer.duration !== 'number' || buffer.duration <= 0) {
+			return fallbackSeconds
+		}
+		return buffer.duration
+	}
+
 	function resolvePlayableAudioContext(): AudioContext | null {
 		if(settings.isMuted) {
 			return null
@@ -315,6 +323,7 @@ export function useSoundEffects() {
 	return {
 		unlockAudioEngine,
 		preloadAudioBuffer,
+		resolveAudioDurationSeconds,
 		playAudioUrl,
 		playBufferedSound,
 		playSynthesizedTone,

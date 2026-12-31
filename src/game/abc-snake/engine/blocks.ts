@@ -12,6 +12,7 @@ import type {AbcSnakeMode, SnakeState, TargetBlock} from '../types'
 import {isPointInsideControlPedalZone, resolvePlayableBlockBounds} from './spawner'
 
 const SWALLOW_PROGRESS_PER_SECOND = 0.63
+export const DEFAULT_MINIMUM_DROP_SPACING_SECONDS = 0.75
 
 export interface BlockInteractionResult {
 	readonly chompedBlock: TargetBlock | null
@@ -26,6 +27,7 @@ export function stepTargetBlocksAndCollisions(parameters: {
 	readonly mode: AbcSnakeMode
 	readonly stageDimensions: Dimensions
 	readonly deltaSeconds: number
+	readonly resolveMinimumDropSpacingSeconds?: (symbol: string) => number
 }): BlockInteractionResult {
 	const {
 		blocks,
@@ -34,6 +36,7 @@ export function stepTargetBlocksAndCollisions(parameters: {
 		mode,
 		stageDimensions,
 		deltaSeconds,
+		resolveMinimumDropSpacingSeconds,
 	} = parameters
 	let nearestValidDistance = Number.POSITIVE_INFINITY
 	let chompedBlock: TargetBlock | null = null
@@ -45,16 +48,26 @@ export function stepTargetBlocksAndCollisions(parameters: {
 		snake.chompTimer = Math.max(0, snake.chompTimer - deltaSeconds)
 	}
 
-	for(let index = snake.swallowedBlocks.length - 1; index >= 0; index -= 1) {
+	for(let index = 0; index < snake.swallowedBlocks.length; index += 1) {
 		const swallowed = snake.swallowedBlocks.at(index)
 		if(!swallowed) {
 			continue
 		}
-		swallowed.progress += deltaSeconds * SWALLOW_PROGRESS_PER_SECOND
-		if(swallowed.progress >= 1) {
-			snake.swallowedBlocks.splice(index, 1)
-			completedSwallowCount += 1
+		swallowed.progress = Math.min(1, swallowed.progress + deltaSeconds * SWALLOW_PROGRESS_PER_SECOND)
+		swallowed.remainingDropDelaySeconds = Math.max(
+			0,
+			swallowed.remainingDropDelaySeconds - deltaSeconds,
+		)
+	}
+
+	// Drain completed swallows in FIFO order once both bulge travel and time-based spacing elapse
+	while(snake.swallowedBlocks.length > 0) {
+		const headOfQueue = snake.swallowedBlocks.at(0)
+		if(!headOfQueue || headOfQueue.progress < 1 || headOfQueue.remainingDropDelaySeconds > 0) {
+			break
 		}
+		snake.swallowedBlocks.shift()
+		completedSwallowCount += 1
 	}
 
 	for(let index = blocks.length - 1; index >= 0; index -= 1) {
@@ -94,6 +107,15 @@ export function stepTargetBlocksAndCollisions(parameters: {
 				blocks.splice(index, 1)
 				snake.segmentCount = Math.min(MAXIMUM_SNAKE_SEGMENT_COUNT, snake.segmentCount + 1)
 				snake.chompTimer = 0.42
+
+				const hasQueuedPrecedingSwallow = snake.swallowedBlocks.length > 0
+				const clipMinimumSeconds =
+					resolveMinimumDropSpacingSeconds?.(block.symbol) ?? DEFAULT_MINIMUM_DROP_SPACING_SECONDS
+				const requiredDropDelaySeconds = hasQueuedPrecedingSwallow
+					? Math.max(clipMinimumSeconds, snake.secondsSinceLastChomp)
+					: 0
+				snake.secondsSinceLastChomp = 0
+
 				snake.swallowedBlocks.push({
 					id: block.id,
 					symbol: block.symbol,
@@ -101,6 +123,7 @@ export function stepTargetBlocksAndCollisions(parameters: {
 					startX: block.x,
 					startY: block.y,
 					progress: 0,
+					remainingDropDelaySeconds: requiredDropDelaySeconds,
 				})
 			} else if(!isTargetValid) {
 				const pushAngle = distance > 0.1 ? Math.atan2(deltaY, deltaX) : snake.headingRadians

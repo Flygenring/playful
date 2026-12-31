@@ -156,6 +156,47 @@ describe('ABC Snake engine', () => {
 		}
 		expect(totalCompletedSwallows).toBe(1)
 
+		// Two blocks eaten close together are spaced in time by at least their spoken clip duration
+		const fastBlock1 = blocks.at(0)!
+		const fastBlock2 = blocks.at(1)!
+		fastBlock1.x = snake.headX + 4
+		fastBlock1.y = snake.headY
+		stepTargetBlocksAndCollisions({
+			blocks,
+			snake,
+			nextTargetIndex: 1,
+			mode: 'letters',
+			stageDimensions: STAGE_DIMENSIONS,
+			deltaSeconds: 0.05,
+			resolveMinimumDropSpacingSeconds: () => 2.2,
+		})
+
+		snake.secondsSinceLastChomp = 0.2
+		fastBlock2.x = snake.headX + 4
+		fastBlock2.y = snake.headY
+		stepTargetBlocksAndCollisions({
+			blocks,
+			snake,
+			nextTargetIndex: 2,
+			mode: 'letters',
+			stageDimensions: STAGE_DIMENSIONS,
+			deltaSeconds: 0.05,
+			resolveMinimumDropSpacingSeconds: () => 2.2,
+		})
+
+		let drainedAt1700ms = 0
+		for(let step = 0; step < 17; step += 1) {
+			drainedAt1700ms += stepTargetBlocksAndCollisions({
+				blocks,
+				snake,
+				nextTargetIndex: 3,
+				mode: 'letters',
+				stageDimensions: STAGE_DIMENSIONS,
+				deltaSeconds: 0.1,
+			}).completedSwallowCount
+		}
+		expect(drainedAt1700ms).toBe(1)
+
 		replenishTargetBlocks({
 			blocks,
 			sequence: ENGLISH_ALPHABET_SEQUENCE,

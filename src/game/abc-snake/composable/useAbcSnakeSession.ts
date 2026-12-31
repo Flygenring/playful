@@ -15,7 +15,10 @@ import {
 	SEQUENCE_COMPLETE_DURATION_SECONDS,
 	STORAGE_KEY_ABC_SNAKE_HIGH_SCORE,
 } from '../constant/snake'
-import {stepTargetBlocksAndCollisions} from '../engine/blocks'
+import {
+	DEFAULT_MINIMUM_DROP_SPACING_SECONDS,
+	stepTargetBlocksAndCollisions,
+} from '../engine/blocks'
 import {createInitialSnakeState, stepSnakeMovement} from '../engine/snake'
 import {replenishTargetBlocks} from '../engine/spawner'
 import {ABC_SNAKE_GAME_ID} from '../locale'
@@ -101,7 +104,13 @@ export function useAbcSnakeSession(
 	const {isGamePaused} = useParentalSession()
 	const {bindRoundLifecycle, useResumableSnapshot} = useGameResume()
 	const {highScore, recordScore} = useHighScore(STORAGE_KEY_ABC_SNAKE_HIGH_SCORE)
-	const {playAudioUrl, playRisingPop, playSynthesizedTone, unlockAudioEngine} = useSoundEffects()
+	const {
+		playAudioUrl,
+		playRisingPop,
+		playSynthesizedTone,
+		resolveAudioDurationSeconds,
+		unlockAudioEngine,
+	} = useSoundEffects()
 
 	const {
 		snapshot: resumableSnapshot,
@@ -178,7 +187,10 @@ export function useAbcSnakeSession(
 		}
 	}
 
-	function syncTargetBlocks(spawnBehindSnake = false): void {
+	function syncTargetBlocks(
+		spawnBehindSnake = false,
+		maxToSpawn = Number.POSITIVE_INFINITY,
+	): void {
 		nextBlockId = replenishTargetBlocks({
 			blocks: blocks.value,
 			sequence: activeSequence.value,
@@ -188,6 +200,7 @@ export function useAbcSnakeSession(
 			snake,
 			nextBlockId,
 			spawnBehindSnake,
+			maxToSpawn,
 			onBlockSpawned: playTailDropAudio,
 		})
 	}
@@ -256,6 +269,12 @@ export function useAbcSnakeSession(
 				mode: preferences.gameMode,
 				stageDimensions: stageDimensions.value,
 				deltaSeconds,
+				resolveMinimumDropSpacingSeconds: (symbol) => {
+					const spokenUrl = resolveSpokenSymbolAudioUrl(activeLocale.value, symbol)
+					return spokenUrl
+						? resolveAudioDurationSeconds(spokenUrl, DEFAULT_MINIMUM_DROP_SPACING_SECONDS)
+						: DEFAULT_MINIMUM_DROP_SPACING_SECONDS
+				},
 			})
 
 			if(interaction.didNudgeWrongBlock && nudgeCooldownSeconds === 0) {
@@ -264,7 +283,7 @@ export function useAbcSnakeSession(
 			}
 
 			if(interaction.completedSwallowCount > 0 && preferences.spawnBehindSnake) {
-				syncTargetBlocks(true)
+				syncTargetBlocks(true, interaction.completedSwallowCount)
 			}
 
 			if(interaction.chompedBlock) {
@@ -325,7 +344,7 @@ export function useAbcSnakeSession(
 		phase.value = 'start'
 		pointerTarget.value = null
 		keyboardTurnDirection.value = 0
-		blocks.value = new Array<TargetBlock>()
+		blocks.value = new Array()
 	}
 
 	function steerTowardPoint(coordinates: PointCoordinates): void {

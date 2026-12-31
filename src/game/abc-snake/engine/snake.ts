@@ -137,6 +137,7 @@ export function createInitialSnakeState(
 		slitherPhase: 0,
 		mouthOpenRatio: 0,
 		chompTimer: 0,
+		secondsSinceLastChomp: 0,
 		pathHistory,
 		segments: sampleBodySegmentsFromPath(pathHistory, safeSegmentCount),
 		swallowedBlocks: new Array(),
@@ -187,6 +188,7 @@ export function stepSnakeMovement(parameters: SnakeMovementStepParameters): void
 	const speed = SNAKE_BASE_SPEED_PIXELS_PER_SECOND * (gentleSpeed ? SNAKE_GENTLE_SPEED_MULTIPLIER : 1)
 	const travelDistance = speed * deltaSeconds
 	snake.slitherPhase += deltaSeconds * 6.5
+	snake.secondsSinceLastChomp += deltaSeconds
 
 	let nextX = snake.headX + Math.cos(snake.headingRadians) * travelDistance
 	let nextY = snake.headY + Math.sin(snake.headingRadians) * travelDistance

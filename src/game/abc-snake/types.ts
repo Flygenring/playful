@@ -31,6 +31,7 @@ export interface SwallowedBlock {
 	readonly startX: number
 	readonly startY: number
 	progress: number
+	remainingDropDelaySeconds: number
 }
 
 export interface SnakePathPoint extends PointCoordinates {
@@ -51,6 +52,7 @@ export interface SnakeState {
 	slitherPhase: number
 	mouthOpenRatio: number
 	chompTimer: number
+	secondsSinceLastChomp: number
 	pathHistory: Array<SnakePathPoint>
 	segments: Array<SnakeBodySegment>
 	swallowedBlocks: Array<SwallowedBlock>

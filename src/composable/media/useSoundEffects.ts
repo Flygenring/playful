@@ -94,14 +94,32 @@ export function useSoundEffects() {
 		}
 	}
 
+	function decodeBase64DataUrl(dataUrl: string): ArrayBuffer | null {
+		const commaIndex = dataUrl.indexOf(',')
+		if(commaIndex === -1) {
+			return null
+		}
+		const base64Payload = dataUrl.slice(commaIndex + 1)
+		const binaryString = window.atob(base64Payload)
+		const bytes = new Uint8Array(binaryString.length)
+		for(let index = 0; index < binaryString.length; index += 1) {
+			bytes[index] = binaryString.charCodeAt(index)
+		}
+		return bytes.buffer
+	}
+
 	async function preloadAudioBuffer(soundKey: string, relativeUrl: string): Promise<void> {
 		const context = obtainAudioContext()
 		if(!context || decodedBuffers.has(soundKey)) {
 			return
 		}
 		try {
-			const response = await fetch(relativeUrl)
-			const arrayBuffer = await response.arrayBuffer()
+			const arrayBuffer = relativeUrl.startsWith('data:')
+				? decodeBase64DataUrl(relativeUrl)
+				: await (await fetch(relativeUrl)).arrayBuffer()
+			if(!arrayBuffer) {
+				return
+			}
 			const audioBuffer = await context.decodeAudioData(arrayBuffer)
 			decodedBuffers.set(soundKey, audioBuffer)
 		} catch {

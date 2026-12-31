@@ -161,6 +161,18 @@ describe('useSoundEffects', () => {
 		await expect(preloadAudioBuffer('missing-effect', './audio/missing.mp3')).resolves.toBeUndefined()
 	})
 
+	it('decodes base64 data URLs directly without calling fetch (Android Brave compatibility)', async() => {
+		const fetchSpy = vi.fn()
+		vi.stubGlobal('fetch', fetchSpy)
+
+		const {useSoundEffects} = await import('./useSoundEffects')
+		const {preloadAudioBuffer, playBufferedSound} = useSoundEffects()
+
+		await preloadAudioBuffer('inline-fart', 'data:audio/mpeg;base64,SUQzAwAAAAAA')
+		expect(fetchSpy).not.toHaveBeenCalled()
+		expect(playBufferedSound('inline-fart')).toBe(true)
+	})
+
 	it('ducks low-priority effects while high-priority speech plays simultaneously and queues consecutive speech', async() => {
 		vi.stubGlobal(
 			'fetch',

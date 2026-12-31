@@ -1,5 +1,5 @@
-import {useParentalSession} from '../session/useParentalSession.ts'
-import type {SynthesizedTonePreset} from '@/type/audio.ts'
+import {useParentalSession} from '../session/useParentalSession'
+import type {SynthesizedTonePreset} from '@/type/audio'
 
 const TONE_FREQUENCIES: Record<SynthesizedTonePreset, Array<number>> = {
 	pop: Array.of(520, 680),

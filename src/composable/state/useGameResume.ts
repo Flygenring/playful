@@ -1,7 +1,7 @@
 import {computed, onUnmounted, ref, watch, type Ref} from 'vue'
-import {GAME_RESUME_THRESHOLD_SECONDS} from '@/constant/interface.ts'
-import {MILLISECONDS_PER_SECOND} from '@/constant/time.ts'
-import {useParentalSession} from '../composable/session/useParentalSession.ts'
+import {GAME_RESUME_THRESHOLD_SECONDS} from '@/constant/interface'
+import {MILLISECONDS_PER_SECOND} from '@/constant/time'
+import {useParentalSession} from '../session/useParentalSession'
 
 interface SavedGameSnapshot<Snapshot> {
 	readonly gameId: string

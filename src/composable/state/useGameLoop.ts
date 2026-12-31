@@ -1,6 +1,6 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
-import {MAXIMUM_FRAME_DELTA_SECONDS, MILLISECONDS_PER_SECOND} from '@/constant/time.ts'
-import type {GameLoopOptions} from '@/type/engine.ts'
+import {MAXIMUM_FRAME_DELTA_SECONDS, MILLISECONDS_PER_SECOND} from '@/constant/time'
+import type {GameLoopOptions} from '@/type/engine'
 
 /**
  * Manages a `requestAnimationFrame` loop with clamped delta timing,

@@ -1,7 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it} from 'vitest'
 import {mount, type VueWrapper} from '@vue/test-utils'
 import App from '@/App.vue'
-import {useParentalSession} from '@/composable/session/useParentalSession.ts'
+import {useParentalSession} from '@/composable/session/useParentalSession'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
 import {ROUTE_NAMES} from './routes'
 import router from './index'

@@ -1,6 +1,6 @@
 import {nextTick, ref, type WatchSource} from 'vue'
 import {describe, expect, it} from 'vitest'
-import {useActivePointers} from './useActivePointers.ts'
+import {useActivePointers} from './useActivePointers'
 
 describe('useActivePointers', () => {
 	it('tracks, queries, releases, and clears distinct pointer IDs', () => {

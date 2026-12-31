@@ -1,5 +1,5 @@
 import {ref, toValue, watch, type MaybeRefOrGetter} from 'vue'
-import {readStoredNumber, writeStoredNumber} from '@/engine/storage.ts'
+import {readStoredNumber, writeStoredNumber} from '@/engine/storage'
 
 /**
  * Tracks and persists a numeric high score in `localStorage` for a static or reactive storage key.

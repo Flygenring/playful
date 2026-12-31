@@ -1,4 +1,4 @@
-import {useGamePreferences} from '@/state/useGamePreferences.ts'
+import {useGamePreferences} from '@/composable/state/useGamePreferences'
 import {
 	DEFAULT_POP_IT_PREFERENCES,
 	POP_IT_GAME_MODES,

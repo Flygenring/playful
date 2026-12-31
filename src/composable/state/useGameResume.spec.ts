@@ -1,10 +1,10 @@
 import {defineComponent, ref} from 'vue'
 import {mount} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {GAME_RESUME_THRESHOLD_SECONDS} from '@/constant/interface.ts'
-import {MILLISECONDS_PER_SECOND} from '@/constant/time.ts'
-import {useGameResume} from './useGameResume.ts'
-import {useParentalSession} from '../composable/session/useParentalSession.ts'
+import {GAME_RESUME_THRESHOLD_SECONDS} from '@/constant/interface'
+import {MILLISECONDS_PER_SECOND} from '@/constant/time'
+import {useGameResume} from './useGameResume'
+import {useParentalSession} from '../session/useParentalSession'
 
 interface SampleSnapshot {
 	readonly level: number

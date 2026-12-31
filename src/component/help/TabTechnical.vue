@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from 'vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
-import {useLocale} from '@/state/useLocale.ts'
-import {useParentalSession} from '@/composable/session/useParentalSession.ts'
-import {useServiceWorkerUpdate} from '@/composable/session/useServiceWorkerUpdate.ts'
+import {useLocale} from '@/composable/state/useLocale'
+import {useParentalSession} from '@/composable/session/useParentalSession'
+import {useServiceWorkerUpdate} from '@/composable/session/useServiceWorkerUpdate'
 import {
 	PROJECT_ISSUES_URL,
 	PROJECT_NEW_GAME_GUIDE_URL,

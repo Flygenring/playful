@@ -1,5 +1,5 @@
 import {computed, onMounted, onUnmounted, ref, type Ref} from 'vue'
-import type {Dimensions, PointCoordinates} from '@/type/common.ts'
+import type {Dimensions, PointCoordinates} from '@/type/common'
 
 const DEFAULT_STAGE_WIDTH = 1024
 const DEFAULT_STAGE_HEIGHT = 768

@@ -18,9 +18,9 @@ import {
 	BACKDROP_STAR_TWINKLE_CYCLE_SECONDS,
 	BACKDROP_VIEWBOX_HEIGHT,
 	BACKDROP_VIEWBOX_WIDTH,
-} from '@/constant/interface.ts'
-import {createSeededRandom} from '@/engine/seededRandom.ts'
-import type {BackdropCow, BackdropSceneData, BackdropTree} from '@/type/graphics.ts'
+} from '@/constant/interface'
+import {createSeededRandom} from '@/engine/seededRandom'
+import type {BackdropCow, BackdropSceneData, BackdropTree} from '@/type/graphics'
 
 type SlopeShapeVariant = 'gentle-both' | 'steep-left' | 'steep-right'
 

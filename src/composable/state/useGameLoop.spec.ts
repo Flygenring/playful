@@ -1,9 +1,9 @@
 import {defineComponent, nextTick, ref} from 'vue'
 import {flushPromises, mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {MAXIMUM_FRAME_DELTA_SECONDS} from '@/constant/time.ts'
-import {installAnimationFrameMock, type AnimationFrameController} from '@/test/animationFrameMock.ts'
-import {useGameLoop} from './useGameLoop.ts'
+import {MAXIMUM_FRAME_DELTA_SECONDS} from '@/constant/time'
+import {installAnimationFrameMock, type AnimationFrameController} from '@/test/animationFrameMock'
+import {useGameLoop} from './useGameLoop'
 
 describe('useGameLoop', () => {
 	let mountedWrapper: VueWrapper | null = null

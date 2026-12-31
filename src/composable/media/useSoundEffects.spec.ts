@@ -37,7 +37,7 @@ describe('useSoundEffects', () => {
 		createdGainNodes = new Array<MockGainNode>()
 		createdBufferSources = new Array<MockBufferSourceNode>()
 
-		const {useParentalSession} = await import('../session/useParentalSession.ts')
+		const {useParentalSession} = await import('../session/useParentalSession')
 		const session = useParentalSession()
 		session.settings.isMuted = false
 
@@ -103,7 +103,7 @@ describe('useSoundEffects', () => {
 	})
 
 	it('resumes a suspended AudioContext when unlockAudioEngine is called', async() => {
-		const {useSoundEffects} = await import('./useSoundEffects.ts')
+		const {useSoundEffects} = await import('./useSoundEffects')
 		const {unlockAudioEngine} = useSoundEffects()
 
 		await unlockAudioEngine()
@@ -113,8 +113,8 @@ describe('useSoundEffects', () => {
 	})
 
 	it('does not create oscillators or play audio when muted', async() => {
-		const {useParentalSession} = await import('../session/useParentalSession.ts')
-		const {useSoundEffects} = await import('./useSoundEffects.ts')
+		const {useParentalSession} = await import('../session/useParentalSession')
+		const {useSoundEffects} = await import('./useSoundEffects')
 		const session = useParentalSession()
 		session.settings.isMuted = true
 
@@ -128,7 +128,7 @@ describe('useSoundEffects', () => {
 	})
 
 	it('schedules sine oscillators when playing synthesised tones unmuted', async() => {
-		const {useSoundEffects} = await import('./useSoundEffects.ts')
+		const {useSoundEffects} = await import('./useSoundEffects')
 		const {playSynthesizedTone} = useSoundEffects()
 
 		playSynthesizedTone('pop')
@@ -149,7 +149,7 @@ describe('useSoundEffects', () => {
 				.mockRejectedValueOnce(new Error('Offline missing file')),
 		)
 
-		const {useSoundEffects} = await import('./useSoundEffects.ts')
+		const {useSoundEffects} = await import('./useSoundEffects')
 		const {preloadAudioBuffer, playBufferedSound} = useSoundEffects()
 
 		await preloadAudioBuffer('bell-effect', './audio/bell.mp3')
@@ -169,7 +169,7 @@ describe('useSoundEffects', () => {
 			}),
 		)
 
-		const {useSoundEffects} = await import('./useSoundEffects.ts')
+		const {useSoundEffects} = await import('./useSoundEffects')
 		const {playAudioUrl, playRisingPop} = useSoundEffects()
 
 		// Start first high-priority spoken letter

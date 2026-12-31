@@ -1,5 +1,5 @@
 import {computed, ref} from 'vue'
-import {useParentalSettings} from './useParentalSettings.ts'
+import {useParentalSettings} from './useParentalSettings'
 
 export type ServiceWorkerUpdateStatus =
 	| 'unsupported'

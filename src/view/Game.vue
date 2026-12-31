@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, defineAsyncComponent} from 'vue'
 import GameHud from '@/component/GameHud.vue'
-import {useLocale} from '@/state/useLocale.ts'
+import {useLocale} from '@/composable/state/useLocale'
 import {findRegisteredGame} from '@/game/registry'
 
 const props = defineProps<{

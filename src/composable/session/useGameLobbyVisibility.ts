@@ -1,4 +1,4 @@
-import {useParentalSettings} from './useParentalSettings.ts'
+import {useParentalSettings} from './useParentalSettings'
 
 /**
  * Manages which registered mini-games appear on the home lobby carousel,

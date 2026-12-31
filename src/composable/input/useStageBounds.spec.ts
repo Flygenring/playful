@@ -1,7 +1,7 @@
 import {defineComponent, ref} from 'vue'
 import {mount, type VueWrapper} from '@vue/test-utils'
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {useStageBounds} from './useStageBounds.ts'
+import {useStageBounds} from './useStageBounds'
 
 describe('useStageBounds', () => {
 	let mountedWrapper: VueWrapper | null = null

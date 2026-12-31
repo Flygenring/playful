@@ -1,7 +1,7 @@
 import {reactive, watch} from 'vue'
-import {DEFAULT_PARENTAL_SETTINGS, detectBrowserLocale} from '@/constant/defaultSettings.ts'
-import {loadParentalSettings, persistParentalSettings} from '@/engine/storageParental.ts'
-import type {ParentalSettings} from '@/type/parental.ts'
+import {DEFAULT_PARENTAL_SETTINGS, detectBrowserLocale} from '@/constant/defaultSettings'
+import {loadParentalSettings, persistParentalSettings} from '@/engine/storageParental'
+import type {ParentalSettings} from '@/type/parental'
 
 const parentalSettings = reactive<ParentalSettings>(loadParentalSettings())
 

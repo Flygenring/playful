@@ -1,6 +1,6 @@
 import {beforeEach, describe, expect, it} from 'vitest'
-import {useGameLobbyVisibility} from './useGameLobbyVisibility.ts'
-import {useParentalSettings} from './useParentalSettings.ts'
+import {useGameLobbyVisibility} from './useGameLobbyVisibility'
+import {useParentalSettings} from './useParentalSettings'
 
 describe('useGameLobbyVisibility', () => {
 	beforeEach(() => {

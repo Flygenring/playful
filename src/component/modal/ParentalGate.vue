@@ -2,7 +2,7 @@
 import {ref} from 'vue'
 import ModalBase from '@/component/modal/ModalBase.vue'
 import ActionTrigger from '@/component/control/ActionTrigger.vue'
-import {useLocale} from '@/state/useLocale.ts'
+import {useLocale} from '@/composable/state/useLocale'
 import {PARENTAL_CHALLENGE_MAXIMUM_OPERAND, PARENTAL_CHALLENGE_MINIMUM_OPERAND} from '@/constant/interface'
 import type {ParentalChallenge} from '@/type/parental'
 

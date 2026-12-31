@@ -1,4 +1,4 @@
-import {useGamePreferences} from '@/state/useGamePreferences.ts'
+import {useGamePreferences} from '@/composable/state/useGamePreferences'
 import {
 	DEFAULT_STAR_RACER_PREFERENCES,
 	STORAGE_KEY_STAR_RACER_PREFERENCES,

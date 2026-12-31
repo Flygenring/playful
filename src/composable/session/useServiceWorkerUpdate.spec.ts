@@ -19,7 +19,7 @@ describe('useServiceWorkerUpdate', () => {
 
 		try {
 			const {initializeServiceWorkerTracking, useServiceWorkerUpdate} = await import(
-				'./useServiceWorkerUpdate.ts'
+				'./useServiceWorkerUpdate'
 				)
 			await initializeServiceWorkerTracking('./worker.js')
 
@@ -72,7 +72,7 @@ describe('useServiceWorkerUpdate', () => {
 		})
 
 		const {initializeServiceWorkerTracking, useServiceWorkerUpdate} = await import(
-			'./useServiceWorkerUpdate.ts'
+			'./useServiceWorkerUpdate'
 			)
 		await initializeServiceWorkerTracking('./worker.js')
 
@@ -113,7 +113,7 @@ describe('useServiceWorkerUpdate', () => {
 	})
 
 	it('notifies of available updates without downloading until downloadAndInstallUpdate is called when autoUpdateEnabled is false', async() => {
-		const {useParentalSettings} = await import('./useParentalSettings.ts')
+		const {useParentalSettings} = await import('./useParentalSettings')
 		useParentalSettings().settings.autoUpdateEnabled = false
 
 		const registerSpy = vi.fn().mockResolvedValue({
@@ -143,7 +143,7 @@ describe('useServiceWorkerUpdate', () => {
 		)
 
 		const {initializeServiceWorkerTracking, useServiceWorkerUpdate} = await import(
-			'./useServiceWorkerUpdate.ts'
+			'./useServiceWorkerUpdate'
 			)
 		await initializeServiceWorkerTracking('./worker.js')
 

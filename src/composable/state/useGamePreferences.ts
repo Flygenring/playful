@@ -1,5 +1,5 @@
 import {reactive, watch} from 'vue'
-import {readStoredJson, writeStoredJson} from '@/engine/storage.ts'
+import {readStoredJson, writeStoredJson} from '@/engine/storage'
 
 interface PreferenceStore<Preferences extends object> {
 	readonly preferences: Preferences

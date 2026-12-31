@@ -197,7 +197,9 @@ describe('ABC Snake engine', () => {
 		}
 		expect(drainedAt1700ms).toBe(1)
 
-		replenishTargetBlocks({
+		// Reset blocks cleanly so prior manual test positioning doesn't skew spacing checks
+		blocks.length = 0
+		const cleanId = replenishTargetBlocks({
 			blocks,
 			sequence: ENGLISH_ALPHABET_SEQUENCE,
 			nextTargetIndex: 1,
@@ -205,6 +207,18 @@ describe('ABC Snake engine', () => {
 			stageDimensions: STAGE_DIMENSIONS,
 			snake,
 			nextBlockId: nextId,
+		})
+		blocks.pop()
+
+
+		replenishTargetBlocks({
+			blocks,
+			sequence: ENGLISH_ALPHABET_SEQUENCE,
+			nextTargetIndex: 1,
+			mode: 'letters',
+			stageDimensions: STAGE_DIMENSIONS,
+			snake,
+			nextBlockId: cleanId,
 			spawnBehindSnake: true,
 		})
 		expect(blocks).toHaveLength(ACTIVE_TARGET_BLOCK_COUNT)

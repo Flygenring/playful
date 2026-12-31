@@ -53,6 +53,13 @@ jobs:
             exit 0
           fi
 
+            git fetch origin main --depth=1
+            REMOTE_HEAD=$(git rev-parse origin/main)
+            if [[ "$REMOTE_HEAD" != "$GITHUB_SHA" ]]; then
+              echo "Newer commit ($REMOTE_HEAD) already pushed to main; skipping version bump on $GITHUB_SHA."
+              exit 0
+            fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 

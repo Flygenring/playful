@@ -69,6 +69,10 @@ export const PARENTAL: LocaleDictionary['parental'] = {
 			title: 'Rolige animationer',
 			description: 'Dæmper baggrundsbevægelser og visuelle effekter.',
 		},
+		autoUpdate: {
+			title: 'Automatiske app-opdateringer',
+			description: 'Søg efter og hent app-opdateringer automatisk, når enheden er online.',
+		},
 		sessionLimit: {
 			title: 'Tidsgrænse',
 			unlimitedOption: 'Ingen grænse',

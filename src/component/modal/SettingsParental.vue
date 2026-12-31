@@ -159,6 +159,12 @@ function formatCooldownOption(minutes: number): string {
 				:description="messages.parental.settings.reducedMotion.description"
 			/>
 
+			<Toggle
+				v-model="settings.autoUpdateEnabled"
+				:title="messages.parental.settings.autoUpdate.title"
+				:description="messages.parental.settings.autoUpdate.description"
+			/>
+
 			<Select
 				:model-value="settings.sessionLimitMinutes"
 				:title="messages.parental.settings.sessionLimit.title"

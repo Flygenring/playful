@@ -1,9 +1,11 @@
 import {computed, ref} from 'vue'
+import {useParentalSettings} from './useParentalSettings.ts'
 
 export type ServiceWorkerUpdateStatus =
 	| 'unsupported'
 	| 'checking'
 	| 'up-to-date'
+	| 'available'
 	| 'downloading'
 	| 'ready'
 	| 'error'
@@ -32,6 +34,7 @@ const totalFiles = ref(0)
 const cacheBuckets = ref<Array<CacheBucketSummary>>(new Array<CacheBucketSummary>())
 
 let activeRegistration: ServiceWorkerRegistration | null = null
+let activeScriptUrl = './worker.js'
 let isInitialized = false
 let isReloadingForUpdate = false
 
@@ -137,14 +140,42 @@ function syncRegistrationState(registration: ServiceWorkerRegistration): void {
 	}
 
 	if(registration.active || navigator.serviceWorker.controller) {
-		status.value = 'up-to-date'
+		if(status.value !== 'available') {
+			status.value = 'up-to-date'
+		}
 		void refreshCacheBuckets()
 	} else {
 		status.value = 'unsupported'
 	}
 }
 
+async function probeRemoteWorkerVersion(scriptUrl: string): Promise<string | null> {
+	if(typeof fetch === 'undefined') {
+		return null
+	}
+	try {
+		const response = await fetch(scriptUrl, {cache: 'no-store'})
+		if(!response.ok) {
+			return null
+		}
+		const source = await response.text()
+		const match = /PLAYFUL_SW_VERSION:\s*([^\s*]+)/.exec(source)
+		return match?.[1] ?? null
+	} catch {
+		return null
+	}
+}
+
+async function registerAndDownloadWorker(scriptUrl: string): Promise<void> {
+	const registration = await navigator.serviceWorker.register(scriptUrl)
+	syncRegistrationState(registration)
+	registration.addEventListener('updatefound', () => {
+		attachInstallingWorker(registration.installing)
+	})
+}
+
 export async function initializeServiceWorkerTracking(scriptUrl = './worker.js'): Promise<void> {
+	activeScriptUrl = scriptUrl
 	if(typeof navigator === 'undefined' || !('serviceWorker' in navigator) || !navigator.serviceWorker) {
 		status.value = 'unsupported'
 		return
@@ -160,12 +191,29 @@ export async function initializeServiceWorkerTracking(scriptUrl = './worker.js')
 		})
 	}
 
+	const {settings} = useParentalSettings()
+	if(!settings.autoUpdateEnabled) {
+		try {
+			const existing = await navigator.serviceWorker.getRegistration?.(scriptUrl)
+			if(existing) {
+				syncRegistrationState(existing)
+			}
+		} catch {
+			// Ignore lookup errors
+		}
+		const remoteVersion = await probeRemoteWorkerVersion(scriptUrl)
+		if(remoteVersion && remoteVersion !== currentVersion && status.value !== 'ready' && status.value !== 'downloading') {
+			availableVersion.value = remoteVersion
+			status.value = 'available'
+		} else if(status.value === 'checking') {
+			status.value = 'up-to-date'
+		}
+		await refreshCacheBuckets()
+		return
+	}
+
 	try {
-		const registration = await navigator.serviceWorker.register(scriptUrl)
-		syncRegistrationState(registration)
-		registration.addEventListener('updatefound', () => {
-			attachInstallingWorker(registration.installing)
-		})
+		await registerAndDownloadWorker(scriptUrl)
 	} catch {
 		status.value = 'unsupported'
 	}
@@ -183,7 +231,7 @@ export function useServiceWorkerUpdate() {
 	})
 
 	const isUpdateAvailable = computed(
-		() => status.value === 'downloading' || status.value === 'ready',
+		() => status.value === 'available' || status.value === 'downloading' || status.value === 'ready',
 	)
 
 	const totalCachedFilesCount = computed(() =>
@@ -191,8 +239,22 @@ export function useServiceWorkerUpdate() {
 	)
 
 	async function checkForUpdates(): Promise<void> {
+		const {settings} = useParentalSettings()
+		if(!settings.autoUpdateEnabled) {
+			status.value = 'checking'
+			const remoteVersion = await probeRemoteWorkerVersion(activeScriptUrl)
+			if(remoteVersion && remoteVersion !== currentVersion) {
+				availableVersion.value = remoteVersion
+				status.value = 'available'
+			} else {
+				status.value = 'up-to-date'
+			}
+			await refreshCacheBuckets()
+			return
+		}
+
 		if(!activeRegistration) {
-			await initializeServiceWorkerTracking()
+			await initializeServiceWorkerTracking(activeScriptUrl)
 			await refreshCacheBuckets()
 			return
 		}
@@ -208,6 +270,24 @@ export function useServiceWorkerUpdate() {
 			}
 		}
 		await refreshCacheBuckets()
+	}
+
+	async function downloadAndInstallUpdate(): Promise<void> {
+		if(typeof navigator === 'undefined' || !('serviceWorker' in navigator) || !navigator.serviceWorker) {
+			status.value = 'unsupported'
+			return
+		}
+		status.value = 'downloading'
+		try {
+			if(!activeRegistration) {
+				await registerAndDownloadWorker(activeScriptUrl)
+			} else {
+				await activeRegistration.update()
+				syncRegistrationState(activeRegistration)
+			}
+		} catch {
+			status.value = 'error'
+		}
 	}
 
 	async function removeCachedFile(cacheName: string, pathname: string): Promise<void> {
@@ -267,6 +347,7 @@ export function useServiceWorkerUpdate() {
 		removeCachedFile,
 		deleteCacheBucket,
 		checkForUpdates,
+		downloadAndInstallUpdate,
 		applyUpdateAndReload,
 	}
 }

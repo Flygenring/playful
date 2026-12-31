@@ -42,6 +42,7 @@ export function loadParentalSettings(): ParentalSettings {
 			: new Array<string>(),
 		isMuted: Boolean(parsed.isMuted ?? DEFAULT_PARENTAL_SETTINGS.isMuted),
 		reducedMotion: Boolean(parsed.reducedMotion ?? DEFAULT_PARENTAL_SETTINGS.reducedMotion),
+		autoUpdateEnabled: Boolean(parsed.autoUpdateEnabled ?? DEFAULT_PARENTAL_SETTINGS.autoUpdateEnabled),
 		sessionLimitMinutes:
 			typeof parsed.sessionLimitMinutes === 'number'
 				? parsed.sessionLimitMinutes

@@ -104,6 +104,27 @@ export function findOpenBlockPosition(
 		}
 	}
 
+// Deterministic grid scan fallback guarantees >= TARGET_BLOCK_MINIMUM_SEPARATION_PIXELS clearance
+	const gridStep = 24
+	for(let candidateY = minY; candidateY <= maxY; candidateY += gridStep) {
+		for(let candidateX = minX; candidateX <= maxX; candidateX += gridStep) {
+			if(isPointInsideControlPedalZone({x: candidateX, y: candidateY}, stageDimensions)) {
+				continue
+			}
+			const headDistance = Math.hypot(candidateX - snake.headX, candidateY - snake.headY)
+			const nearestBlockDistance = measureNearestBlockDistance(
+				{x: candidateX, y: candidateY},
+				existingBlocks,
+			)
+			if(
+				headDistance >= TARGET_BLOCK_HEAD_CLEARANCE_PIXELS &&
+				nearestBlockDistance >= TARGET_BLOCK_MINIMUM_SEPARATION_PIXELS
+			) {
+				return {x: candidateX, y: candidateY}
+			}
+		}
+	}
+
 	return bestCandidate
 }
 

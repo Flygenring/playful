@@ -46,6 +46,7 @@ const {
 	removeCachedFile,
 	deleteCacheBucket,
 	checkForUpdates,
+	downloadAndInstallUpdate,
 	applyUpdateAndReload,
 } = useServiceWorkerUpdate()
 
@@ -116,7 +117,7 @@ onMounted(() => {
 						{{ formatText(copy.technical.currentVersionLabel, {version: currentVersion}) }}
 			</span>
 			<span
-				v-if="availableVersion && (updateStatus === 'downloading' || updateStatus === 'ready')"
+				v-if="availableVersion && (updateStatus === 'available' || updateStatus === 'downloading' || updateStatus === 'ready')"
 				class="tech-badge is-update-available"
 			>
 				{{ formatText(copy.technical.availableVersionLabel, {version: availableVersion}) }}
@@ -165,6 +166,13 @@ onMounted(() => {
 				@activate="applyUpdateAndReload"
 			>
 				{{ copy.technical.applyUpdateAction }}
+			</ActionTrigger>
+			<ActionTrigger
+				v-else-if="updateStatus === 'available'"
+				variant="primary"
+				@activate="downloadAndInstallUpdate"
+			>
+				{{ copy.technical.downloadUpdateAction }}
 			</ActionTrigger>
 			<ActionTrigger
 				v-else-if="updateStatus !== 'downloading' && updateStatus !== 'unsupported'"

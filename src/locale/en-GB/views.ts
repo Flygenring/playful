@@ -71,6 +71,7 @@ export const VIEWS: LocaleDictionary['views'] = {
 			updateReadyLabel: 'Update ready to install',
 			updateErrorLabel: 'Could not check for updates',
 			checkUpdatesAction: 'Check for Updates',
+			downloadUpdateAction: 'Download Update',
 			applyUpdateAction: 'Restart & Update',
 			showCacheDetailsAction: 'Inspect Cache & Downloads ({count})',
 			hideCacheDetailsAction: 'Hide Cache Details',

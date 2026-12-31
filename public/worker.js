@@ -1,3 +1,4 @@
+// PLAYFUL_SW_VERSION: 0.0.0
 const CACHE_NAME = 'playful-offline-v1'
 const APP_VERSION = self.__APP_VERSION || '0.0.0'
 const PRECACHE_URLS = self.__PRECACHE_MANIFEST || ['./', './index.html', './manifest.webmanifest']

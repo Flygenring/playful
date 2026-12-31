@@ -71,6 +71,7 @@ export const VIEWS: LocaleDictionary['views'] = {
 			updateReadyLabel: 'Opdatering klar til installation',
 			updateErrorLabel: 'Kunne ikke søge efter opdateringer',
 			checkUpdatesAction: 'Søg efter opdateringer',
+			downloadUpdateAction: 'Hent opdatering',
 			applyUpdateAction: 'Genstart og opdater',
 			showCacheDetailsAction: 'Vis cache og overførsler ({count})',
 			hideCacheDetailsAction: 'Skjul cachedetaljer',

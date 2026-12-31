@@ -111,4 +111,49 @@ describe('useServiceWorkerUpdate', () => {
 		}
 		expect(reloadSpy).toHaveBeenCalledTimes(1)
 	})
+
+	it('notifies of available updates without downloading until downloadAndInstallUpdate is called when autoUpdateEnabled is false', async() => {
+		const {useParentalSettings} = await import('./useParentalSettings.ts')
+		useParentalSettings().settings.autoUpdateEnabled = false
+
+		const registerSpy = vi.fn().mockResolvedValue({
+			active: {state: 'activated'},
+			installing: null,
+			waiting: null,
+			update: vi.fn(),
+			addEventListener: vi.fn(),
+		})
+
+		Object.defineProperty(navigator, 'serviceWorker', {
+			configurable: true,
+			value: {
+				controller: {},
+				register: registerSpy,
+				getRegistration: vi.fn().mockResolvedValue(undefined),
+				addEventListener: vi.fn(),
+			},
+		})
+
+		vi.stubGlobal(
+			'fetch',
+			vi.fn().mockResolvedValue({
+				ok: true,
+				text: () => Promise.resolve('// PLAYFUL_SW_VERSION: 9.9.9\n'),
+			}),
+		)
+
+		const {initializeServiceWorkerTracking, useServiceWorkerUpdate} = await import(
+			'./useServiceWorkerUpdate.ts'
+			)
+		await initializeServiceWorkerTracking('./worker.js')
+
+		const tracker = useServiceWorkerUpdate()
+		expect(tracker.status.value).toBe('available')
+		expect(tracker.availableVersion.value).toBe('9.9.9')
+		expect(tracker.isUpdateAvailable.value).toBe(true)
+		expect(registerSpy).not.toHaveBeenCalled()
+
+		await tracker.downloadAndInstallUpdate()
+		expect(registerSpy).toHaveBeenCalledWith('./worker.js')
+	})
 })

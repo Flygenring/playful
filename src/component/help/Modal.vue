@@ -3,6 +3,7 @@ import {computed, ref} from 'vue'
 import ModalBase from '@/component/modal/ModalBase.vue'
 import ParentalGate from '@/component/modal/ParentalGate.vue'
 import {useLocale} from '@/state/useLocale.ts'
+import {useServiceWorkerUpdate} from '@/composable/session/useServiceWorkerUpdate.ts'
 import {SUPPORTED_LOCALES} from '@/constant/defaultSettings'
 import {DANISH_DICTIONARY} from '@/locale/da-DK'
 import {ENGLISH_BRITISH_DICTIONARY} from '@/locale/en-GB'
@@ -21,6 +22,7 @@ const emit = defineEmits<{
 }>()
 
 const {activeLocale} = useLocale()
+const {isUpdateAvailable} = useServiceWorkerUpdate()
 
 /**
  * Local preview locale so users can read the guide in another language
@@ -89,6 +91,11 @@ function unlockTechnicalActions(): void {
 				@click="activeTab = tabKey"
 			>
 				{{ helpCopy.tabs[tabKey] }}
+				<span
+					v-if="tabKey === 'technical' && isUpdateAvailable"
+					class="tab-update-dot"
+					aria-hidden="true"
+				/>
 			</button>
 		</nav>
 
@@ -154,6 +161,11 @@ function unlockTechnicalActions(): void {
 }
 
 .help-tab {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem;
 	min-height: 2.4rem;
 	padding: 0.35rem 0.45rem;
 	border: none;
@@ -170,6 +182,15 @@ function unlockTechnicalActions(): void {
 	background: var(--color-surface-primary);
 	color: var(--color-accent-primary-dark);
 	box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.tab-update-dot {
+	flex-shrink: 0;
+	width: 0.55rem;
+	height: 0.55rem;
+	border-radius: 999px;
+	background: var(--color-accent-warning);
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
 }
 
 .help-body {

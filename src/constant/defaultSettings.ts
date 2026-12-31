@@ -35,6 +35,7 @@ export const DEFAULT_PARENTAL_SETTINGS: ParentalSettings = {
 	hiddenGameIds: [],
 	isMuted: false,
 	reducedMotion: false,
+	autoUpdateEnabled: true,
 	sessionLimitMinutes: 20,
 	cooldownDurationMinutes: 5,
 	requireChallengeForCooldownOverride: true,

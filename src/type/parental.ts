@@ -15,6 +15,7 @@ export interface ParentalSettings {
 	hiddenGameIds: Array<string>
 	isMuted: boolean
 	reducedMotion: boolean
+	autoUpdateEnabled: boolean
 	sessionLimitMinutes: number
 	cooldownDurationMinutes: number
 	requireChallengeForCooldownOverride: boolean

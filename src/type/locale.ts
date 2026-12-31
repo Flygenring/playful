@@ -64,6 +64,7 @@ export interface LocaleDictionary {
 				updateReadyLabel: string
 				updateErrorLabel: string
 				checkUpdatesAction: string
+				downloadUpdateAction: string
 				applyUpdateAction: string
 				showCacheDetailsAction: string
 				hideCacheDetailsAction: string
@@ -171,6 +172,10 @@ export interface LocaleDictionary {
 				muted: string
 			}
 			reducedMotion: {
+				title: string
+				description: string
+			}
+			autoUpdate: {
 				title: string
 				description: string
 			}

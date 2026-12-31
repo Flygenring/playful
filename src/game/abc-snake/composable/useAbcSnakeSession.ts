@@ -15,8 +15,9 @@ import {
 	SEQUENCE_COMPLETE_DURATION_SECONDS,
 	STORAGE_KEY_ABC_SNAKE_HIGH_SCORE,
 } from '../constant/snake'
-import {replenishTargetBlocks, stepTargetBlocksAndCollisions} from '../engine/blocks'
+import {stepTargetBlocksAndCollisions} from '../engine/blocks'
 import {createInitialSnakeState, stepSnakeMovement} from '../engine/snake'
+import {replenishTargetBlocks} from '../engine/spawner'
 import {ABC_SNAKE_GAME_ID} from '../locale'
 import type {AbcSnakeMode, AbcSnakePhase, SnakeState, TargetBlock} from '../types'
 import {useAbcSnakeSettings} from './useAbcSnakeSettings'

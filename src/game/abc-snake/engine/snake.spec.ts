@@ -13,8 +13,9 @@ import {
 } from '../constant/snake'
 import type {TargetBlock} from '../types'
 import {pickNextTailDropVariant} from '../composable/useAbcSnakeSession'
-import {isPointInsideControlPedalZone, replenishTargetBlocks, stepTargetBlocksAndCollisions} from './blocks'
+import {stepTargetBlocksAndCollisions} from './blocks'
 import {createInitialSnakeState, steerHeadingTowardAngle, stepSnakeMovement} from './snake'
+import {isPointInsideControlPedalZone, replenishTargetBlocks} from './spawner'
 
 const STAGE_DIMENSIONS = {width: 1024, height: 768}
 
@@ -44,11 +45,9 @@ describe('ABC Snake engine', () => {
 			deltaSeconds: 0.1,
 		})
 
-		// Wrapped smoothly to left edge
 		expect(snake.headX).toBeLessThan(30)
 		expect(snake.segments.length).toBe(INITIAL_SNAKE_SEGMENT_COUNT - 1)
 
-		// Gentle speed moves slower than normal speed
 		const normalSnake = createInitialSnakeState(STAGE_DIMENSIONS)
 		const gentleSnake = createInitialSnakeState(STAGE_DIMENSIONS)
 		stepSnakeMovement({
@@ -107,7 +106,6 @@ describe('ABC Snake engine', () => {
 			}
 		}
 
-		// Move wrong block ('B') onto the snake's head -> nudged away without being eaten
 		const blockB = blocks.at(1)!
 		blockB.x = snake.headX + 10
 		blockB.y = snake.headY
@@ -126,7 +124,6 @@ describe('ABC Snake engine', () => {
 		expect(blockB.velocityX).toBeGreaterThan(0)
 		expect(blocks).toHaveLength(ACTIVE_TARGET_BLOCK_COUNT)
 
-		// Move active target block ('A') onto the snake's head -> chomped and snake grows
 		const blockA = blocks.at(0)!
 		blockA.x = snake.headX + 5
 		blockA.y = snake.headY
@@ -145,7 +142,6 @@ describe('ABC Snake engine', () => {
 		expect(blocks).toHaveLength(ACTIVE_TARGET_BLOCK_COUNT - 1)
 		expect(chompResult.completedSwallowCount).toBe(0)
 
-		// Advance until the digestion bulge finishes travelling down the snake's body
 		let totalCompletedSwallows = 0
 		for(let step = 0; step < 25; step += 1) {
 			const stepResult = stepTargetBlocksAndCollisions({
@@ -160,7 +156,6 @@ describe('ABC Snake engine', () => {
 		}
 		expect(totalCompletedSwallows).toBe(1)
 
-		// Tail-drop replenish also maintains at least two block widths between blocks
 		replenishTargetBlocks({
 			blocks,
 			sequence: ENGLISH_ALPHABET_SEQUENCE,

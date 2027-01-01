@@ -20,7 +20,7 @@ Thank you for helping expand **Playful**! Every contribution must preserve our c
 2. **Create the Game Module (`src/game/<game-id>/`)**:
    ```text
    src/game/<game-id>/
-   ├── component/       # Declarative Vue & SVG components (plus per-game OptionsModal.vue)
+   ├── component/       # Declarative Vue & SVG components (plus per-game Options.vue)
    ├── composable/      # Session state machine (use<Game>Session.ts) & settings (use<Game>Settings.ts)
    ├── constant/        # Palette, physics/gameplay constants & storage keys
    ├── engine/          # Pure TypeScript simulation/math helpers (zero Vue imports)
@@ -50,7 +50,7 @@ Thank you for helping expand **Playful**! Every contribution must preserve our c
    * Add the locale code to `SUPPORTED_LOCALES` and update `detectBrowserLocale()` if desired.
 3. **Create the Global Shell Dictionary (`src/locale/<locale-code>/`)**:
    * Copy `src/locale/en-GB/` (`index.ts`, `parental.ts`, `user.ts`, `views.ts`) and translate every string, keeping all `{placeholder}` tokens intact.
-   * Register the dictionary in `SHELL_DICTIONARIES` inside `src/composable/state`, `src/component/help/Modal.vue`, and `src/locale/index.spec.ts`.
+   * Register the dictionary in `SHELL_DICTIONARIES` inside `src/composable/state/useLocale.ts`, `src/component/help/Modal.vue`, and `src/locale/index.spec.ts`.
 4. **Translate Every Mini-Game Bundle**:
    * Add `<locale-code>.ts` to every `src/game/*/locale/` folder, register it in each game's `GameLocaleBundle`, and add parity assertions in each `locale/index.spec.ts`.
 5. **Verify Parity**:

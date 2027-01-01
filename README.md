@@ -18,8 +18,10 @@ This is a collection of child-safe, offline-ready tactile mini-games built with 
 
 1. **Speed Tap (`speed-tap`)**: Multi-touch rapid tapping challenge with timed or unlimited rounds, rising combo pops, milestone ranks, and geometric confetti.
 2. **Pop It (`pop-it`)**: Level-based balloon and soap-bubble popping (`min(level + 3, (15 * level) - 1)` active targets, `15 * level` quota) with confetti-filled balloons, swipe-to-pop soap bubbles, and a giant finale target.
+3. **Star Racer (`star-racer`)**: Side-scrolling hill-climb racer with selectable vehicles, wheelie and flip physics, obstacles, and golden star trails.
+4. **ABC Snake (`abc-snake`)**: Locale-aware alphabet (`A–Z` / `A–Å`) and number (`1–30`) ordering snake with swallow-bulge animation and tail-drop spawning.
 
-*Planned roadmap*: **Map Hunt** (`map-hunt`), **Star Racer** (`star-racer`), and **ABC Snake** (`abc-snake`).
+*Planned roadmap*: **Map Hunt** (`map-hunt`).
 
 ## Tech Stack
 

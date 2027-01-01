@@ -4,7 +4,6 @@ import {useGameResume} from '@/composable/state/useGameResume'
 import {useHighScore} from '@/composable/state/useHighScore'
 import {useLocale} from '@/composable/state/useLocale'
 import {useParentalSession} from '@/composable/session/useParentalSession'
-import {useSoundEffects} from '@/composable/media/useSoundEffects'
 import {removeStoredKey} from '@/engine/storage'
 import type {Dimensions, PointCoordinates} from '@/type/common'
 import type {SupportedLocale} from '@/type/locale'
@@ -23,60 +22,8 @@ import {createInitialSnakeState, stepSnakeMovement} from '../engine/snake'
 import {replenishTargetBlocks} from '../engine/spawner'
 import {ABC_SNAKE_GAME_ID} from '../locale'
 import type {AbcSnakeMode, AbcSnakePhase, SnakeState, TargetBlock} from '../types'
+import {useAbcSnakeAudio} from './useAbcSnakeAudio'
 import {useAbcSnakeSettings} from './useAbcSnakeSettings'
-
-const SPOKEN_AUDIO_MODULES = import.meta.glob<string>(
-	'../../../assets/game/abc-snake/audio/*/*.mp3',
-	{eager: true, import: 'default'},
-)
-
-const SPOKEN_AUDIO_BY_KEY = new Map<string, string>()
-for(const entry of Object.entries(SPOKEN_AUDIO_MODULES)) {
-	const [filePath, assetUrl] = entry
-	const match = /\/audio\/([^/]+)\/([^/]+)\.mp3$/i.exec(filePath.replaceAll('\\', '/'))
-	if(match) {
-		const localeFolder = match.at(1) ?? ''
-		const symbolStem = (match.at(2) ?? '').toLowerCase()
-		SPOKEN_AUDIO_BY_KEY.set(`${localeFolder}:${symbolStem}`, assetUrl)
-	}
-}
-
-export function resolveSpokenSymbolAudioUrl(
-	locale: SupportedLocale,
-	symbol: string,
-): string | null {
-	return SPOKEN_AUDIO_BY_KEY.get(`${locale}:${symbol.toLowerCase()}`) ?? null
-}
-
-const TAIL_DROP_AUDIO_MODULES = import.meta.glob<string>(
-	'../../../assets/audio/fart-*.mp3',
-	{eager: true, import: 'default'},
-)
-
-export const TAIL_DROP_AUDIO_URLS: ReadonlyArray<string> = Array.of(1, 2, 3)
-	.map((number) => {
-		const match = Object.entries(TAIL_DROP_AUDIO_MODULES).find(([path]) =>
-			path.endsWith(`/fart-${number}.mp3`),
-		)
-		return match?.[1] ?? ''
-	})
-	.filter((url) => url.length > 0)
-
-export function pickNextTailDropVariant(
-	previousVariant: 1 | 2 | 3 | null,
-	roll = Math.random(),
-): 1 | 2 | 3 {
-	if(previousVariant === 2 || previousVariant === 3) {
-		return 1
-	}
-	if(roll < 0.6) {
-		return 1
-	}
-	if(roll < 0.9) {
-		return 2
-	}
-	return 3
-}
 
 export function resetAbcSnakeScores(): void {
 	removeStoredKey(STORAGE_KEY_ABC_SNAKE_HIGH_SCORE)
@@ -105,14 +52,12 @@ export function useAbcSnakeSession(
 	const {bindRoundLifecycle, useResumableSnapshot} = useGameResume()
 	const {highScore, recordScore} = useHighScore(STORAGE_KEY_ABC_SNAKE_HIGH_SCORE)
 	const {
-		preloadAudioBuffer,
-		playAudioUrl,
-		playBufferedSound,
-		playRisingPop,
+		prepareAudioForLocale,
+		playChompedSymbol,
+		getSymbolSpokenDurationSeconds,
+		playTailDropPop,
 		playSynthesizedTone,
-		resolveAudioDurationSeconds,
-		unlockAudioEngine,
-	} = useSoundEffects()
+	} = useAbcSnakeAudio()
 
 	const {
 		snapshot: resumableSnapshot,
@@ -147,7 +92,6 @@ export function useAbcSnakeSession(
 	let nextBlockId = 1
 	let sequenceCompleteTimer = 0
 	let nudgeCooldownSeconds = 0
-	let lastTailDropVariant: 1 | 2 | 3 | null = null
 
 	bindRoundLifecycle<AbcSnakePhase, AbcSnakeResumeSnapshot>({
 		gameId: ABC_SNAKE_GAME_ID,
@@ -180,24 +124,6 @@ export function useAbcSnakeSession(
 		},
 	)
 
-	function preloadTailDropAudio(): void {
-		for(const audioUrl of TAIL_DROP_AUDIO_URLS) {
-			void preloadAudioBuffer(audioUrl, audioUrl)
-		}
-	}
-
-	function playTailDropAudio(): void {
-		const chosenVariant = pickNextTailDropVariant(lastTailDropVariant)
-		lastTailDropVariant = chosenVariant
-		const audioUrl = TAIL_DROP_AUDIO_URLS.at(chosenVariant - 1)
-		if(!audioUrl) {
-			return
-		}
-		if(!playBufferedSound(audioUrl)) {
-			void playAudioUrl(audioUrl)
-		}
-	}
-
 	function syncTargetBlocks(
 		spawnBehindSnake = false,
 		maxToSpawn = Number.POSITIVE_INFINITY,
@@ -212,7 +138,7 @@ export function useAbcSnakeSession(
 			nextBlockId,
 			spawnBehindSnake,
 			maxToSpawn,
-			onBlockSpawned: playTailDropAudio,
+			onBlockSpawned: playTailDropPop,
 		})
 	}
 
@@ -223,15 +149,6 @@ export function useAbcSnakeSession(
 		keyboardTurnDirection.value = 0
 		nudgeCooldownSeconds = 0
 		syncTargetBlocks(false)
-	}
-
-	function playChompedFeedback(symbol: string, comboIndex: number): void {
-		const spokenUrl = resolveSpokenSymbolAudioUrl(activeLocale.value, symbol)
-		if(spokenUrl) {
-			void playAudioUrl(spokenUrl, {exclusive: true})
-			return
-		}
-		playRisingPop(comboIndex)
 	}
 
 	const {startLoop, stopLoop} = useGameLoop({
@@ -280,12 +197,12 @@ export function useAbcSnakeSession(
 				mode: preferences.gameMode,
 				stageDimensions: stageDimensions.value,
 				deltaSeconds,
-				resolveMinimumDropSpacingSeconds: (symbol) => {
-					const spokenUrl = resolveSpokenSymbolAudioUrl(activeLocale.value, symbol)
-					return spokenUrl
-						? resolveAudioDurationSeconds(spokenUrl, DEFAULT_MINIMUM_DROP_SPACING_SECONDS)
-						: DEFAULT_MINIMUM_DROP_SPACING_SECONDS
-				},
+				resolveMinimumDropSpacingSeconds: (symbol) =>
+					getSymbolSpokenDurationSeconds(
+						activeLocale.value,
+						symbol,
+						DEFAULT_MINIMUM_DROP_SPACING_SECONDS,
+					),
 			})
 
 			if(interaction.didNudgeWrongBlock && nudgeCooldownSeconds === 0) {
@@ -302,7 +219,7 @@ export function useAbcSnakeSession(
 				score.value += 1
 				recordScore(score.value)
 				callbacks.onChompConfetti(chomped.x, chomped.y, CHOMP_CONFETTI_BURST_COUNT)
-				playChompedFeedback(chomped.symbol, score.value)
+				playChompedSymbol(activeLocale.value, chomped.symbol, score.value)
 
 				if(!isFreePlayMode.value) {
 					nextTargetIndex.value += 1
@@ -325,9 +242,7 @@ export function useAbcSnakeSession(
 	})
 
 	function startGame(): void {
-		void unlockAudioEngine().then(() => {
-			preloadTailDropAudio()
-		})
+		void prepareAudioForLocale(activeLocale.value)
 		discardSnapshot()
 		nextTargetIndex.value = 0
 		score.value = 0
@@ -343,9 +258,7 @@ export function useAbcSnakeSession(
 			startGame()
 			return
 		}
-		void unlockAudioEngine().then(() => {
-			preloadTailDropAudio()
-		})
+		void prepareAudioForLocale(activeLocale.value)
 		nextTargetIndex.value = snapshot.nextTargetIndex
 		score.value = snapshot.score
 		sequenceCompleteTimer = 0
@@ -359,7 +272,7 @@ export function useAbcSnakeSession(
 		phase.value = 'start'
 		pointerTarget.value = null
 		keyboardTurnDirection.value = 0
-		blocks.value = new Array()
+		blocks.value = new Array<TargetBlock>()
 	}
 
 	function steerTowardPoint(coordinates: PointCoordinates): void {

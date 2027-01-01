@@ -102,14 +102,22 @@ describe('useSoundEffects', () => {
 		vi.unstubAllGlobals()
 	})
 
-	it('resumes a suspended AudioContext when unlockAudioEngine is called', async() => {
-		const {useSoundEffects} = await import('./useSoundEffects')
+	it('resumes a suspended AudioContext and preloads global sound assets when unlockAudioEngine is called', async() => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn().mockResolvedValue({
+				arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)),
+			}),
+		)
+
+		const {useSoundEffects, GLOBAL_SOUND_EFFECTS} = await import('./useSoundEffects')
 		const {unlockAudioEngine} = useSoundEffects()
 
 		await unlockAudioEngine()
 
 		expect(mockAudioContext.resume).toHaveBeenCalledTimes(1)
 		expect(mockAudioContext.state).toBe('running')
+		expect(Object.keys(GLOBAL_SOUND_EFFECTS)).toEqual(Array.of('fart-1', 'fart-2', 'fart-3'))
 	})
 
 	it('does not create oscillators or play audio when muted', async() => {
@@ -118,10 +126,10 @@ describe('useSoundEffects', () => {
 		const session = useParentalSession()
 		session.settings.isMuted = true
 
-		const {playSynthesizedTone, playBufferedSound} = useSoundEffects()
+		const {playSynthesizedTone, playSound} = useSoundEffects()
 
 		playSynthesizedTone('chime')
-		playBufferedSound('pop-sound')
+		await expect(playSound('fart-1')).resolves.toBe(false)
 
 		expect(mockAudioContext.createOscillator).not.toHaveBeenCalled()
 		expect(mockAudioContext.createBufferSource).not.toHaveBeenCalled()
@@ -134,7 +142,6 @@ describe('useSoundEffects', () => {
 		playSynthesizedTone('pop')
 
 		expect(mockAudioContext.createOscillator).toHaveBeenCalledTimes(2)
-		// 1 shared standard bus GainNode + 2 note GainNodes
 		expect(mockAudioContext.createGain).toHaveBeenCalledTimes(3)
 	})
 
@@ -150,15 +157,14 @@ describe('useSoundEffects', () => {
 		)
 
 		const {useSoundEffects} = await import('./useSoundEffects')
-		const {preloadAudioBuffer, playBufferedSound} = useSoundEffects()
+		const {preloadSounds, playSound} = useSoundEffects()
 
-		await preloadAudioBuffer('bell-effect', './audio/bell.mp3')
-		playBufferedSound('bell-effect')
+		preloadSounds(Array.of('./audio/bell.mp3', './audio/missing.mp3'))
+		await expect(playSound('./audio/bell.mp3')).resolves.toBe(true)
+		await expect(playSound('./audio/missing.mp3')).resolves.toBe(false)
 
 		expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(1)
 		expect(mockAudioContext.createBufferSource).toHaveBeenCalledTimes(1)
-
-		await expect(preloadAudioBuffer('missing-effect', './audio/missing.mp3')).resolves.toBeUndefined()
 	})
 
 	it('decodes base64 data URLs directly without calling fetch (Android Brave compatibility)', async() => {
@@ -166,11 +172,11 @@ describe('useSoundEffects', () => {
 		vi.stubGlobal('fetch', fetchSpy)
 
 		const {useSoundEffects} = await import('./useSoundEffects')
-		const {preloadAudioBuffer, playBufferedSound} = useSoundEffects()
+		const {playSound} = useSoundEffects()
 
-		await preloadAudioBuffer('inline-fart', 'data:audio/mpeg;base64,SUQzAwAAAAAA')
+		await expect(playSound('data:audio/mpeg;base64,SUQzAwAAAAAA')).resolves.toBe(true)
 		expect(fetchSpy).not.toHaveBeenCalled()
-		expect(playBufferedSound('inline-fart')).toBe(true)
+		expect(mockAudioContext.createBufferSource).toHaveBeenCalledTimes(1)
 	})
 
 	it('ducks low-priority effects while high-priority speech plays simultaneously and queues consecutive speech', async() => {
@@ -182,33 +188,27 @@ describe('useSoundEffects', () => {
 		)
 
 		const {useSoundEffects} = await import('./useSoundEffects')
-		const {playAudioUrl, playRisingPop} = useSoundEffects()
+		const {playSound, playRisingPop} = useSoundEffects()
 
-		// Start first high-priority spoken letter
-		const firstStarted = await playAudioUrl('./audio/a.mp3', {exclusive: true})
+		const firstStarted = await playSound('./audio/a.mp3', {exclusive: true})
 		expect(firstStarted).toBe(true)
 		expect(createdBufferSources).toHaveLength(1)
 
-		// Standard bus GainNode is ducked to 0.22 while high-priority speech is active
 		const standardBus = createdGainNodes.at(0)!
 		expect(standardBus.gain.value).toBeCloseTo(0.22, 2)
 
-		// Low-priority sound effect plays simultaneously over the ducked bus instead of being dropped
 		playRisingPop(1)
 		expect(mockAudioContext.createOscillator).toHaveBeenCalledTimes(1)
 
-		// Second high-priority spoken letter waits until the first finishes
-		const secondPromise = playAudioUrl('./audio/b.mp3', {exclusive: true})
+		const secondPromise = playSound('./audio/b.mp3', {exclusive: true})
 		await Promise.resolve()
 		expect(createdBufferSources).toHaveLength(1)
 
-		// Complete first spoken letter -> drains queue and starts second letter while keeping bus ducked
 		createdBufferSources.at(0)?.onended?.()
 		expect(await secondPromise).toBe(true)
 		expect(createdBufferSources).toHaveLength(2)
 		expect(standardBus.gain.value).toBeCloseTo(0.22, 2)
 
-		// Complete second spoken letter -> restores standard bus volume back to 1.0
 		createdBufferSources.at(1)?.onended?.()
 		expect(standardBus.gain.value).toBe(1)
 	})

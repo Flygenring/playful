@@ -7,6 +7,7 @@ import LevelComplete from '@/component/overlay/LevelComplete.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
 import {useActivePointers} from '@/composable/input/useActivePointers'
 import {useStageBounds} from '@/composable/input/useStageBounds'
+import {useStageScale} from '@/composable/input/useStageScale'
 import {buildCssVariables} from '@/engine/styleVariables'
 import type {GameStageProps} from '@/type/game'
 import Balloon from './component/Balloon.vue'
@@ -37,18 +38,35 @@ const confettiCanvasReference = ref<InstanceType<typeof ConfettiCanvas> | null>(
 const activeDragPointers = useActivePointers(Array.of(isOptionsModalOpen))
 
 const {
-	dimensions: stageDimensions,
+	dimensions: rawStageDimensions,
 	syncStageBounds,
 	toLocalCoordinates,
 	toClientCoordinates,
 } = useStageBounds(stageReference)
+
+const {
+	scaleFactor,
+	scaledDimensions: stageDimensions,
+	toVirtualCoordinates,
+	toLocalStageCoordinates,
+} = useStageScale(rawStageDimensions)
+
+const playfieldScaleStyle = computed(() =>
+	scaleFactor.value === 1
+		? undefined
+		: {
+			width: `${stageDimensions.value.width}px`,
+			height: `${stageDimensions.value.height}px`,
+			transform: `scale(${scaleFactor.value})`,
+		},
+)
 
 const session = usePopItSession(stageDimensions, {
 	onPopConfetti(x, y, particleCount) {
 		if(!preferences.showConfetti) {
 			return
 		}
-		const clientCoordinates = toClientCoordinates({x, y})
+		const clientCoordinates = toClientCoordinates(toLocalStageCoordinates({x, y}))
 		confettiCanvasReference.value?.burstAt(clientCoordinates.x, clientCoordinates.y, particleCount)
 	},
 })
@@ -58,16 +76,16 @@ function popTargetAtPointer(event: PointerEvent): void {
 		return
 	}
 	activeDragPointers.track(event.pointerId)
-	const {x, y} = toLocalCoordinates(event)
-	session.popTargetAt(x, y)
+	const virtualPoint = toVirtualCoordinates(toLocalCoordinates(event))
+	session.popTargetAt(virtualPoint.x, virtualPoint.y)
 }
 
 function swipeTargetAtPointer(event: PointerEvent): void {
 	if(session.phase.value !== 'playing' || !activeDragPointers.has(event.pointerId)) {
 		return
 	}
-	const {x, y} = toLocalCoordinates(event)
-	session.popTargetAlongSwipe(x, y)
+	const virtualPoint = toVirtualCoordinates(toLocalCoordinates(event))
+	session.popTargetAlongSwipe(virtualPoint.x, virtualPoint.y)
 }
 
 function releaseDragPointer(event: PointerEvent): void {
@@ -161,7 +179,11 @@ function resumePopItGame(): void {
 			</GameStartScreen>
 
 			<!-- Active Floating Entities -->
-			<template v-else-if="session.phase.value === 'playing'">
+			<div
+				v-else-if="session.phase.value === 'playing'"
+				class="pop-it-playfield"
+				:style="playfieldScaleStyle"
+			>
 				<Bubble
 					v-for="bubble in session.bubbles.value"
 					:key="`bubble-${bubble.id}`"
@@ -173,7 +195,7 @@ function resumePopItGame(): void {
 					:key="`balloon-${balloon.id}`"
 					:balloon="balloon"
 				/>
-			</template>
+			</div>
 
 			<!-- Level Complete Celebration -->
 			<LevelComplete
@@ -196,6 +218,16 @@ function resumePopItGame(): void {
 	touch-action: none;
 }
 
+.pop-it-playfield {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	transform-origin: top left;
+	pointer-events: none;
+}
+
 .pop-it-pill {
 	border-color: var(--pop-it-border);
 	background: var(--pop-it-card-overlay);
@@ -203,4 +235,5 @@ function resumePopItGame(): void {
 
 .pop-it-prompt {
 	text-shadow: 0 2px 0 rgba(20, 83, 45, 0.28);
-}</style>
+}
+</style>

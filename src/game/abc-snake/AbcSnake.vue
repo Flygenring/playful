@@ -11,6 +11,7 @@ import {useKeyboardState} from '@/composable/input/useKeyboardState'
 import {useParentalSession} from '@/composable/session/useParentalSession'
 import {usePointerInput} from '@/composable/input/usePointerInput'
 import {useStageBounds} from '@/composable/input/useStageBounds'
+import {useStageScale} from '@/composable/input/useStageScale'
 import {buildCssVariables} from '@/engine/styleVariables'
 import type {GameStageProps} from '@/type/game'
 import LetterBlock from './component/LetterBlock.vue'
@@ -43,17 +44,23 @@ const leftTurnPointers = useActivePointers()
 const rightTurnPointers = useActivePointers()
 
 const {
-	dimensions: stageDimensions,
+	dimensions: rawStageDimensions,
 	syncStageBounds,
 	toClientCoordinates,
 } = useStageBounds(stageReference)
+
+const {
+	scaledDimensions: stageDimensions,
+	toVirtualCoordinates,
+	toLocalStageCoordinates,
+} = useStageScale(rawStageDimensions)
 
 const session = useAbcSnakeSession(stageDimensions, {
 	onChompConfetti(x, y, particleCount) {
 		if(!preferences.showConfetti) {
 			return
 		}
-		const clientPoint = toClientCoordinates({x, y})
+		const clientPoint = toClientCoordinates(toLocalStageCoordinates({x, y}))
 		confettiCanvasReference.value?.burstAt(clientPoint.x, clientPoint.y, particleCount)
 	},
 	onSequenceCompleteCelebration() {
@@ -84,10 +91,10 @@ usePointerInput(stageReference, {
 		return session.phase.value === 'playing'
 	},
 	onPointerStart(state) {
-		session.steerTowardPoint({x: state.x, y: state.y})
+		session.steerTowardPoint(toVirtualCoordinates({x: state.x, y: state.y}))
 	},
 	onPointerMove(state) {
-		session.steerTowardPoint({x: state.x, y: state.y})
+		session.steerTowardPoint(toVirtualCoordinates({x: state.x, y: state.y}))
 	},
 	onPointerEnd() {
 		session.releasePointerSteering()
@@ -236,6 +243,7 @@ function resumeAbcSnakeGame(): void {
 				<svg
 					class="snake-playfield-svg"
 					:viewBox="`0 0 ${stageDimensions.width} ${stageDimensions.height}`"
+					preserveAspectRatio="none"
 					aria-hidden="true"
 				>
 					<LetterBlock

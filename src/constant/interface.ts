@@ -19,6 +19,12 @@ export const SESSION_WARNING_THRESHOLD_SECONDS = 60
 export const GAME_RESUME_THRESHOLD_SECONDS = 30
 
 /**
+ * Responsive playfield scaling bounds for narrow viewports.
+ */
+export const STAGE_REFERENCE_SHORT_SIDE_PIXELS = 720
+export const STAGE_MINIMUM_SCALE_FACTOR = 0.58
+
+/**
  * Procedural SVG viewport and generation bounds.
  */
 export const BACKDROP_VIEWBOX_WIDTH = 1200

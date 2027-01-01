@@ -5,6 +5,7 @@ import {useParentalSession} from '@/composable/session/useParentalSession'
 import {createAppRouter} from '@/router'
 import {installAnimationFrameMock, type AnimationFrameController} from '@/test/animationFrameMock'
 import {useStarRacerSettings} from './composable/useStarRacerSettings'
+import {LEVEL_CELEBRATION_DURATION_SECONDS, TRACK_VIEWBOX_HEIGHT} from './constant/physics'
 import StarRacer from './StarRacer.vue'
 
 describe('StarRacer Mini-Game', () => {
@@ -131,5 +132,98 @@ describe('StarRacer Mini-Game', () => {
 
 		expect(wrapper.find('.track-canvas .racer-car').exists()).toBe(false)
 		expect(wrapper.find('.track-canvas .racer-tractor').exists()).toBe(true)
+	})
+
+	it('zooms out the TrackCanvas SVG viewBox vertically on portrait viewports', async() => {
+		const wrapper = mountStarRacer()
+		const stage = wrapper.get('.star-racer-stage')
+		vi.spyOn(stage.element, 'getBoundingClientRect').mockReturnValue({
+			left: 0,
+			top: 0,
+			width: 400,
+			height: 800,
+			right: 400,
+			bottom: 800,
+			x: 0,
+			y: 0,
+			toJSON: () => ({}),
+		})
+
+		window.dispatchEvent(new Event('resize'))
+		await wrapper.vm.$nextTick()
+
+		const viewBoxParts = (wrapper.get('svg.track-canvas').attributes('viewBox') ?? '')
+			.split(' ')
+			.map((value) => Number.parseFloat(value))
+		const viewBoxOriginY = viewBoxParts.at(1) ?? 0
+		const viewBoxHeight = viewBoxParts.at(3) ?? TRACK_VIEWBOX_HEIGHT
+
+		expect(viewBoxHeight).toBeGreaterThan(TRACK_VIEWBOX_HEIGHT)
+		expect(viewBoxOriginY).toBeLessThan(0)
+	})
+
+	it('completes Stage 1 once 12 stars are collected and advances to Stage 2 after celebration', async() => {
+		const {preferences} = useStarRacerSettings()
+		preferences.showObstacles = false
+
+		const wrapper = mountStarRacer()
+		await wrapper.get('button.start-action').trigger('click')
+
+		const forwardPedal = wrapper.get('button.arrow-pedal.direction-right')
+		await forwardPedal.trigger('pointerdown', {pointerId: 1})
+
+		animationFrames.advanceFrame(1000)
+		let reachedLevelComplete = false
+		for(let step = 1; step <= 160; step += 1) {
+			animationFrames.advanceFrame(1000 + step * 100)
+			await wrapper.vm.$nextTick()
+			if(wrapper.text().includes('Stage 1 Complete!')) {
+				reachedLevelComplete = true
+				break
+			}
+		}
+
+		expect(reachedLevelComplete).toBe(true)
+
+		const celebrationSteps = Math.ceil((LEVEL_CELEBRATION_DURATION_SECONDS + 0.3) / 0.1)
+		const baseTime = 20000
+		for(let step = 1; step <= celebrationSteps; step += 1) {
+			animationFrames.advanceFrame(baseTime + step * 100)
+		}
+		await wrapper.vm.$nextTick()
+
+		expect(wrapper.text()).toContain('Stage 2')
+		expect(wrapper.text()).toContain('0 / 24')
+	})
+
+	it('displays SpringFlipTrigger when the tractor tips upside down and flips upright on Spacebar', async() => {
+		const {preferences} = useStarRacerSettings()
+		preferences.vehicle = 'tractor'
+
+		const wrapper = mountStarRacer()
+		await wrapper.get('button.start-action').trigger('click')
+
+		// Drive forward uphill until the tractor tips upside down and reveals SpringFlipTrigger
+		const forwardPedal = wrapper.get('button.arrow-pedal.direction-right')
+		await forwardPedal.trigger('pointerdown', {pointerId: 1})
+
+		animationFrames.advanceFrame(1000)
+		let springVisible = false
+		for(let step = 1; step <= 80; step += 1) {
+			animationFrames.advanceFrame(1000 + step * 100)
+			await wrapper.vm.$nextTick()
+			if(wrapper.find('button.spring-flip-trigger').exists()) {
+				springVisible = true
+				break
+			}
+		}
+		await forwardPedal.trigger('pointerup', {pointerId: 1})
+
+		expect(springVisible).toBe(true)
+
+		// Pressing Space triggers the self-righting flip and hides the spring trigger
+		window.dispatchEvent(new KeyboardEvent('keydown', {code: 'Space', key: ' '}))
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('button.spring-flip-trigger').exists()).toBe(false)
 	})
 })

@@ -26,7 +26,7 @@ import type {AbcSnakeMode, AbcSnakePhase, SnakeState, TargetBlock} from '../type
 import {useAbcSnakeSettings} from './useAbcSnakeSettings'
 
 const SPOKEN_AUDIO_MODULES = import.meta.glob<string>(
-	'@/assets/game/abc-snake/audio/*/*.mp3',
+	'../../../assets/game/abc-snake/audio/*/*.mp3',
 	{eager: true, import: 'default'},
 )
 
@@ -49,11 +49,11 @@ export function resolveSpokenSymbolAudioUrl(
 }
 
 const TAIL_DROP_AUDIO_MODULES = import.meta.glob<string>(
-	'@/assets/audio/fart-*.mp3',
+	'../../../assets/audio/fart-*.mp3',
 	{eager: true, import: 'default'},
 )
 
-const TAIL_DROP_AUDIO_URLS: ReadonlyArray<string> = Array.of(1, 2, 3)
+export const TAIL_DROP_AUDIO_URLS: ReadonlyArray<string> = Array.of(1, 2, 3)
 	.map((number) => {
 		const match = Object.entries(TAIL_DROP_AUDIO_MODULES).find(([path]) =>
 			path.endsWith(`/fart-${number}.mp3`),
@@ -105,7 +105,9 @@ export function useAbcSnakeSession(
 	const {bindRoundLifecycle, useResumableSnapshot} = useGameResume()
 	const {highScore, recordScore} = useHighScore(STORAGE_KEY_ABC_SNAKE_HIGH_SCORE)
 	const {
+		preloadAudioBuffer,
 		playAudioUrl,
+		playBufferedSound,
 		playRisingPop,
 		playSynthesizedTone,
 		resolveAudioDurationSeconds,
@@ -178,11 +180,20 @@ export function useAbcSnakeSession(
 		},
 	)
 
+	function preloadTailDropAudio(): void {
+		for(const audioUrl of TAIL_DROP_AUDIO_URLS) {
+			void preloadAudioBuffer(audioUrl, audioUrl)
+		}
+	}
+
 	function playTailDropAudio(): void {
 		const chosenVariant = pickNextTailDropVariant(lastTailDropVariant)
 		lastTailDropVariant = chosenVariant
 		const audioUrl = TAIL_DROP_AUDIO_URLS.at(chosenVariant - 1)
-		if(audioUrl) {
+		if(!audioUrl) {
+			return
+		}
+		if(!playBufferedSound(audioUrl)) {
 			void playAudioUrl(audioUrl)
 		}
 	}
@@ -314,7 +325,9 @@ export function useAbcSnakeSession(
 	})
 
 	function startGame(): void {
-		void unlockAudioEngine()
+		void unlockAudioEngine().then(() => {
+			preloadTailDropAudio()
+		})
 		discardSnapshot()
 		nextTargetIndex.value = 0
 		score.value = 0
@@ -330,7 +343,9 @@ export function useAbcSnakeSession(
 			startGame()
 			return
 		}
-		void unlockAudioEngine()
+		void unlockAudioEngine().then(() => {
+			preloadTailDropAudio()
+		})
 		nextTargetIndex.value = snapshot.nextTargetIndex
 		score.value = snapshot.score
 		sequenceCompleteTimer = 0

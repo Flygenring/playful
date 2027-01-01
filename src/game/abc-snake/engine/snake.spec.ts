@@ -12,7 +12,7 @@ import {
 	TARGET_BLOCK_TOP_HUD_CLEARANCE_PIXELS,
 } from '../constant/snake'
 import type {TargetBlock} from '../types'
-import {pickNextTailDropVariant} from '../composable/useAbcSnakeSession'
+import {pickNextTailDropVariant, TAIL_DROP_AUDIO_URLS} from '../composable/useAbcSnakeSession'
 import {stepTargetBlocksAndCollisions} from './blocks'
 import {createInitialSnakeState, steerHeadingTowardAngle, stepSnakeMovement} from './snake'
 import {isPointInsideControlPedalZone, replenishTargetBlocks} from './spawner'
@@ -234,6 +234,7 @@ describe('ABC Snake engine', () => {
 	})
 
 	it('picks tail-drop audio variants with 60/30/10 weights and never repeats #2 or #3 consecutively', () => {
+		expect(TAIL_DROP_AUDIO_URLS).toHaveLength(3)
 		expect(pickNextTailDropVariant(null, 0.0)).toBe(1)
 		expect(pickNextTailDropVariant(null, 0.59)).toBe(1)
 		expect(pickNextTailDropVariant(null, 0.6)).toBe(2)

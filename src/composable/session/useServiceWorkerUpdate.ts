@@ -1,5 +1,14 @@
 import {computed, ref} from 'vue'
+import {
+	deleteOfflineCacheBucket,
+	deleteOfflineCacheEntry,
+	listOfflineCacheBuckets,
+	probeRemoteWorkerVersion,
+	type CacheBucketSummary,
+} from '@/engine/serviceWorkerCache'
 import {useParentalSettings} from './useParentalSettings'
+
+export type {CacheBucketSummary}
 
 export type ServiceWorkerUpdateStatus =
 	| 'unsupported'
@@ -10,11 +19,6 @@ export type ServiceWorkerUpdateStatus =
 	| 'ready'
 	| 'error'
 
-export interface CacheBucketSummary {
-	readonly cacheName: string
-	readonly urls: ReadonlyArray<string>
-}
-
 interface ServiceWorkerUpdateMessage {
 	readonly type?: string
 	readonly version?: string
@@ -23,7 +27,6 @@ interface ServiceWorkerUpdateMessage {
 	readonly total?: number
 }
 
-const OFFLINE_CACHE_PREFIX = 'playful-offline-'
 const currentVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0'
 const status = ref<ServiceWorkerUpdateStatus>('checking')
 const availableVersion = ref<string | null>(null)
@@ -39,33 +42,7 @@ let isInitialized = false
 let isReloadingForUpdate = false
 
 async function refreshCacheBuckets(): Promise<void> {
-	if(typeof window === 'undefined' || !('caches' in window)) {
-		cacheBuckets.value = new Array<CacheBucketSummary>()
-		return
-	}
-	try {
-		const keys = await window.caches.keys()
-		const relevantKeys = keys.filter((key) => key.startsWith(OFFLINE_CACHE_PREFIX)).sort()
-		const summaries = new Array<CacheBucketSummary>()
-		for(const cacheName of relevantKeys) {
-			const cache = await window.caches.open(cacheName)
-			const requests = await cache.keys()
-			const urls = requests
-				.map((request) => {
-					try {
-						const parsed = new URL(request.url)
-						return parsed.pathname
-					} catch {
-						return request.url
-					}
-				})
-				.sort()
-			summaries.push({cacheName, urls})
-		}
-		cacheBuckets.value = summaries
-	} catch {
-		cacheBuckets.value = new Array<CacheBucketSummary>()
-	}
+	cacheBuckets.value = await listOfflineCacheBuckets()
 }
 
 function attachInstallingWorker(worker: ServiceWorker | null): void {
@@ -133,12 +110,10 @@ function syncRegistrationState(registration: ServiceWorkerRegistration): void {
 		void refreshCacheBuckets()
 		return
 	}
-
 	if(registration.installing) {
 		attachInstallingWorker(registration.installing)
 		return
 	}
-
 	if(registration.active || navigator.serviceWorker.controller) {
 		if(status.value !== 'available') {
 			status.value = 'up-to-date'
@@ -146,23 +121,6 @@ function syncRegistrationState(registration: ServiceWorkerRegistration): void {
 		void refreshCacheBuckets()
 	} else {
 		status.value = 'unsupported'
-	}
-}
-
-async function probeRemoteWorkerVersion(scriptUrl: string): Promise<string | null> {
-	if(typeof fetch === 'undefined') {
-		return null
-	}
-	try {
-		const response = await fetch(scriptUrl, {cache: 'no-store'})
-		if(!response.ok) {
-			return null
-		}
-		const source = await response.text()
-		const match = /PLAYFUL_SW_VERSION:\s*([^\s*]+)/.exec(source)
-		return match?.[1] ?? null
-	} catch {
-		return null
 	}
 }
 
@@ -180,7 +138,6 @@ export async function initializeServiceWorkerTracking(scriptUrl = './worker.js')
 		status.value = 'unsupported'
 		return
 	}
-
 	if(!isInitialized) {
 		isInitialized = true
 		navigator.serviceWorker.addEventListener('message', processWorkerMessage)
@@ -190,7 +147,6 @@ export async function initializeServiceWorkerTracking(scriptUrl = './worker.js')
 			}
 		})
 	}
-
 	const {settings} = useParentalSettings()
 	if(!settings.autoUpdateEnabled) {
 		try {
@@ -211,7 +167,6 @@ export async function initializeServiceWorkerTracking(scriptUrl = './worker.js')
 		await refreshCacheBuckets()
 		return
 	}
-
 	try {
 		await registerAndDownloadWorker(scriptUrl)
 	} catch {
@@ -224,10 +179,9 @@ export function useServiceWorkerUpdate() {
 		if(status.value === 'ready') {
 			return 100
 		}
-		if(totalFiles.value <= 0) {
-			return 0
-		}
-		return Math.min(100, Math.round((downloadedFiles.value / totalFiles.value) * 100))
+		return totalFiles.value <= 0
+			? 0
+			: Math.min(100, Math.round((downloadedFiles.value / totalFiles.value) * 100))
 	})
 
 	const isUpdateAvailable = computed(
@@ -252,7 +206,6 @@ export function useServiceWorkerUpdate() {
 			await refreshCacheBuckets()
 			return
 		}
-
 		if(!activeRegistration) {
 			await initializeServiceWorkerTracking(activeScriptUrl)
 			await refreshCacheBuckets()
@@ -291,34 +244,13 @@ export function useServiceWorkerUpdate() {
 	}
 
 	async function removeCachedFile(cacheName: string, pathname: string): Promise<void> {
-		if(typeof window === 'undefined' || !('caches' in window)) {
-			return
-		}
-		try {
-			const cache = await window.caches.open(cacheName)
-			const requests = await cache.keys()
-			for(const request of requests) {
-				const requestPath = new URL(request.url).pathname
-				if(requestPath === pathname || request.url === pathname) {
-					await cache.delete(request)
-				}
-			}
-			await refreshCacheBuckets()
-		} catch {
-			// Ignore cache deletion failures
-		}
+		await deleteOfflineCacheEntry(cacheName, pathname)
+		await refreshCacheBuckets()
 	}
 
 	async function deleteCacheBucket(cacheName: string): Promise<void> {
-		if(typeof window === 'undefined' || !('caches' in window)) {
-			return
-		}
-		try {
-			await window.caches.delete(cacheName)
-			await refreshCacheBuckets()
-		} catch {
-			// Ignore cache deletion failures
-		}
+		await deleteOfflineCacheBucket(cacheName)
+		await refreshCacheBuckets()
 	}
 
 	function applyUpdateAndReload(): void {

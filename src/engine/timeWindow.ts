@@ -1,6 +1,27 @@
-import {MINUTES_PER_HOUR, SECONDS_PER_MINUTE} from '@/constant/time'
+import {
+	DAY_START_HOUR,
+	EVENING_START_HOUR,
+	MINUTES_PER_HOUR,
+	MORNING_START_HOUR,
+	NIGHT_START_HOUR,
+	SECONDS_PER_MINUTE,
+} from '@/constant/time'
+import type {TimeOfDay} from '@/type/graphics'
 
 const TIME_STRING_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/
+
+export function resolveTimeOfDayFromHour(hour: number): TimeOfDay {
+	if(hour >= MORNING_START_HOUR && hour < DAY_START_HOUR) {
+		return 'morning'
+	}
+	if(hour >= DAY_START_HOUR && hour < EVENING_START_HOUR) {
+		return 'day'
+	}
+	if(hour >= EVENING_START_HOUR && hour < NIGHT_START_HOUR) {
+		return 'evening'
+	}
+	return 'night'
+}
 
 export function isValidTimeString(timeValue: unknown): timeValue is string {
 	return typeof timeValue === 'string' && TIME_STRING_PATTERN.test(timeValue)

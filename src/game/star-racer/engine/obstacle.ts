@@ -10,13 +10,20 @@ import {
 	OBSTACLE_SMALL_PUSH_TRANSFER,
 	OBSTACLE_SMALL_VEHICLE_DAMPING,
 	OBSTACLE_VEHICLE_HALF_SPAN_PIXELS,
-	STAR_GROUND_CLEARANCE_PIXELS,
 	STAR_TRAIL_COUNT,
 	STAR_TRAIL_STEP_PIXELS,
 } from '../constant/physics'
 import {VEHICLE_OBSTACLE_THEMES} from '../constant/obstacles'
 import type {ObstacleSize, TrackObstacle, VehicleState, VehicleType} from '../types'
+import {
+	clampSmallObstacleAgainstBigMounds,
+	evaluateBigObstacleSlopeAngle,
+	evaluateBigObstacleSurfaceY,
+	resolveObstacleClearedStarY,
+} from './obstacleGeometry'
 import {evaluateTerrainHeight, evaluateTerrainSlopeAngle, type TrackHarmonic} from './track'
+
+export {evaluateBigObstacleSlopeAngle, evaluateBigObstacleSurfaceY, resolveObstacleClearedStarY}
 
 export interface ObstacleClusterSpawnResult {
 	readonly obstacle: TrackObstacle | null
@@ -38,39 +45,6 @@ const SMALL_HIT_DEBOUNCE_SECONDS = 0.24
 const SMALL_FADE_RATE_PER_SECOND = 2.6
 
 /**
- * Evaluates the bell-curve surface height of a big obstacle (`haystack` or `tyre-mound`)
- * at `worldX`, returning `null` outside its horizontal span.
- */
-export function evaluateBigObstacleSurfaceY(
-	obstacle: TrackObstacle,
-	worldX: number,
-): number | null {
-	const halfWidth = obstacle.widthPixels * 0.5
-	const normalizedOffset = (worldX - obstacle.worldX) / halfWidth
-	if(Math.abs(normalizedOffset) > 1) {
-		return null
-	}
-	const bellLift = obstacle.heightPixels * Math.cos(normalizedOffset * Math.PI * 0.5)
-	return obstacle.worldY - bellLift
-}
-
-/**
- * Evaluates the bell tangent slope angle in radians for a big obstacle at `worldX`.
- */
-export function evaluateBigObstacleSlopeAngle(
-	obstacle: TrackObstacle,
-	worldX: number,
-): number {
-	const halfWidth = obstacle.widthPixels * 0.5
-	const clampedOffset = Math.max(-1, Math.min(1, (worldX - obstacle.worldX) / halfWidth))
-	// Derivative of y(x) = baseY - H * cos((pi / 2) * (x - x0) / R)
-	const derivativeY =
-		((obstacle.heightPixels * Math.PI * 0.5) / halfWidth) *
-		Math.sin(clampedOffset * Math.PI * 0.5)
-	return obstacle.tiltRadians + Math.atan(derivativeY)
-}
-
-/**
  * Spawns either a small pushable obstacle or a big jumpable bell mound at `anchorWorldX`,
  * checking terrain slope so big mounds never spawn on overly steep hill crests.
  */
@@ -89,7 +63,6 @@ export function createClusterObstacle(
 
 	const obstacleWorldX = size === 'big' ? provisionalArcCenterX : anchorWorldX
 	const slopeAngle = evaluateTerrainSlopeAngle(harmonics, obstacleWorldX)
-
 	const definition = VEHICLE_OBSTACLE_THEMES[vehicleType][size]
 	const groundY = evaluateTerrainHeight(harmonics, obstacleWorldX)
 
@@ -114,25 +87,6 @@ export function createClusterObstacle(
 		},
 		nextId: nextObstacleId + 1,
 		shouldElevateStars: size === 'big',
-	}
-}
-
-function clampSmallObstacleAgainstBigMounds(
-	obstacle: TrackObstacle,
-	bigObstacles: ReadonlyArray<TrackObstacle>,
-): void {
-	const smallHalfWidth = obstacle.widthPixels * 0.5
-	for(const mound of bigObstacles) {
-		const combinedHalfWidth = mound.widthPixels * 0.5 + smallHalfWidth + 4
-		const deltaX = obstacle.worldX - mound.worldX
-		if(Math.abs(deltaX) < combinedHalfWidth) {
-			const side = deltaX <= 0 ? -1 : 1
-			obstacle.worldX = Math.max(0, mound.worldX + side * combinedHalfWidth)
-			if(Math.sign(obstacle.velocityX) === -side) {
-				obstacle.velocityX = side * Math.abs(obstacle.velocityX) * 0.35
-				obstacle.angularVelocity = -obstacle.angularVelocity * 0.5
-			}
-		}
 	}
 }
 
@@ -168,10 +122,7 @@ function stepSmallObstacleInteraction(
 
 		const impactSpeed = Math.max(Math.abs(vehicle.velocityX), 180)
 		const transferredVelocity = pushDirection * impactSpeed * OBSTACLE_SMALL_PUSH_TRANSFER
-		if(
-			obstacle.bumpAssistCooldown === 0 ||
-			Math.abs(transferredVelocity) > Math.abs(obstacle.velocityX)
-		) {
+		if(obstacle.bumpAssistCooldown === 0 || Math.abs(transferredVelocity) > Math.abs(obstacle.velocityX)) {
 			obstacle.velocityX = transferredVelocity
 			obstacle.velocityY = -Math.min(460, 265 + impactSpeed * 0.36)
 			obstacle.angularVelocity = pushDirection * Math.min(10.5, impactSpeed / 45)
@@ -200,17 +151,12 @@ function stepSmallObstacleInteraction(
 
 	clampSmallObstacleAgainstBigMounds(obstacle, bigObstacles)
 
-	// Keep rolling/tumbled obstacles riding on top of the ground without dipping beneath the surface
 	if(obstacle.offsetY < 0 || obstacle.velocityY !== 0) {
 		obstacle.velocityY += GRAVITY_PIXELS_PER_SECOND_SQ * deltaSeconds
 		obstacle.offsetY += obstacle.velocityY * deltaSeconds
 		if(obstacle.offsetY >= 0) {
 			obstacle.offsetY = 0
-			if(obstacle.velocityY > 140) {
-				obstacle.velocityY = -obstacle.velocityY * 0.32
-			} else {
-				obstacle.velocityY = 0
-			}
+			obstacle.velocityY = obstacle.velocityY > 140 ? -obstacle.velocityY * 0.32 : 0
 		}
 	}
 
@@ -244,7 +190,6 @@ function stepBigObstacleInteraction(
 		previousFrameY <= surfaceY + 12 &&
 		vehicle.worldY >= surfaceY
 
-	// Vehicle landed on or is riding down the bell curve: follow the dome slope smoothly
 	if(isLandingOrRidingOnTop) {
 		vehicle.worldY = surfaceY
 		vehicle.isGrounded = true
@@ -255,10 +200,8 @@ function stepBigObstacleInteraction(
 		return
 	}
 
-	// Vehicle is on the ground hitting the steep front/back wall: block direct climb and offer bump assist
 	const speedScale = gentleSpeed ? GENTLE_SPEED_SCALE : 1
-	const wallTopClearanceY = obstacle.worldY - obstacle.heightPixels * 0.78
-	if(vehicle.worldY > wallTopClearanceY) {
+	if(vehicle.worldY > obstacle.worldY - obstacle.heightPixels * 0.78) {
 		const approachSide = horizontalDelta <= 0 ? -1 : 1
 		vehicle.worldX = Math.max(0, obstacle.worldX + approachSide * (bumperContactHalfSpan + 2))
 		vehicle.velocityX = -approachSide * 85 * speedScale
@@ -273,8 +216,8 @@ function stepBigObstacleInteraction(
 }
 
 /**
-• Advances all active track obstacles, handling pushable cones/bales (with hit disintegration
-• and mound collision bounds) and traversable haystacks/tyre mounds.
+ * Advances all active track obstacles, handling pushable cones/bales (with hit disintegration
+ * and mound collision bounds) and traversable haystacks/tyre mounds.
  */
 export function stepTrackObstacles(parameters: ObstacleSimulationParameters): void {
 	const {
@@ -287,6 +230,7 @@ export function stepTrackObstacles(parameters: ObstacleSimulationParameters): vo
 		onMoundBumped,
 	} = parameters
 	const bigObstacles = obstacles.filter((item) => item.size === 'big')
+
 	for(const obstacle of obstacles) {
 		if(obstacle.size === 'small') {
 			stepSmallObstacleInteraction(
@@ -301,30 +245,11 @@ export function stepTrackObstacles(parameters: ObstacleSimulationParameters): vo
 			stepBigObstacleInteraction(obstacle, vehicle, gentleSpeed, deltaSeconds, onMoundBumped)
 		}
 	}
+
 	for(let index = obstacles.length - 1; index >= 0; index -= 1) {
 		const obstacle = obstacles.at(index)
 		if(obstacle && obstacle.opacity <= 0) {
 			obstacles.splice(index, 1)
 		}
 	}
-}
-/**
-• Computes the minimum safe Y coordinate for a star above any overlapping big obstacle.
- */
-export function resolveObstacleClearedStarY(
-	obstacles: ReadonlyArray<TrackObstacle>,
-	worldX: number,
-	defaultStarY: number,
-): number {
-	let adjustedY = defaultStarY
-	for(const obstacle of obstacles) {
-		if(obstacle.size !== 'big') {
-			continue
-		}
-		const surfaceY = evaluateBigObstacleSurfaceY(obstacle, worldX)
-		if(surfaceY !== null) {
-			adjustedY = Math.min(adjustedY, surfaceY - STAR_GROUND_CLEARANCE_PIXELS)
-		}
-	}
-	return adjustedY
 }

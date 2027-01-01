@@ -1,33 +1,26 @@
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
+import {computed, ref, watch} from 'vue'
+import ArrowPedal from '@/component/control/ArrowPedal.vue'
 import GameHud from '@/component/GameHud.vue'
 import GameStartScreen from '@/component/GameStartScreen.vue'
 import LevelComplete from '@/component/overlay/LevelComplete.vue'
 import ProceduralBackdrop from '@/component/ProceduralBackdrop.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
 import {useActivePointers} from '@/composable/input/useActivePointers'
+import {useKeyboardState} from '@/composable/input/useKeyboardState'
 import {useParentalSession} from '@/composable/session/useParentalSession'
-import {useStageBounds} from '@/composable/input/useStageBounds'
 import {buildCssVariables} from '@/engine/styleVariables'
 import type {GameStageProps} from '@/type/game'
 import Options from './component/Options.vue'
-import VehiclePicker from './component/VehiclePicker.vue'
-import ArrowPedal from '../../component/control/ArrowPedal.vue'
 import SpringFlipTrigger from './component/SpringFlipTrigger.vue'
-import Star from './component/Star.vue'
+import TrackCanvas from './component/TrackCanvas.vue'
+import VehiclePicker from './component/VehiclePicker.vue'
 import {useStarRacerSession} from './composable/useStarRacerSession'
 import {useStarRacerSettings} from './composable/useStarRacerSettings'
+import {useTrackViewport} from './composable/useTrackViewport'
 import {resolveVehicleWorldTheme} from './constant/environments'
-import {resolveObstacleComponent} from './constant/obstacles'
 import {STAR_RACER_PALETTE} from './constant/palette'
-import {
-	BACKDROP_ELEVATION_RATIO,
-	CAR_PORTRAIT_SCREEN_ANCHOR_RATIO,
-	CAR_SCREEN_ANCHOR_RATIO,
-	TRACK_MAXIMUM_ASPECT_RATIO,
-	TRACK_MINIMUM_ASPECT_RATIO,
-	TRACK_VIEWBOX_HEIGHT,
-} from './constant/physics'
+import {BACKDROP_ELEVATION_RATIO} from './constant/physics'
 import {createVehiclePreviewState, resolveVehicleDefinition} from './constant/vehicles'
 import {useStarRacerLocale} from './locale'
 
@@ -52,99 +45,91 @@ const reversePointers = useActivePointers()
 const forwardPointers = useActivePointers()
 const hopPointers = useActivePointers()
 const isSpringPressed = ref(false)
-const pressedArrowKeys = ref<Set<string>>(new Set())
 const stageReference = ref<HTMLElement | null>(null)
-const {aspectRatio: rawViewportAspectRatio} = useStageBounds(stageReference)
-const viewportAspectRatio = computed(() =>
-	Math.min(
-		TRACK_MAXIMUM_ASPECT_RATIO,
-		Math.max(TRACK_MINIMUM_ASPECT_RATIO, rawViewportAspectRatio.value),
-	),
-)
-const isPortraitViewport = computed(() => viewportAspectRatio.value < 1)
-const screenAnchorRatio = computed(() =>
-	isPortraitViewport.value ? CAR_PORTRAIT_SCREEN_ANCHOR_RATIO : CAR_SCREEN_ANCHOR_RATIO,
-)
-const trackViewBoxHeight = computed(() => {
-	if(viewportAspectRatio.value >= 1) {
-		return TRACK_VIEWBOX_HEIGHT
-	}
-	// Zoom out smoothly on portrait screens so the vehicle, hills, and obstacles feel smaller
-	const portraitZoomOutFactor = Math.min(1.42, 1 / Math.max(0.62, viewportAspectRatio.value))
-	return Math.round(TRACK_VIEWBOX_HEIGHT * portraitZoomOutFactor)
-})
-const trackViewBoxWidth = computed(() =>
-	Math.round(trackViewBoxHeight.value * viewportAspectRatio.value),
-)
-const trackViewBoxOriginY = computed(() => -(trackViewBoxHeight.value - TRACK_VIEWBOX_HEIGHT))
+
+const {
+	screenAnchorRatio,
+	trackViewBoxWidth,
+	trackViewBoxHeight,
+	trackViewBoxOriginY,
+	vehicleScreenX,
+} = useTrackViewport(stageReference)
 
 const activeVehicle = computed(() => resolveVehicleDefinition(preferences.vehicle))
 const activeWorldTheme = computed(() => resolveVehicleWorldTheme(preferences.vehicle))
 const vehiclePreviewState = createVehiclePreviewState()
-
-const isReversePressed = computed(
-	() => reversePointers.isActive.value || pressedArrowKeys.value.has('ArrowLeft'),
-)
-const isForwardPressed = computed(
-	() => forwardPointers.isActive.value || pressedArrowKeys.value.has('ArrowRight'),
-)
-const isHopPressed = computed(
-	() => hopPointers.isActive.value || pressedArrowKeys.value.has('ArrowUp'),
-)
 
 const session = useStarRacerSession(
 	screenAnchorRatio,
 	trackViewBoxWidth,
 	trackViewBoxHeight,
 )
-const carScreenX = computed(() => trackViewBoxWidth.value * screenAnchorRatio.value)
 
-function syncPedalActiveStates(): void {
-	session.setReverseActive(isReversePressed.value)
-	session.setForwardActive(isForwardPressed.value)
-}
+const isInputEnabled = computed(
+	() =>
+		session.phase.value === 'playing' &&
+		!isOptionsModalOpen.value &&
+		!isVehiclePickerOpen.value &&
+		!isGamePaused.value,
+)
+
+const {isKeyPressed, clearPressedKeys} = useKeyboardState({
+	keys: Array.of('ArrowLeft', 'ArrowRight', 'ArrowUp', 'Space', ' '),
+	isEnabled: isInputEnabled,
+	onKeyDown(event) {
+		if(event.code === 'Space' || event.key === ' ') {
+			if(session.isUpsideDown.value) {
+				activateSpringFlip()
+			}
+			return true
+		}
+		if(event.key === 'ArrowUp') {
+			if(preferences.showHopControl) {
+				session.triggerHop()
+			} else {
+				return true
+			}
+		}
+	},
+})
+
+const isReversePressed = computed(() => reversePointers.isActive.value || isKeyPressed('ArrowLeft'))
+const isForwardPressed = computed(() => forwardPointers.isActive.value || isKeyPressed('ArrowRight'))
+const isHopPressed = computed(() => hopPointers.isActive.value || isKeyPressed('ArrowUp'))
+
+watch([isReversePressed, isForwardPressed], ([reverse, forward]) => {
+	session.setReverseActive(reverse)
+	session.setForwardActive(forward)
+})
 
 function clearAllPedalInputs(): void {
 	reversePointers.clear()
 	forwardPointers.clear()
 	hopPointers.clear()
-	pressedArrowKeys.value.clear()
+	clearPressedKeys()
 	session.clearPedalInputs()
 }
 
-watch([isOptionsModalOpen, isVehiclePickerOpen, isGamePaused], ([optionsOpen, pickerOpen, isPaused]) => {
-	if(optionsOpen || pickerOpen || isPaused) {
+watch(isInputEnabled, (enabled) => {
+	if(!enabled) {
 		clearAllPedalInputs()
 	}
 })
 
-watch(
-	() => session.phase.value,
-	(currentPhase) => {
-		if(currentPhase !== 'playing') {
-			clearAllPedalInputs()
-		}
-	},
-)
-
 function beginReversePress(event: PointerEvent): void {
 	reversePointers.track(event.pointerId)
-	syncPedalActiveStates()
 }
 
 function endReversePress(event: PointerEvent): void {
 	reversePointers.release(event.pointerId)
-	syncPedalActiveStates()
 }
 
 function beginForwardPress(event: PointerEvent): void {
 	forwardPointers.track(event.pointerId)
-	syncPedalActiveStates()
 }
 
 function endForwardPress(event: PointerEvent): void {
 	forwardPointers.release(event.pointerId)
-	syncPedalActiveStates()
 }
 
 function beginHopPress(event: PointerEvent): void {
@@ -164,50 +149,6 @@ function activateSpringFlip(): void {
 	}, 140)
 }
 
-function beginArrowKeyPress(event: KeyboardEvent): void {
-	if(
-		session.phase.value !== 'playing' ||
-		isOptionsModalOpen.value ||
-		isVehiclePickerOpen.value ||
-		isGamePaused.value
-	) {
-		return
-	}
-	if((event.code === 'Space' || event.key === ' ') && session.isUpsideDown.value) {
-		event.preventDefault()
-		if(!event.repeat) {
-			activateSpringFlip()
-		}
-		return
-	}
-	if(event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'ArrowUp') {
-		return
-	}
-	if(event.key === 'ArrowUp' && !preferences.showHopControl) {
-		return
-	}
-
-	event.preventDefault()
-	if(event.repeat || pressedArrowKeys.value.has(event.key)) {
-		return
-	}
-
-	pressedArrowKeys.value.add(event.key)
-	if(event.key === 'ArrowUp') {
-		session.triggerHop()
-		return
-	}
-	syncPedalActiveStates()
-}
-
-function endArrowKeyPress(event: KeyboardEvent): void {
-	if(!pressedArrowKeys.value.has(event.key)) {
-		return
-	}
-	pressedArrowKeys.value.delete(event.key)
-	syncPedalActiveStates()
-}
-
 function beginStarRacer(): void {
 	clearAllPedalInputs()
 	session.startGame()
@@ -217,18 +158,6 @@ function resumeStarRacer(): void {
 	clearAllPedalInputs()
 	session.resumeGame()
 }
-
-onMounted(() => {
-	window.addEventListener('keydown', beginArrowKeyPress)
-	window.addEventListener('keyup', endArrowKeyPress)
-	window.addEventListener('blur', clearAllPedalInputs)
-})
-
-onUnmounted(() => {
-	window.removeEventListener('keydown', beginArrowKeyPress)
-	window.removeEventListener('keyup', endArrowKeyPress)
-	window.removeEventListener('blur', clearAllPedalInputs)
-})
 </script>
 
 <template>
@@ -285,91 +214,24 @@ onUnmounted(() => {
 				time-of-day="day"
 			/>
 
-			<svg
-				class="track-canvas"
-				:viewBox="`0 ${trackViewBoxOriginY} ${trackViewBoxWidth} ${trackViewBoxHeight}`"
-				preserveAspectRatio="xMidYMid slice"
-				aria-hidden="true"
-			>
-				<!-- Foreground Rolling Track Surface -->
-				<path
-					:d="session.terrainPath.value"
-					:fill="activeWorldTheme.trackFill"
-					:stroke="activeWorldTheme.trackBorder"
-					stroke-width="11"
-					stroke-linejoin="round"
-				/>
-
-				<!-- Optional Alternating Racing Kerb Rim Along Top Edge -->
-				<path
-					v-if="activeWorldTheme.trackKerbBase"
-					:d="session.terrainPath.value"
-					fill="none"
-					:stroke="activeWorldTheme.trackKerbBase"
-					stroke-width="6.5"
-					stroke-linejoin="round"
-				/>
-				<path
-					v-if="activeWorldTheme.trackKerbStripe"
-					:d="session.terrainPath.value"
-					fill="none"
-					:stroke="activeWorldTheme.trackKerbStripe"
-					stroke-width="6.5"
-					stroke-dasharray="38 38"
-					:stroke-dashoffset="(session.cameraWorldX.value % 76).toFixed(1)"
-					stroke-linejoin="round"
-				/>
-
-				<!-- Vehicle-Themed Track Obstacles -->
-				<component
-					:is="resolveObstacleComponent(obstacle.kind)"
-					v-for="obstacle in session.obstacles.value"
-					:key="`obstacle-${obstacle.id}`"
-					:obstacle="obstacle"
-					:camera-world-x="session.cameraWorldX.value"
-					:opacity="obstacle.opacity.toFixed(2)"
-				/>
-
-				<!-- Floating Collectible Stars -->
-				<Star
-					v-for="star in session.stars.value"
-					:key="star.id"
-					:star="star"
-					:camera-world-x="session.cameraWorldX.value"
-				/>
-
-				<!-- Rising & Fading World-Space Exhaust Smoke Puffs -->
-				<g
-					v-for="puff in session.smokePuffs.value"
-					:key="`smoke-${puff.id}`"
-					:transform="`translate(${(puff.worldX - session.cameraWorldX.value).toFixed(1)}, ${puff.worldY.toFixed(1)})`"
-					:opacity="Math.max(0, puff.opacity).toFixed(2)"
-					class="exhaust-smoke-puff"
-				>
-					<circle
-						cx="0"
-						cy="0"
-						:r="puff.radius.toFixed(1)"
-						:fill="STAR_RACER_PALETTE.tractorSmoke"
-						:stroke="STAR_RACER_PALETTE.carBorder"
-						stroke-width="4"
-					/>
-				</g>
-
-				<!-- Selected Cartoon Vehicle -->
-				<component :is="activeVehicle.component" :vehicle="session.vehicle" :screen-x="carScreenX"/>
-			</svg>
+			<TrackCanvas
+				:view-box-origin-y="trackViewBoxOriginY"
+				:view-box-width="trackViewBoxWidth"
+				:view-box-height="trackViewBoxHeight"
+				:terrain-path="session.terrainPath.value"
+				:world-theme="activeWorldTheme"
+				:obstacles="session.obstacles.value"
+				:stars="session.stars.value"
+				:smoke-puffs="session.smokePuffs.value"
+				:camera-world-x="session.cameraWorldX.value"
+				:active-vehicle="activeVehicle"
+				:vehicle="session.vehicle"
+				:vehicle-screen-x="vehicleScreenX"
+			/>
 
 			<Teleport to="body">
-				<VehiclePicker
-					v-if="isVehiclePickerOpen"
-					@closed="isVehiclePickerOpen = false"
-				/>
-
-				<Options
-					v-if="isOptionsModalOpen"
-					@closed="isOptionsModalOpen = false"
-				/>
+				<VehiclePicker v-if="isVehiclePickerOpen" @closed="isVehiclePickerOpen = false"/>
+				<Options v-if="isOptionsModalOpen" @closed="isOptionsModalOpen = false"/>
 			</Teleport>
 
 			<!-- Start / Resume Screen -->
@@ -447,15 +309,6 @@ onUnmounted(() => {
 	justify-content: center;
 	background: linear-gradient(180deg, var(--star-racer-sky-top) 0%, var(--star-racer-sky-bottom) 100%);
 	touch-action: none;
-}
-
-.track-canvas {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	display: block;
-	pointer-events: none;
 }
 
 .star-racer-pill {

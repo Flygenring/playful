@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
+import {computed, ref, watch} from 'vue'
 import ArrowPedal from '@/component/control/ArrowPedal.vue'
 import ConfettiCanvas from '@/component/ConfettiCanvas.vue'
 import GameHud from '@/component/GameHud.vue'
@@ -7,6 +7,7 @@ import GameStartScreen from '@/component/GameStartScreen.vue'
 import LevelComplete from '@/component/overlay/LevelComplete.vue'
 import TriggerGameOptions from '@/component/TriggerGameOptions.vue'
 import {useActivePointers} from '@/composable/input/useActivePointers'
+import {useKeyboardState} from '@/composable/input/useKeyboardState'
 import {useParentalSession} from '@/composable/session/useParentalSession'
 import {usePointerInput} from '@/composable/input/usePointerInput'
 import {useStageBounds} from '@/composable/input/useStageBounds'
@@ -38,7 +39,6 @@ const {preferences} = useAbcSnakeSettings()
 const isOptionsModalOpen = ref(false)
 const stageReference = ref<HTMLElement | null>(null)
 const confettiCanvasReference = ref<InstanceType<typeof ConfettiCanvas> | null>(null)
-const pressedTurnKeys = ref<Set<string>>(new Set())
 const leftTurnPointers = useActivePointers()
 const rightTurnPointers = useActivePointers()
 
@@ -63,17 +63,20 @@ const session = useAbcSnakeSession(stageDimensions, {
 	},
 })
 
+const isSteeringEnabled = computed(
+	() => session.phase.value === 'playing' && !isOptionsModalOpen.value && !isGamePaused.value,
+)
+
+const {isKeyPressed, clearPressedKeys} = useKeyboardState({
+	keys: Array.of('ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'),
+	isEnabled: isSteeringEnabled,
+})
+
 const isTurnLeftPressed = computed(
-	() =>
-		leftTurnPointers.isActive.value ||
-		pressedTurnKeys.value.has('ArrowLeft') ||
-		pressedTurnKeys.value.has('KeyA'),
+	() => leftTurnPointers.isActive.value || isKeyPressed('ArrowLeft') || isKeyPressed('KeyA'),
 )
 const isTurnRightPressed = computed(
-	() =>
-		rightTurnPointers.isActive.value ||
-		pressedTurnKeys.value.has('ArrowRight') ||
-		pressedTurnKeys.value.has('KeyD'),
+	() => rightTurnPointers.isActive.value || isKeyPressed('ArrowRight') || isKeyPressed('KeyD'),
 )
 
 usePointerInput(stageReference, {
@@ -111,81 +114,46 @@ const startSecondaryTagline = computed(() => {
 	return copy.value.play.lettersTaglineSecondary
 })
 
-function syncSteeringDirection(): void {
-	if(isTurnLeftPressed.value && !isTurnRightPressed.value) {
-		session.setKeyboardTurnDirection(-1)
-	} else if(isTurnRightPressed.value && !isTurnLeftPressed.value) {
-		session.setKeyboardTurnDirection(1)
-	} else {
-		session.setKeyboardTurnDirection(0)
-	}
-}
-
-function clearAllTurnInputs(): void {
-	leftTurnPointers.clear()
-	rightTurnPointers.clear()
-	pressedTurnKeys.value.clear()
-	session.setKeyboardTurnDirection(0)
-}
-
-watch([isOptionsModalOpen, isGamePaused], ([optionsOpen, paused]) => {
-	if(optionsOpen || paused) {
-		clearAllTurnInputs()
-	}
-})
-
 watch(
-	() => session.phase.value,
-	(currentPhase) => {
-		if(currentPhase !== 'playing') {
-			clearAllTurnInputs()
+	[isTurnLeftPressed, isTurnRightPressed],
+	([left, right]) => {
+		if(left && !right) {
+			session.setKeyboardTurnDirection(-1)
+		} else if(right && !left) {
+			session.setKeyboardTurnDirection(1)
+		} else {
+			session.setKeyboardTurnDirection(0)
 		}
 	},
 )
 
+function clearAllTurnInputs(): void {
+	leftTurnPointers.clear()
+	rightTurnPointers.clear()
+	clearPressedKeys()
+	session.setKeyboardTurnDirection(0)
+}
+
+watch(isSteeringEnabled, (enabled) => {
+	if(!enabled) {
+		clearAllTurnInputs()
+	}
+})
+
 function beginLeftTurnPress(event: PointerEvent): void {
 	leftTurnPointers.track(event.pointerId)
-	syncSteeringDirection()
 }
 
 function endLeftTurnPress(event: PointerEvent): void {
 	leftTurnPointers.release(event.pointerId)
-	syncSteeringDirection()
 }
 
 function beginRightTurnPress(event: PointerEvent): void {
 	rightTurnPointers.track(event.pointerId)
-	syncSteeringDirection()
 }
 
 function endRightTurnPress(event: PointerEvent): void {
 	rightTurnPointers.release(event.pointerId)
-	syncSteeringDirection()
-}
-
-function beginTurnKeyPress(event: KeyboardEvent): void {
-	if(session.phase.value !== 'playing' || isOptionsModalOpen.value || isGamePaused.value) {
-		return
-	}
-	if(
-		event.code !== 'ArrowLeft' &&
-		event.code !== 'ArrowRight' &&
-		event.code !== 'KeyA' &&
-		event.code !== 'KeyD'
-	) {
-		return
-	}
-	event.preventDefault()
-	pressedTurnKeys.value.add(event.code)
-	syncSteeringDirection()
-}
-
-function endTurnKeyPress(event: KeyboardEvent): void {
-	if(!pressedTurnKeys.value.has(event.code)) {
-		return
-	}
-	pressedTurnKeys.value.delete(event.code)
-	syncSteeringDirection()
 }
 
 function beginAbcSnakeGame(): void {
@@ -199,18 +167,6 @@ function resumeAbcSnakeGame(): void {
 	clearAllTurnInputs()
 	session.resumeGame()
 }
-
-onMounted(() => {
-	window.addEventListener('keydown', beginTurnKeyPress)
-	window.addEventListener('keyup', endTurnKeyPress)
-	window.addEventListener('blur', clearAllTurnInputs)
-})
-
-onUnmounted(() => {
-	window.removeEventListener('keydown', beginTurnKeyPress)
-	window.removeEventListener('keyup', endTurnKeyPress)
-	window.removeEventListener('blur', clearAllTurnInputs)
-})
 </script>
 
 <template>

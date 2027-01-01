@@ -17,6 +17,8 @@ import {
 } from '@/engine/storage'
 import {resetAllGameScores} from '@/game/registry'
 import type {LocaleDictionary} from '@/type/locale'
+import CacheInspector from './CacheInspector.vue'
+import StorageInspector from './StorageInspector.vue'
 
 type ResetActionKey = 'scores' | 'settings' | 'all'
 
@@ -51,7 +53,6 @@ const {
 } = useServiceWorkerUpdate()
 
 const isCacheDetailsOpen = ref(false)
-const isStorageViewerOpen = ref(false)
 const storedEntries = ref<Array<StoredDataEntry>>(new Array<StoredDataEntry>())
 const completedResets = ref<Set<ResetActionKey>>(new Set())
 
@@ -93,11 +94,6 @@ function wipeAllLocalData(): void {
 	refreshStoredEntries()
 }
 
-function toggleStorageViewer(): void {
-	refreshStoredEntries()
-	isStorageViewerOpen.value = !isStorageViewerOpen.value
-}
-
 function toggleCacheDetails(): void {
 	void refreshCacheBuckets()
 	isCacheDetailsOpen.value = !isCacheDetailsOpen.value
@@ -114,14 +110,14 @@ onMounted(() => {
 		<h3 class="section-heading">{{ copy.technical.versionHeading }}</h3>
 		<div class="tech-status-grid">
 			<span class="tech-badge is-version">
-						{{ formatText(copy.technical.currentVersionLabel, {version: currentVersion}) }}
+				{{ formatText(copy.technical.currentVersionLabel, {version: currentVersion}) }}
 			</span>
 			<span
 				v-if="availableVersion && (updateStatus === 'available' || updateStatus === 'downloading' || updateStatus === 'ready')"
 				class="tech-badge is-update-available"
 			>
 				{{ formatText(copy.technical.availableVersionLabel, {version: availableVersion}) }}
- 			</span>
+			</span>
 			<span
 				class="tech-badge"
 				:class="updateStatus === 'unsupported' ? 'is-offline-muted' : 'is-ready'"
@@ -196,66 +192,16 @@ onMounted(() => {
 		</div>
 
 		<!-- Expandable Cache & Incoming Download Inspector -->
-		<div v-if="isCacheDetailsOpen" class="cache-details-panel">
-			<div
-				v-if="updateStatus === 'downloading' || downloadedFileUrls.length > 0"
-				class="cache-bucket-card"
-			>
-				<strong class="cache-bucket-title">{{ copy.technical.downloadingFilesHeading }}</strong>
-				<p v-if="currentDownloadFile" class="current-download-line">
-					{{ formatText(copy.technical.currentFileLabel, {file: currentDownloadFile}) }}
-				</p>
-				<ul class="cache-file-list">
-					<li
-						v-for="fileUrl in downloadedFileUrls"
-						:key="`dl-${fileUrl}`"
-						class="cache-file-row"
-					>
-						<code class="cache-file-path">{{ fileUrl }}</code>
-					</li>
-				</ul>
-			</div>
-
-			<strong class="cache-bucket-title">{{ copy.technical.cachedBucketsHeading }}</strong>
-			<p v-if="cacheBuckets.length === 0" class="section-summary">
-				{{ copy.technical.cacheEmptyLabel }}
-			</p>
-			<div
-				v-for="bucket in cacheBuckets"
-				:key="bucket.cacheName"
-				class="cache-bucket-card"
-			>
-				<div class="cache-bucket-header">
-					<strong class="cache-bucket-name">
-						{{ bucket.cacheName }} ({{ bucket.urls.length }})
-					</strong>
-					<button
-						type="button"
-						class="cache-delete-bucket-action"
-						@click="deleteCacheBucket(bucket.cacheName)"
-					>
-						{{ copy.technical.deleteBucketAction }}
-					</button>
-				</div>
-				<ul class="cache-file-list">
-					<li
-						v-for="fileUrl in bucket.urls"
-						:key="`${bucket.cacheName}-${fileUrl}`"
-						class="cache-file-row"
-					>
-						<code class="cache-file-path">{{ fileUrl }}</code>
-						<button
-							type="button"
-							class="cache-remove-file-action"
-							:aria-label="formatText(copy.technical.removeCachedFileAria, {file: fileUrl})"
-							@click="removeCachedFile(bucket.cacheName, fileUrl)"
-						>
-							✕
-						</button>
-					</li>
-				</ul>
-			</div>
-		</div>
+		<CacheInspector
+			v-if="isCacheDetailsOpen"
+			:copy="copy"
+			:update-status="updateStatus"
+			:current-download-file="currentDownloadFile"
+			:downloaded-file-urls="downloadedFileUrls"
+			:cache-buckets="cacheBuckets"
+			@delete-bucket="deleteCacheBucket"
+			@remove-file="removeCachedFile"
+		/>
 	</section>
 
 	<section class="help-section">
@@ -327,32 +273,11 @@ onMounted(() => {
 		</div>
 	</section>
 
-	<section class="help-section">
-		<div class="storage-header-row">
-			<h3 class="section-heading">{{ copy.technical.storageHeading }}</h3>
-			<ActionTrigger variant="secondary" @activate="toggleStorageViewer">
-				{{
-					isStorageViewerOpen
-						? copy.technical.hideStorageAction
-						: formatText(copy.technical.viewStorageAction, {count: storedEntries.length})
-				}}
-			</ActionTrigger>
-		</div>
-
-		<div v-if="isStorageViewerOpen" class="storage-viewer">
-			<p v-if="storedEntries.length === 0" class="section-summary">
-				{{ copy.technical.storageEmpty }}
-			</p>
-			<div
-				v-for="entry in storedEntries"
-				:key="entry.key"
-				class="storage-entry-card"
-			>
-				<strong class="storage-entry-key">{{ entry.key }}</strong>
-				<pre class="storage-entry-json">{{ JSON.stringify(entry.value, null, 2) }}</pre>
-			</div>
-		</div>
-	</section>
+	<StorageInspector
+		:copy="copy"
+		:stored-entries="storedEntries"
+		@refresh="refreshStoredEntries"
+	/>
 </template>
 
 <style scoped>
@@ -449,100 +374,7 @@ onMounted(() => {
 	margin-top: 0.25rem;
 }
 
-.cache-details-panel {
-	display: flex;
-	flex-direction: column;
-	gap: 0.55rem;
-	margin-top: 0.35rem;
-}
-
-.cache-bucket-card {
-	display: flex;
-	flex-direction: column;
-	gap: 0.4rem;
-	padding: 0.6rem 0.75rem;
-	border-radius: 0.65rem;
-	background: var(--color-surface-primary);
-	border: 1px solid var(--color-border-control);
-}
-
-.cache-bucket-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.5rem;
-}
-
-.cache-bucket-title,
-.cache-bucket-name {
-	font-size: 0.82rem;
-	font-weight: 700;
-	color: var(--color-accent-primary-dark);
-	word-break: break-all;
-}
-
-.current-download-line {
-	margin: 0;
-	font-size: 0.78rem;
-	font-weight: 600;
-	color: #b45309;
-	word-break: break-all;
-}
-
-.cache-file-list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	max-height: 11rem;
-	overflow-y: auto;
-	display: flex;
-	flex-direction: column;
-	gap: 0.25rem;
-}
-
-.cache-file-row {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.5rem;
-	padding: 0.25rem 0.45rem;
-	border-radius: 0.45rem;
-	background: var(--color-surface-subtle);
-}
-
-.cache-file-path {
-	font-size: 0.74rem;
-	color: var(--color-text-secondary);
-	word-break: break-all;
-}
-
-.cache-delete-bucket-action {
-	flex-shrink: 0;
-	padding: 0.2rem 0.55rem;
-	border: 1px solid #fca5a5;
-	border-radius: 0.45rem;
-	background: #fef2f2;
-	color: var(--color-accent-danger);
-	font-size: 0.74rem;
-	font-weight: 700;
-	cursor: pointer;
-}
-
-.cache-remove-file-action {
-	flex-shrink: 0;
-	width: 1.45rem;
-	height: 1.45rem;
-	border: none;
-	border-radius: 0.35rem;
-	background: var(--color-border-subtle);
-	color: var(--color-text-secondary);
-	font-size: 0.72rem;
-	font-weight: 800;
-	cursor: pointer;
-}
-
-.locked-links-row,
-.storage-header-row {
+.locked-links-row {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -577,37 +409,6 @@ onMounted(() => {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.5rem;
-}
-
-.storage-viewer {
-	display: flex;
-	flex-direction: column;
-	gap: 0.5rem;
-	margin-top: 0.25rem;
-}
-
-.storage-entry-card {
-	padding: 0.55rem 0.75rem;
-	border-radius: 0.65rem;
-	background: var(--color-surface-primary);
-	border: 1px solid var(--color-border-subtle);
-}
-
-.storage-entry-key {
-	display: block;
-	font-size: 0.8rem;
-	font-weight: 700;
-	color: var(--color-accent-primary-dark);
-	margin-bottom: 0.25rem;
-}
-
-.storage-entry-json {
-	margin: 0;
-	font-size: 0.76rem;
-	line-height: 1.35;
-	color: var(--color-text-secondary);
-	white-space: pre-wrap;
-	word-break: break-word;
 }
 
 @media (max-width: 520px) {

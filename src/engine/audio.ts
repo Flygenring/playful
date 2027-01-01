@@ -1,42 +1,28 @@
+import {
+	COUNTDOWN_GAIN,
+	COUNTDOWN_GO_HERTZ,
+	COUNTDOWN_READY_HERTZ,
+	DEFAULT_AUDIO_DURATION_SECONDS,
+	RISING_POP_BASE_HERTZ,
+	RISING_POP_COMBO_CAP,
+	RISING_POP_DURATION_SECONDS,
+	RISING_POP_GAIN,
+	RISING_POP_PITCH_MULTIPLIER,
+	RISING_POP_STEP_HERTZ,
+	TONE_FREQUENCIES,
+	TONE_GAIN_PEAK,
+	TONE_STEP_SECONDS,
+} from '@/constant/audio'
 import type {PlayAudioOptions, SynthesizedTonePreset} from '@/type/audio'
-
-const TONE_FREQUENCIES: Record<SynthesizedTonePreset, Array<number>> = {
-	pop: Array.of(520, 680),
-	chime: Array.of(587.33, 880),
-	'gentle-bounce': Array.of(320, 440),
-	celebrate: Array.of(523.25, 659.25, 783.99, 1046.5),
-}
-
-const TONE_STEP_SECONDS = 0.09
-const TONE_GAIN_PEAK = 0.18
-const RISING_POP_BASE_HERTZ = 260
-const RISING_POP_STEP_HERTZ = 5.5
-const RISING_POP_COMBO_CAP = 100
-const RISING_POP_PITCH_MULTIPLIER = 1.45
-const RISING_POP_GAIN = 0.14
-const RISING_POP_DURATION_SECONDS = 0.065
-const COUNTDOWN_READY_HERTZ = 440
-const COUNTDOWN_GO_HERTZ = 880
-const COUNTDOWN_GAIN = 0.18
-
-const FULL_STANDARD_GAIN = 1
-const DUCKED_STANDARD_GAIN = 0.22
-const DUCK_ATTACK_SECONDS = 0.045
-const DUCK_RELEASE_SECONDS = 0.12
-
-interface QueuedExclusiveClip {
-	readonly assetUrl: string
-	readonly isMuted: () => boolean
-	readonly resolveStarted: (didPlay: boolean) => void
-}
+import {
+	enqueueExclusivePlayback,
+	obtainStandardEffectsBus,
+	resetAudioEffectsBus,
+} from './audioQueue'
 
 let sharedAudioContext: AudioContext | null = null
-let standardEffectsBusGain: GainNode | null = null
 const decodedBuffers = new Map<string, AudioBuffer>()
 const pendingLoads = new Map<string, Promise<AudioBuffer | null>>()
-let isExclusiveClipPlaying = false
-let exclusiveFallbackTimer: ReturnType<typeof setTimeout> | null = null
-const exclusiveAudioQueue = new Array<QueuedExclusiveClip>()
 
 function obtainAudioContext(): AudioContext | null {
 	if(typeof window === 'undefined') {
@@ -48,35 +34,10 @@ function obtainAudioContext(): AudioContext | null {
 			(window as unknown as {webkitAudioContext?: typeof AudioContext}).webkitAudioContext
 		if(AudioContextConstructor) {
 			sharedAudioContext = new AudioContextConstructor()
-			standardEffectsBusGain = null
+			resetAudioEffectsBus()
 		}
 	}
 	return sharedAudioContext
-}
-
-function obtainStandardEffectsBus(context: AudioContext): AudioNode {
-	if(!standardEffectsBusGain) {
-		const busGain = context.createGain()
-		busGain.gain.setValueAtTime(
-			isExclusiveClipPlaying ? DUCKED_STANDARD_GAIN : FULL_STANDARD_GAIN,
-			context.currentTime,
-		)
-		busGain.connect(context.destination)
-		standardEffectsBusGain = busGain
-	}
-	return standardEffectsBusGain
-}
-
-function updateStandardEffectsDucking(context: AudioContext | null, shouldDuck: boolean): void {
-	if(!context || !standardEffectsBusGain) {
-		return
-	}
-	const targetGain = shouldDuck ? DUCKED_STANDARD_GAIN : FULL_STANDARD_GAIN
-	const rampDuration = shouldDuck ? DUCK_ATTACK_SECONDS : DUCK_RELEASE_SECONDS
-	const now = context.currentTime
-	standardEffectsBusGain.gain.cancelScheduledValues?.(now)
-	standardEffectsBusGain.gain.setValueAtTime(standardEffectsBusGain.gain.value, now)
-	standardEffectsBusGain.gain.linearRampToValueAtTime(targetGain, now + rampDuration)
 }
 
 function decodeBase64DataUrl(dataUrl: string): ArrayBuffer | null {
@@ -84,8 +45,7 @@ function decodeBase64DataUrl(dataUrl: string): ArrayBuffer | null {
 	if(commaIndex === -1) {
 		return null
 	}
-	const base64Payload = dataUrl.slice(commaIndex + 1)
-	const binaryString = window.atob(base64Payload)
+	const binaryString = window.atob(dataUrl.slice(commaIndex + 1))
 	const bytes = new Uint8Array(binaryString.length)
 	for(let index = 0; index < binaryString.length; index += 1) {
 		bytes[index] = binaryString.charCodeAt(index)
@@ -144,107 +104,14 @@ export async function loadAudioAssetBuffer(assetUrl: string): Promise<AudioBuffe
 	return loadPromise
 }
 
-export function getLoadedAudioDurationSeconds(assetUrl: string, fallbackSeconds = 0.65): number {
-	const buffer = decodedBuffers.get(assetUrl)
-	if(!buffer || typeof buffer.duration !== 'number' || buffer.duration <= 0) {
-		return fallbackSeconds
-	}
-	return buffer.duration
-}
-
-function finishExclusiveClipAndDrainQueue(): void {
-	if(exclusiveFallbackTimer !== null) {
-		clearTimeout(exclusiveFallbackTimer)
-		exclusiveFallbackTimer = null
-	}
-	isExclusiveClipPlaying = false
-
-	while(exclusiveAudioQueue.length > 0) {
-		const nextItem = exclusiveAudioQueue.shift()
-		if(!nextItem) {
-			break
-		}
-		if(nextItem.isMuted()) {
-			nextItem.resolveStarted(false)
-			continue
-		}
-		const started = startExclusiveBufferNow(nextItem.assetUrl)
-		nextItem.resolveStarted(started)
-		if(started) {
-			return
-		}
-	}
-
-	updateStandardEffectsDucking(obtainAudioContext(), false)
-}
-
-function startExclusiveBufferNow(assetUrl: string): boolean {
-	const context = obtainAudioContext()
-	const buffer = decodedBuffers.get(assetUrl)
-	if(!context || !buffer) {
-		return false
-	}
-	void unlockSharedAudioContext()
-
-	isExclusiveClipPlaying = true
-	obtainStandardEffectsBus(context)
-	updateStandardEffectsDucking(context, true)
-
-	const source = context.createBufferSource()
-	source.buffer = buffer
-	source.connect(context.destination)
-
-	let hasFinished = false
-	const onClipComplete = () => {
-		if(hasFinished) {
-			return
-		}
-		hasFinished = true
-		finishExclusiveClipAndDrainQueue()
-	}
-
-	const bufferDurationSeconds =
-		typeof buffer.duration === 'number' && buffer.duration > 0 ? buffer.duration : 0.65
-	exclusiveFallbackTimer = setTimeout(
-		onClipComplete,
-		Math.ceil((bufferDurationSeconds + 0.08) * 1000),
-	)
-	source.onended = onClipComplete
-	source.start(0)
-	return true
-}
-
-export function playDecodedAudioBuffer(
+export function getLoadedAudioDurationSeconds(
 	assetUrl: string,
-	isMuted: () => boolean,
-	options?: PlayAudioOptions,
-): boolean {
-	if(isMuted()) {
-		return false
-	}
-	if(options?.exclusive) {
-		if(isExclusiveClipPlaying) {
-			exclusiveAudioQueue.push({
-				assetUrl,
-				isMuted,
-				resolveStarted: () => undefined,
-			})
-			return true
-		}
-		return startExclusiveBufferNow(assetUrl)
-	}
-
-	const context = obtainAudioContext()
+	fallbackSeconds = DEFAULT_AUDIO_DURATION_SECONDS,
+): number {
 	const buffer = decodedBuffers.get(assetUrl)
-	if(!context || !buffer) {
-		return false
-	}
-	void unlockSharedAudioContext()
-	const source = context.createBufferSource()
-	source.buffer = buffer
-	source.connect(obtainStandardEffectsBus(context))
-	source.start(0)
-	return true
+	return buffer && typeof buffer.duration === 'number' && buffer.duration > 0
+		? buffer.duration
+		: fallbackSeconds
 }
 
 export async function playAudioAsset(
@@ -256,39 +123,37 @@ export async function playAudioAsset(
 		return false
 	}
 	const buffer = await loadAudioAssetBuffer(assetUrl)
-	if(!buffer || isMuted()) {
+	const context = obtainAudioContext()
+	if(!buffer || !context || isMuted()) {
 		return false
 	}
+	void unlockSharedAudioContext()
+
 	if(options?.exclusive) {
-		if(isExclusiveClipPlaying) {
-			return new Promise<boolean>((resolve) => {
-				exclusiveAudioQueue.push({
-					assetUrl,
-					isMuted,
-					resolveStarted: resolve,
-				})
-			})
-		}
-		return startExclusiveBufferNow(assetUrl)
+		return enqueueExclusivePlayback(assetUrl, isMuted, (url) => ({
+			context: obtainAudioContext(),
+			buffer: decodedBuffers.get(url) ?? null,
+		}))
 	}
-	return playDecodedAudioBuffer(assetUrl, isMuted, options)
+
+	const source = context.createBufferSource()
+	source.buffer = buffer
+	source.connect(obtainStandardEffectsBus(context))
+	source.start(0)
+	return true
 }
 
 export function playSynthesizedToneOnBus(preset: SynthesizedTonePreset, isMuted: boolean): void {
-	if(isMuted) {
-		return
-	}
-	const context = obtainAudioContext()
+	const context = isMuted ? null : obtainAudioContext()
 	if(!context) {
 		return
 	}
 	void unlockSharedAudioContext()
 
-	const frequencies = TONE_FREQUENCIES[preset]
 	const startTime = context.currentTime
 	const destinationBus = obtainStandardEffectsBus(context)
 
-	frequencies.forEach((frequency, index) => {
+	TONE_FREQUENCIES[preset].forEach((frequency, index) => {
 		const oscillator = context.createOscillator()
 		const gainNode = context.createGain()
 		const noteStart = startTime + index * TONE_STEP_SECONDS
@@ -296,24 +161,19 @@ export function playSynthesizedToneOnBus(preset: SynthesizedTonePreset, isMuted:
 
 		oscillator.type = 'sine'
 		oscillator.frequency.setValueAtTime(frequency, noteStart)
-
 		gainNode.gain.setValueAtTime(0.001, noteStart)
 		gainNode.gain.exponentialRampToValueAtTime(TONE_GAIN_PEAK, noteStart + 0.015)
 		gainNode.gain.exponentialRampToValueAtTime(0.001, noteEnd)
 
 		oscillator.connect(gainNode)
 		gainNode.connect(destinationBus)
-
 		oscillator.start(noteStart)
 		oscillator.stop(noteEnd)
 	})
 }
 
 export function playRisingPopOnBus(comboCount: number, isMuted: boolean): void {
-	if(isMuted) {
-		return
-	}
-	const context = obtainAudioContext()
+	const context = isMuted ? null : obtainAudioContext()
 	if(!context) {
 		return
 	}
@@ -331,7 +191,6 @@ export function playRisingPopOnBus(comboCount: number, isMuted: boolean): void {
 		baseFrequency * RISING_POP_PITCH_MULTIPLIER,
 		now + 0.055,
 	)
-
 	gainNode.gain.setValueAtTime(RISING_POP_GAIN, now)
 	gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.06)
 
@@ -342,10 +201,7 @@ export function playRisingPopOnBus(comboCount: number, isMuted: boolean): void {
 }
 
 export function playCountdownToneOnBus(isGo: boolean, isMuted: boolean): void {
-	if(isMuted) {
-		return
-	}
-	const context = obtainAudioContext()
+	const context = isMuted ? null : obtainAudioContext()
 	if(!context) {
 		return
 	}
@@ -358,7 +214,6 @@ export function playCountdownToneOnBus(isGo: boolean, isMuted: boolean): void {
 
 	oscillator.type = 'triangle'
 	oscillator.frequency.setValueAtTime(isGo ? COUNTDOWN_GO_HERTZ : COUNTDOWN_READY_HERTZ, now)
-
 	gainNode.gain.setValueAtTime(COUNTDOWN_GAIN, now)
 	gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration)
 

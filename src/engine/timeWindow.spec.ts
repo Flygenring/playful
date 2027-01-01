@@ -5,6 +5,7 @@ import {
 	isTimeWithinNightWindow,
 	isValidTimeString,
 	parseTimeToMinutes,
+	resolveTimeOfDayFromHour,
 } from './timeWindow'
 
 describe('timeWindow engine', () => {
@@ -42,5 +43,10 @@ describe('timeWindow engine', () => {
 
 		const timestamp = new Date(2026, 5, 1, 8, 45).getTime()
 		expect(getMinutesOfDay(timestamp)).toBe(8 * 60 + 45)
+
+		expect(resolveTimeOfDayFromHour(7)).toBe('morning')
+		expect(resolveTimeOfDayFromHour(14)).toBe('day')
+		expect(resolveTimeOfDayFromHour(18)).toBe('evening')
+		expect(resolveTimeOfDayFromHour(22)).toBe('night')
 	})
 })

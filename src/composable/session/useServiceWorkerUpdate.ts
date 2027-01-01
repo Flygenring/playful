@@ -3,7 +3,7 @@ import {
 	deleteOfflineCacheBucket,
 	deleteOfflineCacheEntry,
 	listOfflineCacheBuckets,
-	probeRemoteWorkerVersion,
+	probeRemoteAppVersion,
 	type CacheBucketSummary,
 } from '@/engine/serviceWorkerCache'
 import {useParentalSettings} from './useParentalSettings'
@@ -38,6 +38,7 @@ const cacheBuckets = ref<Array<CacheBucketSummary>>(new Array<CacheBucketSummary
 
 let activeRegistration: ServiceWorkerRegistration | null = null
 let activeScriptUrl = './worker.js'
+let activeVersionUrl = './version.json'
 let isInitialized = false
 let isReloadingForUpdate = false
 
@@ -125,15 +126,35 @@ function syncRegistrationState(registration: ServiceWorkerRegistration): void {
 }
 
 async function registerAndDownloadWorker(scriptUrl: string): Promise<void> {
-	const registration = await navigator.serviceWorker.register(scriptUrl)
+	const registration = await navigator.serviceWorker.register(scriptUrl, {updateViaCache: 'none'})
 	syncRegistrationState(registration)
 	registration.addEventListener('updatefound', () => {
 		attachInstallingWorker(registration.installing)
 	})
 }
 
-export async function initializeServiceWorkerTracking(scriptUrl = './worker.js'): Promise<void> {
+async function checkManifestForManualUpdate(): Promise<void> {
+	const remoteVersion = await probeRemoteAppVersion(activeVersionUrl)
+	if(
+		remoteVersion &&
+		remoteVersion !== currentVersion &&
+		status.value !== 'ready' &&
+		status.value !== 'downloading'
+	) {
+		availableVersion.value = remoteVersion
+		status.value = 'available'
+	} else if(status.value === 'checking') {
+		availableVersion.value = null
+		status.value = 'up-to-date'
+	}
+}
+
+export async function initializeServiceWorkerTracking(
+	scriptUrl = './worker.js',
+	versionUrl = './version.json',
+): Promise<void> {
 	activeScriptUrl = scriptUrl
+	activeVersionUrl = versionUrl
 	if(typeof navigator === 'undefined' || !('serviceWorker' in navigator) || !navigator.serviceWorker) {
 		status.value = 'unsupported'
 		return
@@ -143,6 +164,9 @@ export async function initializeServiceWorkerTracking(scriptUrl = './worker.js')
 		navigator.serviceWorker.addEventListener('message', processWorkerMessage)
 		navigator.serviceWorker.addEventListener('controllerchange', () => {
 			if(isReloadingForUpdate) {
+				availableVersion.value = null
+				status.value = 'up-to-date'
+				void refreshCacheBuckets()
 				window.location.reload()
 			}
 		})
@@ -157,13 +181,7 @@ export async function initializeServiceWorkerTracking(scriptUrl = './worker.js')
 		} catch {
 			// Ignore lookup errors
 		}
-		const remoteVersion = await probeRemoteWorkerVersion(scriptUrl)
-		if(remoteVersion && remoteVersion !== currentVersion && status.value !== 'ready' && status.value !== 'downloading') {
-			availableVersion.value = remoteVersion
-			status.value = 'available'
-		} else if(status.value === 'checking') {
-			status.value = 'up-to-date'
-		}
+		await checkManifestForManualUpdate()
 		await refreshCacheBuckets()
 		return
 	}
@@ -195,19 +213,15 @@ export function useServiceWorkerUpdate() {
 	async function checkForUpdates(): Promise<void> {
 		const {settings} = useParentalSettings()
 		if(!settings.autoUpdateEnabled) {
-			status.value = 'checking'
-			const remoteVersion = await probeRemoteWorkerVersion(activeScriptUrl)
-			if(remoteVersion && remoteVersion !== currentVersion) {
-				availableVersion.value = remoteVersion
-				status.value = 'available'
-			} else {
-				status.value = 'up-to-date'
+			if(status.value !== 'downloading' && status.value !== 'ready') {
+				status.value = 'checking'
 			}
+			await checkManifestForManualUpdate()
 			await refreshCacheBuckets()
 			return
 		}
 		if(!activeRegistration) {
-			await initializeServiceWorkerTracking(activeScriptUrl)
+			await initializeServiceWorkerTracking(activeScriptUrl, activeVersionUrl)
 			await refreshCacheBuckets()
 			return
 		}
@@ -256,6 +270,8 @@ export function useServiceWorkerUpdate() {
 	function applyUpdateAndReload(): void {
 		const waitingWorker = activeRegistration?.waiting
 		if(!waitingWorker) {
+			availableVersion.value = null
+			status.value = 'up-to-date'
 			window.location.reload()
 			return
 		}

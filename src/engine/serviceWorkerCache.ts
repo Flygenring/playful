@@ -62,18 +62,19 @@ export async function deleteOfflineCacheBucket(cacheName: string): Promise<void>
 	}
 }
 
-export async function probeRemoteWorkerVersion(scriptUrl: string): Promise<string | null> {
+export async function probeRemoteAppVersion(versionManifestUrl = './version.json'): Promise<string | null> {
 	if(typeof fetch === 'undefined') {
 		return null
 	}
 	try {
-		const response = await fetch(scriptUrl, {cache: 'no-store'})
+		const response = await fetch(versionManifestUrl, {cache: 'no-store'})
 		if(!response.ok) {
 			return null
 		}
-		const source = await response.text()
-		const match = /PLAYFUL_SW_VERSION:\s*([^\s*]+)/.exec(source)
-		return match?.[1] ?? null
+		const payload = (await response.json()) as {version?: unknown}
+		return typeof payload.version === 'string' && payload.version.trim().length > 0
+			? payload.version.trim()
+			: null
 	} catch {
 		return null
 	}

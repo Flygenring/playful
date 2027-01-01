@@ -63,7 +63,7 @@ function serviceWorkerManifestPlugin(): Plugin {
 
 			const swSource = readFileSync(new URL('./public/worker.js', import.meta.url), 'utf8')
 				.replace('// PLAYFUL_SW_VERSION: 0.0.0', `// PLAYFUL_SW_VERSION: ${appVersion}`)
-				.replace("'playful-offline-v1'", `'playful-offline-${buildTag}'`)
+				.replace('\'playful-offline-v1\'', `'playful-offline-${buildTag}'`)
 				.replace('self.__APP_VERSION', JSON.stringify(appVersion))
 				.replace('self.__PRECACHE_MANIFEST', JSON.stringify(precacheList))
 
@@ -71,6 +71,11 @@ function serviceWorkerManifestPlugin(): Plugin {
 				type: 'asset',
 				fileName: 'worker.js',
 				source: swSource,
+			})
+			this.emitFile({
+				type: 'asset',
+				fileName: 'version.json',
+				source: `${JSON.stringify({version: appVersion})}\n`,
 			})
 		},
 	}

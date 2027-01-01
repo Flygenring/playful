@@ -3,7 +3,7 @@ import {
 	deleteOfflineCacheBucket,
 	deleteOfflineCacheEntry,
 	listOfflineCacheBuckets,
-	probeRemoteWorkerVersion,
+	probeRemoteAppVersion,
 } from './serviceWorkerCache'
 
 describe('serviceWorkerCache engine', () => {
@@ -41,19 +41,19 @@ describe('serviceWorkerCache engine', () => {
 		expect(await listOfflineCacheBuckets()).toEqual(new Array())
 	})
 
-	it('extracts PLAYFUL_SW_VERSION from worker.js and returns null on network errors', async() => {
+	it('extracts version from version.json and returns null on network errors', async() => {
 		vi.stubGlobal(
 			'fetch',
 			vi
 				.fn()
 				.mockResolvedValueOnce({
 					ok: true,
-					text: async() => '// PLAYFUL_SW_VERSION: 2.4.1\nconst CACHE_NAME = "x"',
+					json: async() => ({version: '2.4.1'}),
 				})
 				.mockRejectedValueOnce(new Error('Offline')),
 		)
 
-		await expect(probeRemoteWorkerVersion('./worker.js')).resolves.toBe('2.4.1')
-		await expect(probeRemoteWorkerVersion('./worker.js')).resolves.toBeNull()
+		await expect(probeRemoteAppVersion('./version.json')).resolves.toBe('2.4.1')
+		await expect(probeRemoteAppVersion('./version.json')).resolves.toBeNull()
 	})
 })

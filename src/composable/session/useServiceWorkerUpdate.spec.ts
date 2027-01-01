@@ -138,14 +138,12 @@ describe('useServiceWorkerUpdate', () => {
 			'fetch',
 			vi.fn().mockResolvedValue({
 				ok: true,
-				text: () => Promise.resolve('// PLAYFUL_SW_VERSION: 9.9.9\n'),
+				json: () => Promise.resolve({version: '9.9.9'}),
 			}),
 		)
 
-		const {initializeServiceWorkerTracking, useServiceWorkerUpdate} = await import(
-			'./useServiceWorkerUpdate'
-			)
-		await initializeServiceWorkerTracking('./worker.js')
+		const {initializeServiceWorkerTracking, useServiceWorkerUpdate} = await import('./useServiceWorkerUpdate')
+		await initializeServiceWorkerTracking('./worker.js', './version.json')
 
 		const tracker = useServiceWorkerUpdate()
 		expect(tracker.status.value).toBe('available')
@@ -154,6 +152,6 @@ describe('useServiceWorkerUpdate', () => {
 		expect(registerSpy).not.toHaveBeenCalled()
 
 		await tracker.downloadAndInstallUpdate()
-		expect(registerSpy).toHaveBeenCalledWith('./worker.js')
+		expect(registerSpy).toHaveBeenCalledWith('./worker.js', {updateViaCache: 'none'})
 	})
 })
